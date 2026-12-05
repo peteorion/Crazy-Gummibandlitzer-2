@@ -49,7 +49,10 @@ AUSPROBIEREN
 3. Auf dem anderen Gerät diesen Code bei „Freund hinzufügen“ eintragen,
    Spitznamen vergeben, „Anfrage schicken“.
 4. Auf dem ersten Gerät die Anfrage annehmen.
-5. Eigene Geräte koppeln: Optionen → „📱 Meine Geräte“ → auf einem Gerät
+5. Online-Rennen: Bei einem Freund auf „🌐 Rennen“ tippen, Welt und Runden
+   wählen, „Einladen“. Der Freund muss das Spiel offen haben (Hauptmenü),
+   dann erscheint die Einladung nach wenigen Sekunden.
+6. Eigene Geräte koppeln: Optionen → „📱 Meine Geräte“ → auf einem Gerät
    „Kopplungszahl anzeigen“, auf dem anderen die Zahl eintippen.
 
 

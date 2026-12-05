@@ -8,11 +8,12 @@ import { createHash, randomInt } from "node:crypto";
 export const config = { path: "/api" };
 
 const HOUR = 3600e3, DAY = 24 * HOUR, KEEP = 30 * DAY;
-const LIMITS = { all: 900, req: 15, send: 80, pair: 12 };       // je Gerät und Stunde
+const LIMITS = { all: 3000, req: 15, send: 80, pair: 12, minv: 30 };   // je Gerät und Stunde (ein Online-Rennen fragt alle 2 s nach)
 const MAX_FRIENDS = 40, MAX_BOX = 120;
 const COLORS = ["ROT", "BLAU", "GRUEN", "GELB", "LILA", "PINK", "ORANGE", "TUERKIS", "SILBER", "GOLD", "BUNT", "MINT"];
 const ANIMALS = ["TIGER", "PANDA", "FUCHS", "HASE", "DACHS", "ADLER", "KOALA", "OTTER", "LOEWE", "ZEBRA", "DELFIN", "EULE", "IGEL", "PINGUIN", "WAL", "LUCHS", "BIBER", "KROKO", "LAMA", "RABE"];
-const REACTIONS = 8;
+const REACTIONS = 8, EMOTES = 6, INV_TIME = 10 * 60e3;
+const ROUNDS = [1, 3, 5];
 
 const sha = s => createHash("sha256").update(s).digest("hex");
 const ok = o => Response.json(o);
@@ -61,7 +62,7 @@ export default async (req) => {
   // Bremse gegen zu viele Anfragen
   const hk = Math.floor(Date.now() / HOUR), rk = "rl/" + id;
   let rl = await st.get(rk, { type: "json" }); if (!rl || rl.k !== hk) rl = { k: hk };
-  const kind = { req: "req", send: "send", pair: "pair", pairnew: "pair" }[b.a];
+  const kind = { req: "req", send: "send", pair: "pair", pairnew: "pair", minv: "minv" }[b.a];
   for (const k of ["all", kind]) if (k) { rl[k] = (rl[k] || 0) + 1; if (rl[k] > LIMITS[k]) return err("Zu viele Versuche. Bitte später nochmal probieren.", 429); }
   await st.setJSON(rk, rl);
 
@@ -87,7 +88,13 @@ export default async (req) => {
         if (!v || now - v.at > KEEP) { await st.delete(bl.key); continue; }
         msgs.push({ k: bl.key.split("/")[2], fr: v.fr, t: v.t, d: v.d, at: v.at });
       }
-      return ok({ code: me.code, fr, msgs });
+      const inv = [];
+      for (const bl of (await st.list({ prefix: "mi/" + id + "/" })).blobs.slice(0, 20)) {
+        const m = await st.get("m/" + bl.key.split("/")[2], { type: "json" });
+        if (!m || m.st !== "inv" || m.exp < now || m.b !== id) { await st.delete(bl.key); continue; }
+        inv.push({ m: m.id, fr: m.a, lv: m.lv, rounds: m.rounds, exp: m.exp });
+      }
+      return ok({ code: me.code, fr, msgs, inv });
     }
 
     case "ack": {
@@ -168,6 +175,56 @@ export default async (req) => {
       await setLink(id, v.id, { st: "me", code: v.code, at: now }); await setLink(v.id, id, { st: "me", code: me.code, at: now });
       await st.delete("pair/" + n);
       return ok({ st: "me", id: v.id, code: v.code });
+    }
+
+    // ---------- Online-Rennen: zwei Freunde, gleiche Strecken, beide schießen gleichzeitig ----------
+    case "minv": {     // einladen
+      if (!needOther()) return err("Unbekannt.");
+      const mine = await link(id, other), theirs = await link(other, id);
+      if (!mine || !theirs || mine.st !== "ok" || theirs.st !== "ok") return err("Ihr seid (noch) keine Freunde.");
+      const lv = String(b.lv || ""), rounds = +b.rounds, c = String(b.c || "");
+      if (!LV_RE.test(lv) || !ROUNDS.includes(rounds) || !CAR_RE.test(c)) return err("Diese Einladung geht nicht.");
+      const now = Date.now(), mid = now.toString(36) + randomInt(1e9).toString(36);
+      await st.setJSON("m/" + mid, { id: mid, a: id, b: other, lv, sd: randomInt(1, 1000000), rounds, st: "inv", at: now, exp: now + INV_TIME, ca: c });
+      await st.setJSON("mi/" + other + "/" + mid, { at: now });
+      return ok({ m: mid });
+    }
+    case "macc": case "mdec": case "mget": case "mshot": case "mem": case "mquit": {
+      const mid = String(b.m || ""); if (!/^[0-9a-z]{6,24}$/.test(mid)) return err("Rennen nicht gefunden.");
+      const m = await st.get("m/" + mid, { type: "json" });
+      if (!m || (m.a !== id && m.b !== id) || Date.now() - m.at > DAY) return err("Rennen nicht gefunden.");
+      const side = m.a === id ? "a" : "b", os = side === "a" ? "b" : "a", now = Date.now();
+      const shotsKey = s2 => "ms/" + mid + "/" + s2;
+      if (m.st === "inv" && m.exp < now) { m.st = "exp"; await st.setJSON("m/" + mid, m); }
+      if (b.a === "macc") {
+        const c = String(b.c || "");
+        if (side !== "b" || m.st !== "inv") return err(m.st === "exp" ? "Diese Einladung ist abgelaufen." : "Diese Einladung gibt es nicht mehr.");
+        if (!CAR_RE.test(c)) return err("Unbekannt.");
+        m.st = "run"; m.at = now; m.cb = c; await st.setJSON("m/" + mid, m); await st.delete("mi/" + id + "/" + mid);
+        return ok({ st: m.st, meta: { id: mid, a: m.a, b: m.b, lv: m.lv, sd: m.sd, rounds: m.rounds, ca: m.ca, cb: m.cb }, side });
+      }
+      if (b.a === "mdec") { if (side === "b" && m.st === "inv") { m.st = "no"; await st.setJSON("m/" + mid, m); } await st.delete("mi/" + m.b + "/" + mid); return ok({}); }
+      if (b.a === "mquit") {
+        if (m.st === "inv" || m.st === "run") { m.st = b.done ? "done" : "end"; m.q = side; await st.setJSON("m/" + mid, m); }
+        await st.delete("mi/" + m.b + "/" + mid); return ok({});
+      }
+      if (b.a === "mshot") {
+        if (m.st !== "run" && m.st !== "end") return err("Das Rennen läuft nicht.");
+        const mine = (await st.get(shotsKey(side), { type: "json" })) || { s: [] }, r = b.r, d = b.d, y = String(b.y || ""), z = String(b.z || "");
+        if (!Number.isInteger(r) || r !== mine.s.length || r >= m.rounds) return ok({ n: mine.s.length });
+        if (typeof d !== "number" || !(d >= 0 && d < 1e5) || (y && !SEQ_RE.test(y)) || (z && !SEQ_RE.test(z))) return err("Dieser Schuss ist ungültig.");
+        mine.s.push({ d: Math.round(d * 10) / 10, y, z }); await st.setJSON(shotsKey(side), mine);
+        return ok({ n: mine.s.length });
+      }
+      if (b.a === "mem") {
+        if (!Number.isInteger(b.e) || b.e < 0 || b.e >= EMOTES) return err("Diese Nachricht ist nicht erlaubt.");
+        await st.setJSON("me/" + mid + "/" + side, { e: b.e, t: now }); return ok({});
+      }
+      // mget: Stand abholen und melden, dass man noch da ist
+      await st.setJSON("mo/" + mid + "/" + side, { t: now });
+      const have = Math.max(0, Math.min(10, Number.isInteger(b.have) ? b.have : 0));
+      const opp = (await st.get(shotsKey(os), { type: "json" })) || { s: [] }, seen = await st.get("mo/" + mid + "/" + os, { type: "json" }), em = await st.get("me/" + mid + "/" + os, { type: "json" });
+      return ok({ st: m.st, q: m.q || null, side, meta: { id: mid, a: m.a, b: m.b, lv: m.lv, sd: m.sd, rounds: m.rounds, ca: m.ca, cb: m.cb || null }, os: opp.s.slice(have), on: opp.s.length, oseen: seen ? seen.t : 0, oem: em || null, now });
     }
   }
   return err("Unbekannte Aktion.");

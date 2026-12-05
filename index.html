@@ -320,6 +320,11 @@ label.chk.off { opacity: .45; }
 .fr-pick button { padding: 8px; font-size: 14px; text-align: left; }
 .fr-row.blk { opacity: .7; }
 .dv-num { font: 400 40px var(--display); letter-spacing: .12em; text-align: center; padding: 8px; border-radius: 12px; background: var(--bg); }
+.ol-chip { position: absolute; left: 10px; top: 54px; z-index: 3; border-radius: 999px; padding: 6px 12px; background: rgba(20,28,36,.78); color: #fff; font: 800 13px var(--body); max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.ol-em { display: flex; gap: 6px; justify-content: center; }
+.ol-em button { font-size: 22px; padding: 6px 0; flex: 1; min-width: 0; }
+.ol-big { font-size: 46px; text-align: center; line-height: 1; margin: 0; }
+.ol-bubble { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 4; background: #fff; color: #1c2833; border-radius: 16px; padding: 8px 14px; font: 800 18px var(--body); box-shadow: 0 6px 18px rgba(0,0,0,.3); pointer-events: none; transition: opacity .4s; white-space: nowrap; }
 .smsg { font-weight: 700; color: var(--ink) !important; min-height: 1.2em; }
 .menu-card { text-align: center; gap: 12px; padding-block: 20px; }
 .menu-title { font-family: var(--display); font-size: clamp(30px, 6vw, 40px); line-height: .95; margin: 0; text-wrap: balance; }
@@ -368,6 +373,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
   <div class="game">
     <div class="stage" id="stage">
       <canvas id="cv" tabindex="0" aria-label="Spielfeld: ziehen und loslassen, um das Auto abzuschießen"></canvas>
+      <div class="ol-chip" id="olChip" hidden></div>
       <button class="hornbtn" id="hudHorn" type="button" aria-label="Hupen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3z" fill="currentColor"/><path d="M15 9c1.5 1 1.5 5 0 6M18 7c3 2 3 8 0 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Hupe</button>
       <button class="steerbtn l" id="stL" type="button" aria-label="Nach links lenken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 L6 12 L16 20 Z" fill="currentColor"/></svg></button>
       <button class="steerbtn r" id="stR" type="button" aria-label="Nach rechts lenken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 L18 12 L8 20 Z" fill="currentColor"/></svg></button>
@@ -722,6 +728,16 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
         </div>
       </div>
 
+      <div class="overlay" id="ovOnline" hidden>
+        <div class="card">
+          <p class="ol-big" id="olIcon">🌐</p>
+          <h2 id="olTitle">Online-Rennen</h2>
+          <p id="olText"></p>
+          <div class="ol-em" id="olEmWait" hidden></div>
+          <div class="btns" id="olBtns"></div>
+        </div>
+      </div>
+
       <div class="overlay" id="ovWho" hidden>
         <div class="card">
           <h2>Wer fährt?</h2>
@@ -823,6 +839,8 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
 Wiederholung</button><button class="ghost" id="rpSave" type="button" hidden>💾
 Video speichern</button><button class="ghost" id="duShare" type="button" hidden>👥
 Herausfordern</button></div>
+          <p class="record" id="olRes" hidden></p>
+          <div class="ol-em" id="olEmRes" hidden></div>
           <p class="note" id="rpMsg" hidden></p>
           <button class="btn" id="next" type="button">Weiter</button>
         </div>
@@ -834,6 +852,7 @@ Herausfordern</button></div>
           <ol class="rank" id="finRank"></ol>
           <p id="finNote" class="note"></p>
           <div class="btns">
+            <button class="btn" id="olRe" type="button" hidden>🔁 Revanche</button>
             <button class="btn" id="again" type="button">Revanche</button>
             <button class="ghost" id="setup" type="button">Spieler ändern</button>
             <button class="ghost" id="finMenu" type="button">Hauptmenü</button>
@@ -2195,24 +2214,24 @@ function finishShot() {
   for (const g of got) { const li = document.createElement("li"); li.textContent = "★ " + g.text + (g.reward ? " · +" + g.reward + " Münzen" : ""); if (g.secret) li.className = "secret"; ml.append(li); }
   ml.hidden = !got.length;
   if (got.length) { updateCoinUI(); setTimeout(starSound, 650); }
-  duelShot(park ? 0 : d, ex);
+  duelShot(park ? 0 : d, ex); onlineShot(d, ex);
   if (rcFinish(d)) ex.textContent += " · 🎬 Neue Kino-Szene!";
   albumShot({ d: game.mode === "time" ? 0 : d, park: park ? dev : null, rec: isRecord }, ml);
   if (!tutDone()) setTut();
   markHint();
   saveGarage();
   const nxt = nextTurn(true);
-  document.getElementById("next").textContent = game.testDrive ? "Zurück zum Baukasten" : nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
+  document.getElementById("next").textContent = game.testDrive ? "Zurück zum Baukasten" : game.online ? (nxt ? "Weiter zu Runde " + (nxt.round + 1) : "Zum Endstand") : nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
   setTimeout(() => { if (game.state === "done") { showOv("ovResult"); document.getElementById("next").focus(); } }, 550);
 }
 function nextTurn(peek) {
-  let t = game.turn + 1, r = game.round;
+  let t = game.online ? game.players.length : game.turn + 1, r = game.round;
   if (t >= game.players.length) { t = 0; r++; }
   if (r >= game.rounds) return null;
   if (!peek) { game.turn = t; game.round = r; }
   return { turn: t, round: r };
 }
-const OVS = ["ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
+const OVS = ["ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
 function showOv(id) {
   for (const o of OVS) document.getElementById(o).hidden = o !== id;
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
@@ -2221,7 +2240,7 @@ function showOv(id) {
   if (game.state === "menu" || game.state === "setup") setMusic("menu");
 }
 function visibleOv() { return OVS.find(o => !document.getElementById(o).hidden) || null; }
-function goMenu() { albumToast(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus(); }
+function goMenu() { albumToast(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus(); }
 let paused = null;
 function askMenu() {
   if (game.state === "edit") { edDone(); return; }
@@ -2306,6 +2325,7 @@ document.getElementById("setupBack").addEventListener("click", goMenu);
 document.getElementById("finMenu").addEventListener("click", goMenu);
 document.getElementById("next").addEventListener("click", () => {
   if (game.testDrive) { game.testDrive = false; openEditor(edTrack && edTrack.id); return; }
+  if (game.online && !onlineReady()) { onlineWaitRound(); return; }
   if (nextTurn(false)) { showOv(null); startTurn(); } else finishGame();
 });
 function total(p) { return p.shots.reduce((a, b) => a + (b || 0), 0); }
@@ -2318,7 +2338,7 @@ function finishGame() {
   if (ranked.length === 1) title.textContent = "Gesamt: " + valFmt(total(ranked[0])) + unitTxt();
   else if (total(ranked[0]) === total(ranked[1])) title.textContent = "Unentschieden!";
   else title.textContent = ranked[0].name + " gewinnt!";
-  const saves = game.players.map(p => ({ name: p.name, car: p.car, meters: Math.max(...p.shots.map(x => x || 0)) })).filter(x => x.meters > 0);
+  const saves = game.players.filter(p => !p.remote).map(p => ({ name: p.name, car: p.car, meters: Math.max(...p.shots.map(x => x || 0)) })).filter(x => x.meters > 0);
   document.getElementById("finNote").textContent = saves.length ? "Bester Schuss je Spieler wurde in den Highscore eingetragen." : "";
   if (game.mode === "far" && !isCustom(game.level) && !game.daily) saves.forEach(saveScore);
   else if (isCustom(game.level)) document.getElementById("finNote").textContent = "Eigene Strecken zählen nicht für die Highscores.";
@@ -2326,11 +2346,11 @@ function finishGame() {
   else document.getElementById("finNote").textContent = "Zeitfahren über " + game.ttTarget + " m: Die kürzeste Gesamtzeit gewinnt. Bestzeit hier: " + (ttBest() ? fmtTime(ttBest()) + " min" : "–") + ".";
   if (game.daily) dailyFinal(ranked);
   showOv("ovFinal");
-  document.getElementById("again").focus();
+  document.getElementById("again").focus(); onlineFinal();
 }
 function newGame() {
   game.players.forEach(p => { p.shots = []; p.dist = []; });
-  game.round = 0; game.turn = 0; game.seed = Math.floor(Math.random() * 1e6);
+  game.round = 0; game.turn = 0; game.seed = game.online ? game.online.sd : Math.floor(Math.random() * 1e6);
   showOv(null); startTurn();
 }
 document.getElementById("again").addEventListener("click", newGame);
@@ -2802,7 +2822,7 @@ function drawScene(y0, y1, chase) {
   if (course.custom) drawTrackEnd(y0, y1);
   if (course.custom && ghostData && game.state !== "edit") {
     const y = ANCHOR.y + ghostData.d * UNITS_PER_M;
-    if (y > y0 && y < y1) { ctx.fillStyle = "#ffd23f"; for (let x = EDGE; x < W - EDGE; x += 10) ctx.fillRect(x, y - 1.5, 6, 3); flipText("Rekord " + (ghostData.n ? ghostData.n + " " : "") + fmt(ghostData.d) + " m", W - EDGE - 6, y + 10, "800 12px Figtree, sans-serif", "#ffe27a", "right"); }
+    if (y > y0 && y < y1) { ctx.fillStyle = "#ffd23f"; for (let x = EDGE; x < W - EDGE; x += 10) ctx.fillRect(x, y - 1.5, 6, 3); flipText((ghostData.lbl ? ghostData.lbl + " " : "Rekord " + (ghostData.n ? ghostData.n + " " : "")) + fmt(ghostData.d) + " m", W - EDGE - 6, y + 10, "800 12px Figtree, sans-serif", "#ffe27a", "right"); }
   }
   // Objekte
   const items = [];
@@ -3150,6 +3170,7 @@ function drawFx() {
 const GHOST_LOOK = { id: "ghost", body: "#ffffff" };
 function loadGhost() {
   ghostData = null;
+  if (game.online) { ghostData = onlineGhost(); return; }
   if (game.chal && game.mode === "far") { ghostData = duelGhost(); if (ghostData) return; }
   if (opts.ghost === false || game.mode !== "far") return;
   try { const all = JSON.parse(localStorage.getItem("gf-ghost") || "{}"); const g = all && all[ghostKey()]; if (g && Array.isArray(g.p) && g.p.length) ghostData = g; } catch {}
@@ -3171,7 +3192,7 @@ function ghostPos() {
 function drawGhost() {
   const g = ghostPos(); if (!g) return;
   ctx.save(); ctx.globalAlpha = 0.42; drawCar(g.x, g.y + g.hz * 0.35, g.ang, GHOST_LOOK); ctx.restore();
-  flipText(ghostData.n ? "Rekord " + ghostData.n : "Bestleistung", g.x, g.y + 26, "800 10px Figtree, sans-serif", "rgba(255,255,255,.85)", "center");
+  flipText(ghostData.lbl || (ghostData.n ? "Rekord " + ghostData.n : "Bestleistung"), g.x, g.y + 26, "800 10px Figtree, sans-serif", "rgba(255,255,255,.85)", "center");
 }
 
 // ---------- Zielparken ----------
@@ -6272,6 +6293,7 @@ async function frSync() {
   fr.busy = false;
   if (r.err) { fr.err = r.err; frRender(); dvRender(); return; }
   fr.err = ""; fr.loaded = true; fr.code = r.code; fr.list = Array.isArray(r.fr) ? r.fr : [];
+  fr.inv = (Array.isArray(r.inv) ? r.inv : []).filter(x => frFriend(x.fr, "ok") && THEMES[x.lv]); olInvites();
   const inbox = frInbox(), acks = [];
   for (const m of Array.isArray(r.msgs) ? r.msgs : []) {
     acks.push(m.k); if (inbox.some(x => x.k === m.k)) continue;
@@ -6289,7 +6311,7 @@ async function frSync() {
   frBadge(); frRender(); dvRender();
 }
 function frBadge() {
-  const n = frInbox().filter(x => x.t !== "save" && !x.s).length + fr.list.filter(x => x.st === "in").length;
+  const n = frInbox().filter(x => x.t !== "save" && !x.s).length + fr.list.filter(x => x.st === "in").length + (fr.inv || []).length;
   document.getElementById("menuFriends").classList.toggle("has-new", n > 0);
   document.getElementById("menuOpts").textContent = "⚙️ Optionen" + (frInbox().some(x => x.t === "save") ? " · 📥" : "");
 }
@@ -6309,6 +6331,11 @@ function frRender() {
   // Briefkasten
   const ib = document.getElementById("frInbox"); ib.textContent = "";
   const items = frInbox().filter(x => x.t !== "save");
+  for (const v of fr.inv || []) {
+    const row = frRow("🌐 " + nickOf(v.fr) + " lädt dich zum Rennen ein!", levelLabel(v.lv) + " · " + v.rounds + (v.rounds === 1 ? " Runde" : " Runden"), "new"), acts = frEl("div", "fr-acts");
+    acts.append(frBtn("Los geht’s!", "btn", () => olAccept(v)), frBtn("Nein danke", "ghost", () => olDecline(v)));
+    row.append(acts); ib.append(row);
+  }
   if (items.length) ib.append(frEl("h3", null, "📬 Briefkasten"));
   for (const x of items) {
     const nk = nickOf(x.fid), when = new Date(x.at).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
@@ -6340,10 +6367,11 @@ function frRender() {
   for (const f of fs) {
     const row = frRow(nickOf(f.id), f.code + (f.st === "out" ? " · wartet auf Bestätigung" : f.st === "blk" ? " · blockiert" : ""), f.st === "blk" ? "blk" : "");
     const acts = frEl("div", "fr-acts"), op = fr.open && fr.open.id === f.id ? fr.open.k : null, tog = k => () => { fr.open = op === k ? null : { id: f.id, k }; frRender(); };
-    if (f.st === "ok") acts.append(frBtn("🏁 Herausfordern", "btn", tog("duel")), frBtn("🎉", "ghost", tog("react"), "Spruch schicken"), frBtn("✎", "ghost", tog("nick"), "Spitzname ändern"), frBtn("✕", "ghost", tog("rm"), "Entfernen oder blockieren"));
+    if (f.st === "ok") acts.append(frBtn("🌐 Rennen", "btn", tog("race")), frBtn("🏁 Herausfordern", "btn", tog("duel")), frBtn("🎉", "ghost", tog("react"), "Spruch schicken"), frBtn("✎", "ghost", tog("nick"), "Spitzname ändern"), frBtn("✕", "ghost", tog("rm"), "Entfernen oder blockieren"));
     else if (f.st === "out") acts.append(frBtn("✎", "ghost", tog("nick"), "Spitzname ändern"), frSure("Anfrage zurückziehen", async () => { await frCall("rm", { to: f.id }); frSync(); }));
     else acts.append(frSure("Blockierung aufheben", async () => { await frCall("rm", { to: f.id }); frSync(); }));
     row.append(acts);
+    if (op === "race") row.append(olPicker(f.id));
     if (op === "duel") {
       const pk = frEl("div", "fr-pick"), runs = duLoad("gf-runs");
       if (!runs.length) pk.append(frEl("p", "note", "Fahr zuerst einen weiten Schuss im Modus „Weit fahren“. Deine fünf weitesten kannst du dann hier verschicken."));
@@ -6435,7 +6463,160 @@ document.getElementById("dvPair").addEventListener("click", async () => {
   const r = await frCall("pair", { n }); if (r.err) { dvMsg(r.err === "off" ? "" : r.err); return; }
   document.getElementById("dvCode").value = ""; dvMsg("Gekoppelt! 🎉"); frSync();
 });
-if (FR_API) { setTimeout(frSync, 1200); setInterval(() => { if (!document.hidden && ["menu", "done", "final"].includes(game.state)) frSync(); }, 60000); }
+if (FR_API) {
+  setTimeout(frSync, 1200);
+  // Im Menü öfter nachsehen, damit Einladungen zum Rennen schnell ankommen
+  let tick = 0; setInterval(() => { tick++; if (document.hidden || game.online) return; const menu = game.state === "menu", hasF = fr.list.some(x => x.st === "ok"); if ((menu && hasF && tick % 15 === 0) || tick % 60 === 0) frSync(); }, 1000);
+}
+
+// ---------- Online-Rennen: zwei Freunde, gleiche Strecken, beide schießen gleichzeitig ----------
+var OL_EM = ["👍", "😮", "😂", "🔥", "🍀", "🔁"];
+var olPend = null, olTimer = null, olLastInv = {}, olBubbleT = null;
+function olEmRow(el) {
+  el.textContent = ""; el.hidden = false;
+  OL_EM.forEach((e, i) => el.append(frBtn(e, "ghost", () => { if (!game.online) return; frCall("mem", { m: game.online.m, e: i }); olBubble("Du: " + e); }, "Schicken: " + e)));
+}
+function olBubble(txt) {
+  let b = document.getElementById("olBubble");
+  if (!b) { b = frEl("div", "ol-bubble"); b.id = "olBubble"; document.getElementById("stage").append(b); }
+  b.textContent = txt; b.style.opacity = "1"; clearTimeout(olBubbleT); olBubbleT = setTimeout(() => { b.style.opacity = "0"; }, 2600);
+}
+function olPicker(fid) {
+  const pk = frEl("div", "fr-pick");
+  pk.append(frEl("small", null, "Ihr fahrt gleichzeitig dieselben Strecken. Das Auto des anderen fährt als Geisterauto mit."));
+  const sel = frEl("select"); sel.setAttribute("aria-label", "Welt");
+  for (const w of WORLDS) for (const lv of w.levels) if (levelOpen(lv) && THEMES[lv]) { const o = frEl("option", null, levelLabel(lv)); o.value = lv; sel.append(o); }
+  sel.value = levelOpen(curLevel) && THEMES[curLevel] ? curLevel : "1-1";
+  const rs = frEl("select"); rs.setAttribute("aria-label", "Runden");
+  for (const n of [3, 1, 5]) { const o = frEl("option", null, n + (n === 1 ? " Runde" : " Runden")); o.value = n; rs.append(o); }
+  pk.append(frEl("div", "two"));
+  pk.lastChild.append(sel, rs);
+  pk.append(frBtn("🌐 Einladen", "btn", () => olInvite(fid, sel.value, +rs.value)));
+  return pk;
+}
+function olShow(icon, title, text, btns, emotes) {
+  document.getElementById("olIcon").textContent = icon; document.getElementById("olTitle").textContent = title; document.getElementById("olText").textContent = text;
+  const bx = document.getElementById("olBtns"); bx.textContent = ""; for (const b of btns || []) bx.append(b);
+  const em = document.getElementById("olEmWait"); if (emotes) olEmRow(em); else em.hidden = true;
+  showOv("ovOnline"); const f = bx.querySelector("button"); if (f) f.focus();
+}
+function olStop() { if (olTimer) { clearInterval(olTimer); olTimer = null; } }
+async function olInvite(fid, lv, rounds) {
+  const r = await frCall("minv", { to: fid, lv, rounds, c: whoCar() });
+  if (r.err) { if (document.getElementById("ovFriends").hidden) olShow("😕", "Das ging nicht", r.err, [frBtn("Zurück", "btn", openFriends)]); else frMsg(r.err); return; }
+  olPend = { m: r.m, fid, lv, rounds };
+  const cancel = frBtn("Einladung zurücknehmen", "ghost", async () => { olStop(); const p = olPend; olPend = null; if (p) await frCall("mquit", { m: p.m }); openFriends(); });
+  olShow("⏳", "Warte auf " + nickOf(fid) + " …", "Die Einladung ist unterwegs: " + levelLabel(lv) + ", " + rounds + (rounds === 1 ? " Runde" : " Runden") + ". " + nickOf(fid) + " muss das Spiel offen haben und annehmen. Die Einladung gilt 10 Minuten.", [cancel]);
+  olStop(); const t0 = Date.now();
+  olTimer = setInterval(async () => {
+    if (!olPend || document.getElementById("ovOnline").hidden) { olStop(); return; }
+    const g = await frCall("mget", { m: olPend.m, have: 0 });
+    if (!olPend) return;
+    if (g.st === "run") { olStop(); const p = olPend; olPend = null; onlineStart(g.meta, "a"); }
+    else if (g.st === "no" || g.st === "exp" || g.st === "end" || Date.now() - t0 > 10.5 * 60e3) {
+      olStop(); const p = olPend; olPend = null;
+      olShow(g.st === "no" ? "🙈" : "⌛", g.st === "no" ? nickOf(p.fid) + " hat gerade keine Zeit" : "Keine Antwort", g.st === "no" ? "Vielleicht ein andermal!" : nickOf(p.fid) + " hat die Einladung nicht angenommen. Vielleicht ist das Spiel dort gerade zu.", [frBtn("Zurück zu den Freunden", "btn", openFriends)]);
+    }
+  }, 2000);
+}
+function olInvites() {
+  if (game.state !== "menu" || game.online || olPend) return;
+  const v = (fr.inv || []).find(x => !olLastInv[x.m]); if (!v) return;
+  olLastInv[v.m] = 1;
+  if (!document.getElementById("ovMenu").hidden || !document.getElementById("ovFriends").hidden) {
+    olShow("🌐", nickOf(v.fr) + " lädt dich zum Rennen ein!", levelLabel(v.lv) + " · " + v.rounds + (v.rounds === 1 ? " Runde" : " Runden") + ". Ihr fahrt gleichzeitig, das Auto von " + nickOf(v.fr) + " fährt als Geisterauto mit.",
+      [frBtn("Los geht’s!", "btn", () => olAccept(v)), frBtn("Nein danke", "ghost", () => olDecline(v))]);
+    try { blip(); } catch {}
+  }
+}
+async function olAccept(v) {
+  const r = await frCall("macc", { m: v.m, c: whoCar() });
+  fr.inv = (fr.inv || []).filter(x => x.m !== v.m); frBadge();
+  if (r.err) { olShow("⌛", "Schade", r.err, [frBtn("Zurück zum Menü", "btn", goMenu)]); return; }
+  onlineStart(r.meta, "b");
+}
+async function olDecline(v) { await frCall("mdec", { m: v.m }); fr.inv = (fr.inv || []).filter(x => x.m !== v.m); frBadge(); if (!document.getElementById("ovOnline").hidden) goMenu(); else frRender(); }
+function onlineStart(meta, side) {
+  if (!meta || !THEMES[meta.lv]) return;
+  const opp = side === "a" ? meta.b : meta.a, nick = nickOf(opp);
+  game.players = [{ name: (n1.value.trim() || "Spieler 1").slice(0, 16), color: PCOL[0], shots: [], car: whoCar(), tempo: +document.getElementById("t1").value || 1 },
+    { name: nick, color: PCOL[1], shots: [], car: (side === "a" ? meta.cb : meta.ca) || "cabrio", tempo: 1, remote: true }];
+  game.rounds = meta.rounds; game.mode = "far"; game.level = meta.lv; game.daily = null; game.testDrive = false; game.chal = null;
+  game.online = { m: meta.id, side, opp, nick, sd: meta.sd, rounds: meta.rounds, lv: meta.lv, os: [], on: 0, oseen: Date.now(), gone: false, quit: false, em: 0, sent: [], done: false, skew: 0 };
+  audio(); game.state = "aim"; newGame();
+  toast("🌐 Rennen gegen " + nick + "! " + meta.rounds + (meta.rounds === 1 ? " Runde" : " Runden") + ", ihr fahrt gleichzeitig.");
+  olStop(); olTimer = setInterval(onlinePoll, 2000); onlinePoll(); olChip();
+}
+function onlineGhost() {
+  const o = game.online, sh = o && o.os[game.round]; if (!sh || !sh.y) return null;
+  const p = duGhostDec(sh); return p ? { d: sh.d, p, n: o.nick, lbl: o.nick } : null;
+}
+function onlineReady() { const o = game.online; return !o || o.gone || o.on > game.round; }
+function olChip() {
+  const o = game.online, el = document.getElementById("olChip");
+  if (!o || !["aim", "fly"].includes(game.state)) { el.hidden = true; return; }
+  el.hidden = false;
+  const sh = o.os[game.round];
+  el.textContent = "🌐 " + o.nick + ": " + (o.gone ? "ist weg" : sh ? fmt(sh.d) + " m" : (o.stale ? "📶 wartet auf Verbindung …" : "fährt …"));
+}
+async function onlinePoll() {
+  const o = game.online; if (!o) { olStop(); return; }
+  const g = await frCall("mget", { m: o.m, have: o.os.length });
+  if (game.online !== o) return;
+  if (g.err) { o.errs = (o.errs || 0) + 1; if (o.errs > 40 && !o.gone) olGone("Die Verbindung zum Rennen ist weg."); olChip(); return; }
+  o.errs = 0;
+  if (Array.isArray(g.os)) for (const sh of g.os) {
+    const r = o.os.length; o.os.push(sh); o.on = o.os.length;
+    game.players[1].shots[r] = sh.d; renderBoard();
+    if (r === game.round && (game.state === "aim" || game.state === "fly") && !ghostData) ghostData = onlineGhost();
+  }
+  if (game.state === "done" && game.players[0].shots[game.round] != null && !document.getElementById("olRes").hidden) olResLine();
+  if (!o.emBase) { o.emBase = 1; o.em = g.oem ? g.oem.t : 0; }
+  else if (g.oem && g.oem.t > o.em) { olBubble(o.nick + ": " + (OL_EM[g.oem.e] || "")); o.em = g.oem.t; }
+  const lag = (g.now || Date.now()) - (g.oseen || 0);
+  o.stale = lag > 25000;
+  if (!o.gone && (g.st === "end" && g.q && g.q !== o.side)) olGone(o.nick + " hat das Rennen verlassen. Du fährst allein weiter.");
+  else if (!o.gone && lag > 150000) olGone(o.nick + " ist nicht mehr da. Du fährst allein weiter.");
+  olChip();
+  if (!document.getElementById("ovOnline").hidden && o.waiting && onlineReady()) { o.waiting = false; showOv("ovResult"); document.getElementById("next").click(); }
+}
+function olGone(msg) { const o = game.online; o.gone = true; toast("🌐 " + msg); if (o.waiting) { o.waiting = false; showOv("ovResult"); document.getElementById("next").click(); } }
+function olResLine() {
+  const o = game.online, sh = o.os[game.round], el = document.getElementById("olRes"), mine = game.players[0].shots[game.round] || 0;
+  el.hidden = false;
+  el.textContent = sh ? "🌐 " + o.nick + ": " + fmt(sh.d) + " m" + (mine > sh.d ? " – du bist weiter! 🎉" : mine < sh.d ? " – " + o.nick + " ist weiter" : " – gleich weit!") : "🌐 " + o.nick + (o.gone ? " ist weg." : " fährt noch …");
+}
+function onlineShot(d, ex) {
+  const o = game.online; if (!o) return;
+  document.getElementById("duShare").hidden = true; olEmRow(document.getElementById("olEmRes"));
+  const r = game.round, enc = ghostRec.length >= 5 ? duGhostEnc(ghostRec) : { y: "", z: "" };
+  const send = async (k) => { if (game.online !== o) return; const res = await frCall("mshot", { m: o.m, r, d, y: enc.y, z: enc.z }); if (res.err && k < 6) setTimeout(() => send(k + 1), 2000); };
+  send(0); olResLine();
+  document.getElementById("next").textContent = r + 1 >= o.rounds ? "Zum Endstand" : "Weiter zu Runde " + (r + 2);
+}
+function onlineWaitRound() {
+  const o = game.online; o.waiting = true;
+  olShow("⏳", o.nick + " fährt noch …", "Gleich geht es weiter mit " + (game.round + 1 >= o.rounds ? "dem Endstand" : "Runde " + (game.round + 2)) + ". Schick " + o.nick + " doch einen Spruch:",
+    [frBtn("Rennen verlassen", "ghost", () => { if (confirm0()) goMenu(); })], true);
+}
+var olSure = 0;
+function confirm0() { if (Date.now() - olSure < 4000) return true; olSure = Date.now(); toast("Nochmal tippen, um das Rennen zu verlassen."); return false; }
+function onlineFinal() {
+  const o = game.online; if (!o) return;
+  o.done = true; olStop(); frCall("mquit", { m: o.m, done: 1 });
+  document.getElementById("again").hidden = true; document.getElementById("setup").hidden = true;
+  const re = document.getElementById("olRe"); re.hidden = !frFriend(o.opp, "ok"); re.focus();
+  re.onclick = () => { const p = { fid: o.opp, lv: o.lv, rounds: o.rounds }; onlineEnd(); game.state = "menu"; olInvite(p.fid, p.lv, p.rounds); };
+  if (o.gone) document.getElementById("finNote").textContent += " " + o.nick + " hat das Rennen nicht zu Ende gefahren.";
+  olChip();
+}
+function onlineEnd() {
+  const o = game.online; if (!o) return;
+  olStop(); game.online = null;
+  if (!o.done) frCall("mquit", { m: o.m });
+  document.getElementById("again").hidden = false; document.getElementById("setup").hidden = false; document.getElementById("olRe").hidden = true;
+  document.getElementById("olEmRes").hidden = true; document.getElementById("olRes").hidden = true; document.getElementById("olChip").hidden = true;
+}
 
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;
