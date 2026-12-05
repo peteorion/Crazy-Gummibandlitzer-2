@@ -1,0 +1,4 @@
+# Netlify: Spiel aus diesem Ordner ausliefern, Freunde-Server aus netlify/functions
+[build]
+  publish = "."
+  functions = "netlify/functions"

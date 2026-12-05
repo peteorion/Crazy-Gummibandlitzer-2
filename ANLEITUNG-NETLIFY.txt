@@ -1,0 +1,87 @@
+CRAZY GUMMIBANDFLITZER AUF NETLIFY
+==================================
+
+Damit „Freunde“ und „Meine Geräte“ funktionieren, braucht das Spiel seinen
+kleinen Server (Ordner netlify/functions). Den richtet Netlify automatisch
+mit ein, ABER NUR bei Weg A oder Weg B unten.
+
+Achtung: Das einfache Hineinziehen des Ordners („Netlify Drop“ / Drag & Drop)
+lädt den Server NICHT mit hoch. Das Spiel läuft dann, aber unter „Freunde“
+steht „Auf dieser Internetadresse fehlt der Freunde-Server“.
+
+
+WEG A: ÜBER GITHUB (empfohlen, Updates gehen danach am einfachsten)
+-------------------------------------------------------------------
+1. Auf github.com ein (gern privates) Repository anlegen,
+   z. B. „gummiflitzer“.
+2. Den INHALT dieses Ordners hochladen (index.html, sw.js, netlify.toml,
+   package.json, Ordner netlify usw. – nicht den Ordner selbst).
+   Auf github.com geht das mit „Add file → Upload files“ und Drag & Drop.
+3. Bei app.netlify.com: „Add new site“ / „Add new project“
+   → „Import an existing project“ → GitHub → das Repository wählen.
+4. Einstellungen so lassen, wie Netlify sie aus netlify.toml vorschlägt
+   (Build command: leer, Publish directory: .). „Deploy“ drücken.
+5. Fertig. Für eine neue Spielversion später einfach die Dateien im
+   GitHub-Repository ersetzen, Netlify veröffentlicht dann selbst neu.
+
+Wenn die Seite schon per Drag & Drop bei Netlify liegt: In den Einstellungen
+der Seite unter „Build & deploy“ / „Link repository“ das GitHub-Repository
+verbinden. So bleibt die Internetadresse gleich.
+
+
+WEG B: MIT DEM NETLIFY-PROGRAMM AM COMPUTER
+-------------------------------------------
+1. Node.js installieren (nodejs.org, die LTS-Version).
+2. Ein Terminal in diesem Ordner öffnen und eingeben:
+     npm install
+     npx netlify-cli login
+     npx netlify-cli deploy --prod
+   Beim ersten Mal fragt das Programm, ob es eine bestehende Seite
+   verwenden oder eine neue anlegen soll.
+
+
+AUSPROBIEREN
+------------
+1. Die Netlify-Adresse auf zwei Geräten öffnen (z. B. Handy und Tablet)
+   und am besten zum Home-Bildschirm hinzufügen.
+2. Hauptmenü → „👫 Freunde“: Oben steht der eigene Freundescode,
+   z. B. BLAU-TIGER-47.
+3. Auf dem anderen Gerät diesen Code bei „Freund hinzufügen“ eintragen,
+   Spitznamen vergeben, „Anfrage schicken“.
+4. Auf dem ersten Gerät die Anfrage annehmen.
+5. Eigene Geräte koppeln: Optionen → „📱 Meine Geräte“ → auf einem Gerät
+   „Kopplungszahl anzeigen“, auf dem anderen die Zahl eintippen.
+
+
+WAS AUF DEM SERVER GESPEICHERT WIRD
+-----------------------------------
+Netlify Blobs (Speicher der eigenen Netlify-Seite), Bereich „gummiflitzer“:
+- zufällige Geräte-Nummer und ein Prüfwert des Geräte-Schlüssels
+- Freundescode, wer mit wem befreundet / gekoppelt ist
+- verschickte Spieldaten: Strecke, Weite, Auto, Geisterauto-Fahrt,
+  Spruch-Nummer, Spielstand (nur zwischen eigenen Geräten)
+Keine Namen, keine E-Mail-Adressen, kein Standort, keine freien Texte.
+Spitznamen bleiben auf dem jeweiligen Gerät. Nachrichten werden beim
+Abholen gelöscht, spätestens nach 30 Tagen.
+
+Wer die Seite betreibt, ist für den Datenschutz verantwortlich. Ein kurzer
+Hinweis steht im Spiel unter „Freunde → Datenschutz“ (keine Rechtsberatung).
+Den Speicher kann man in Netlify unter „Blobs“ ansehen und löschen.
+
+
+WENN NETLIFY „PAGE NOT FOUND“ ZEIGT
+-----------------------------------
+Dann findet Netlify die Datei index.html nicht ganz oben in der Seite.
+Fast immer liegt sie eine Ebene zu tief, im Ordner „gummiflitzer-app“.
+
+So prüfen: Im GitHub-Repository muss man index.html, netlify.toml und
+package.json SOFORT sehen, ohne erst einen Ordner zu öffnen.
+
+Lösung 1 (am einfachsten): In Netlify unter
+  Site configuration → Build & deploy → Build settings → Configure
+bei „Base directory“ eintragen:  gummiflitzer-app
+Speichern, dann unter „Deploys“ → „Trigger deploy“ → „Deploy site“.
+
+Lösung 2: Die Datei „gummiflitzer-app-inhalt.zip“ verwenden. Darin liegen
+die Dateien ohne äußeren Ordner. Entpacken und den Inhalt direkt ganz oben
+ins GitHub-Repository hochladen (alten Ordner vorher löschen).
