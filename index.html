@@ -307,6 +307,15 @@ label.chk.off { opacity: .45; }
 .fr-code small { grid-column: 1 / -1; color: var(--muted); font-weight: 700; font-size: 12px; }
 .fr-code b { font: 400 20px var(--display); letter-spacing: .02em; overflow-wrap: anywhere; }
 .fr-list { display: grid; gap: 8px; }
+.adm-box { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 2px dashed #c0392b; }
+.adm-box .ogrp { margin: 0; }
+#admBadge { position: fixed; left: 8px; bottom: 8px; z-index: 60; padding: 4px 10px; border-radius: 999px; background: #c0392b; color: #fff; font: 800 12px Figtree, sans-serif; pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.ch-fin { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--bg); text-align: left; margin: 0 0 10px; }
+.ch-fin h3 { margin: 0; }
+.ch-fin p { margin: 0; font-weight: 700; }
+.ch-fin .du-rank li.me { background: color-mix(in srgb, var(--p2) 14%, transparent); border-radius: 6px; padding: 0 4px; }
+.sd-f { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.sd-f b { overflow-wrap: anywhere; }
 .fr-row { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px; background: var(--bg); }
 .fr-row.new { box-shadow: inset 0 0 0 2px var(--accent); }
 .fr-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
@@ -602,6 +611,11 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <button class="ghost" id="menuDevices" type="button">📱 Meine Geräte</button>
           <button class="ghost" id="menuSave" type="button">Spielstand per Code übertragen</button>
           <button class="ghost" id="optTut" type="button">Anleitung wieder zeigen</button>
+          <div id="admBox" class="adm-box" hidden>
+            <p class="ogrp">🛠️ Admin</p>
+            <p class="note" id="admNote"></p>
+            <button class="ghost" id="admBtn" type="button">🛠️ Admin-Modus aktivieren</button>
+          </div>
           <button class="btn" id="optBack" type="button">Zurück zum Menü</button>
         </div>
       </div>
@@ -728,6 +742,18 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
         </div>
       </div>
 
+      <div class="overlay" id="ovSend" hidden>
+        <div class="card">
+          <h2>👥 Wen herausfordern?</h2>
+          <p id="sdInfo" class="note"></p>
+          <div id="sdList" class="fr-list"></div>
+          <button class="btn" id="sdAll" type="button">📨 An alle Freunde</button>
+          <button class="ghost" id="sdShare" type="button">📤 Anders teilen …</button>
+          <p id="sdMsg" class="note" aria-live="polite"></p>
+          <button class="ghost" id="sdBack" type="button">Zurück</button>
+        </div>
+      </div>
+
       <div class="overlay" id="ovOnline" hidden>
         <div class="card">
           <p class="ol-big" id="olIcon">🌐</p>
@@ -851,6 +877,7 @@ Herausfordern</button></div>
           <h2 id="finTitle">Endstand</h2>
           <ol class="rank" id="finRank"></ol>
           <p id="finNote" class="note"></p>
+          <div id="chFin" class="ch-fin" hidden></div>
           <div class="btns">
             <button class="btn" id="olRe" type="button" hidden>🔁 Revanche</button>
             <button class="btn" id="again" type="button">Revanche</button>
@@ -898,6 +925,23 @@ Herausfordern</button></div>
 <script>
 (() => {
 "use strict";
+// ---------- Admin-Modus: alles frei, aber nichts wird gespeichert ----------
+var ADMIN = { on: false };
+const isAdminName = n => String(n || "").trim().toLowerCase() === "admin";
+(function () {
+  const S = Storage.prototype, set0 = S.setItem, rem0 = S.removeItem, clr0 = S.clear, get0 = S.getItem;
+  const ours = (st, k) => st === window.localStorage && typeof k === "string" && k.startsWith("gf-");
+  S.setItem = function (k, v) {
+    if (ours(this, k)) {
+      if (ADMIN.on && k !== "gf-opts") return;
+      // Der Name „Admin“ wird nie gespeichert: Nach dem Neustart steht wieder der alte Name da
+      if (k === "gf-names") { try { const a = JSON.parse(v); if (Array.isArray(a) && isAdminName(a[0])) { const old = JSON.parse(get0.call(this, k) || "null"); a[0] = Array.isArray(old) && old[0] && !isAdminName(old[0]) ? old[0] : "Spieler 1"; v = JSON.stringify(a); } } catch {} }
+    }
+    return set0.call(this, k, v);
+  };
+  S.removeItem = function (k) { if (ADMIN.on && ours(this, k)) return; return rem0.call(this, k); };
+  S.clear = function () { if (ADMIN.on && this === window.localStorage) return; return clr0.call(this); };
+})();
 // ---------- Konstanten ----------
 const W = 420, ANCHOR = { x: W / 2, y: 70 }, UNITS_PER_M = 20, VMAX = 720, MAXPULL = 110, R = 10, EDGE = 8, CH = 300;
 const fmt = m => m.toFixed(1).replace(".", ",");
@@ -1000,6 +1044,17 @@ Object.assign(THEMES, {
 THEMES["2-1"].crit = ["bronto", "steg", "raptor", "ptero", "tric"];
 THEMES["2-2"].crit = ["trex", "trex", "anky", "ptero"];
 THEMES["2-3"].crit = ["tric", "steg", "bronto", "raptor", "trex", "anky", "ptero"];
+// ---------- Welt 12: Hügelland (früh, damit der Spielstand sie kennt) ----------
+WORLDS.splice(WORLDS.findIndex(w => w.secret), 0,
+  { id: "w12", name: "Hügelland", num: 12, bonus: true, desc: "Hügel, Täler und ein Bergrennen. Bergauf wirst du langsamer, bergab schneller!", price: 800, needs: "w10", levels: ["12-1", "12-2", "12-3"] });
+Object.assign(THEMES, {
+  "12-1": { name: "Sanfte Hügel", price: 0, ground: "#78b84e", pat: "meadow", edge: ["#4a6b22", "#e9e1c2"], road: { edge: "#e9e3d3", fill: "#7d8379", line: "#f4f1e6" },
+    big: "cabin", round: "tree", rare: "windmill", band: "creek", puddle: "water", cone: "cone", bigD: 0.8, roundD: 1.1, rareP: 0.3, puddleP: 0.25, crit: ["chicken"], hills: { k: "soft", A: 55 } },
+  "12-2": { name: "Achterbahn-Täler", price: 300, ground: "#5f9a45", pat: "meadow", edge: ["#3d5c1f", "#f4dc8a"], road: { edge: "#d6c49a", fill: "#b5935f", line: null },
+    big: "stable", round: "haybale", rare: "windmill", band: "creek", puddle: "mud", cone: "milkcan", bigD: 0.8, roundD: 1, rareP: 0.35, puddleP: 0.3, crit: ["pig", "chicken"], hills: { k: "valley", A: 70 } },
+  "12-3": { name: "Bergrennen", price: 450, ground: "#9bb07c", pat: "meadow", edge: ["#5a6b7a", "#ffffff"], road: { edge: "#e3e6ea", fill: "#6d7378", line: "#ffd23f" },
+    big: "cabin", round: "pine", rare: "snowman", band: "icecreek", puddle: "snow", cone: "snowball", bigD: 0.8, roundD: 1.3, rareP: 0.35, puddleP: 0.3, hills: { k: "climb", A: 105 } },
+});
 function worldOfLevel(id) { return WORLDS.find(w => w.levels.includes(id)) || WORLDS[0]; }
 function levelLabel(id) { if (isCustom(id)) { const t = trackById(id); return "Eigene · " + (t ? t.name : "?"); } const w = worldOfLevel(id); return "Welt " + w.num + " · " + (THEMES[id] || THEMES["1-1"]).name; }
 
@@ -1166,6 +1221,7 @@ function normGarage(g) {
 let garage = normGarage(null), garageDoc = null, saveChain = Promise.resolve();
 try { garage = normGarage(JSON.parse(localStorage.getItem("gf-garage") || "null")); } catch {}
 function saveGarage() {
+  if (ADMIN.on) return;
   try { localStorage.setItem("gf-garage", JSON.stringify(garage)); } catch {}
   if (garageDoc) { const snap = JSON.parse(JSON.stringify(garage)); saveChain = saveChain.then(() => garageDoc.set(snap)).catch(() => {}); }
 }
@@ -2093,6 +2149,7 @@ function step(dt) {
     const nvx = car.vx * c - car.vy * sn; car.vy = car.vx * sn + car.vy * c; car.vx = nvx;
     const loss = 1 - 0.03 * Math.abs(st) * dt; car.vx *= loss; car.vy *= loss;
   }
+  if (!air) hillStep(dt, onRoad, cm);
   car.x += car.vx * dt; car.y += car.vy * dt;
   if (air || car.vz > 0) {
     car.vz -= GRAV * gravMul() * (car.vz < 0 ? statsOf(curPlayer()).air : 1) * dt; car.z = Math.max(0, car.z + car.vz * dt);
@@ -2159,13 +2216,13 @@ function step(dt) {
   }
   // Ausrichtung
   const sp = Math.hypot(car.vx, car.vy);
-  if (sp > 20) { const target = Math.atan2(car.vx, car.vy); let diff = target - car.ang; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); car.ang += diff * Math.min(1, dt * 10); }
+  if (sp > 20 && !car.rev) { const target = Math.atan2(car.vx, car.vy); let diff = target - car.ang; diff = Math.atan2(Math.sin(diff), Math.cos(diff)); car.ang += diff * Math.min(1, dt * 10); }
   car.ang += car.spin * dt * 10; car.spin *= Math.pow(0.02, dt);
   maxY = Math.max(maxY, car.y);
   if (game.mode === "time" && distM() >= game.ttTarget) { ttFinish(); return; }
   // Kein festes Zeitlimit: Schluss, wenn das Auto steht oder seit 4 s nicht mehr vorankommt
   if (car.y > progY + 20) { progY = car.y; progT = simTime; }
-  if (sp < 4 || simTime - progT > 4) { car.vx = car.vy = 0; if (game.mode === "time") ttRelaunch(); else finishShot(); }
+  if ((sp < 4 && !car.hold) || simTime - progT > (hillProf(course) ? 7 : 4)) { car.vx = car.vy = 0; if (game.mode === "time") ttRelaunch(); else finishShot(); }
 }
 
 // Looping: Auto fährt einmal den Ring entlang und kommt mit etwas mehr Schwung heraus
@@ -2185,7 +2242,7 @@ function stepLoop(dt) {
 }
 
 // ---------- Ablauf ----------
-function distM() { return Math.max(0, (car.y - ANCHOR.y) / UNITS_PER_M); }
+function distM() { if (!rp && game.mode !== "park" && hillProf(course)) return Math.max(0, (Math.max(maxY, car.y) - ANCHOR.y) / UNITS_PER_M); return Math.max(0, (car.y - ANCHOR.y) / UNITS_PER_M); }
 function finishShot() {
   game.state = "done";
   const d = Math.round(distM() * 10) / 10, p = curPlayer(), park = game.mode === "park";
@@ -2195,7 +2252,7 @@ function finishShot() {
   else { p.shots[game.round] = d; isRecord = !course.custom && !game.daily && d > 0 && d > bestAll; recBefore = ghostData ? { n: ghostData.n, d: ghostData.d } : null; saveGhost(d); }
   renderBoard(); updateHud();
   jingle(isRecord || (park && dev <= 3));
-  const got = course.custom || game.daily ? [] : checkMissions(course.lv, { dist: d, coins: shotCoins, jumps: shot.jumps, loops: shot.loops, cans: shot.cans, combo: shot.combo, power: shot.power, clean: shot.clean, parkDev: park ? dev : null });
+  const got = course.custom || game.daily ? [] : checkMissions(course.lv, { dist: d, coins: shotCoins, jumps: shot.jumps, loops: shot.loops, cans: shot.cans, combo: shot.combo, power: shot.power, clean: shot.clean, crests: shot.crests || 0, parkDev: park ? dev : null });
   document.getElementById("resWho").textContent = p.name + " · Runde " + (game.round + 1);
   const ex = document.getElementById("resExtra");
   if (park) {
@@ -2231,7 +2288,7 @@ function nextTurn(peek) {
   if (!peek) { game.turn = t; game.round = r; }
   return { turn: t, round: r };
 }
-const OVS = ["ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
+const OVS = ["ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
 function showOv(id) {
   for (const o of OVS) document.getElementById(o).hidden = o !== id;
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
@@ -2271,6 +2328,7 @@ document.getElementById("menuScores").addEventListener("click", () => { showOv("
 document.getElementById("scoresBack").addEventListener("click", goMenu);
 function sum32(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 function exportCode() {
+  if (ADMIN.on) return "Im Admin-Modus kann kein Spielstand übertragen werden.";
   const g = garage, up = {};
   for (const k in g.up) up[k] = g.up[k].join("");
   const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt }));
@@ -2345,12 +2403,14 @@ function finishGame() {
   else if (game.mode === "park") document.getElementById("finNote").textContent = "Zielparken: Punkte nach Abstand zum Ziel. Zählt nicht für die Highscores.";
   else document.getElementById("finNote").textContent = "Zeitfahren über " + game.ttTarget + " m: Die kürzeste Gesamtzeit gewinnt. Bestzeit hier: " + (ttBest() ? fmtTime(ttBest()) + " min" : "–") + ".";
   if (game.daily) dailyFinal(ranked);
+  if (ADMIN.on) document.getElementById("finNote").textContent = "🛠️ Admin-Modus: Highscores und Fortschritt werden nicht gespeichert.";
   showOv("ovFinal");
-  document.getElementById("again").focus(); onlineFinal();
+  document.getElementById("again").focus(); onlineFinal(); chalFinal();
 }
 function newGame() {
   game.players.forEach(p => { p.shots = []; p.dist = []; });
   game.round = 0; game.turn = 0; game.seed = game.online ? game.online.sd : Math.floor(Math.random() * 1e6);
+  chalStart();
   showOv(null); startTurn();
 }
 document.getElementById("again").addEventListener("click", newGame);
@@ -2473,6 +2533,7 @@ function renderHSInto(lid, nid, list, filtered) {
   document.getElementById(nid).textContent = hsShared ? "Gemeinsame Bestenliste für alle, die dieses Spiel öffnen." : "Gespeichert in diesem Browser.";
 }
 function saveScore({ name, meters, car }) {
+  if (ADMIN.on) return;
   const entry = { name, meters, at: Date.now(), lvl: game.level || "1-1", car: car || "cabrio" };
   if (db && hsShared) {
     db.collection("highscores").add(entry).catch(() => { hsShared = false; hs = saveLocal(entry); subscribeFilter(); });
@@ -2798,6 +2859,7 @@ function drawScene(y0, y1, chase) {
     if (th.road.line) { roadPath(); ctx.strokeStyle = th.road.line; ctx.lineWidth = 2.5; ctx.setLineDash([14, 14]); ctx.stroke(); ctx.setLineDash([]); }
     ctx.globalAlpha = 1;
   }
+  hillDraw(y0, y1);
   // Start
   ctx.fillStyle = "#fff"; for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) ctx.fillRect(W / 2 - ROAD_HALF + i * (ROAD_HALF / 4), ANCHOR.y + 22 + j * 8, ROAD_HALF / 4, 8);
   ctx.fillStyle = "#222"; for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 1) ctx.fillRect(W / 2 - ROAD_HALF + i * (ROAD_HALF / 4), ANCHOR.y + 22 + j * 8, ROAD_HALF / 4, 8);
@@ -2923,7 +2985,7 @@ function chasePose() {
   return { x: car.x, y: car.y, ang: car.ang, hz: (car.z || 0) + (car.lz || 0), col, steer: rp ? rp.steer : game.state === "fly" ? steerNow() : 0 };
 }
 function drawChase() {
-  const H = cv.height, Wd = cv.width, hzY = cssH * CH_HZ, f = (cssH * CH_CAR - hzY) * CH_B / CH_H;
+  const H = cv.height, Wd = cv.width, hzY = cssH * (CH_HZ - (chaseCam.p || 0)), f = (cssH * CH_CAR - hzY) * CH_B / CH_H;
   prepOff(offNear, f); prepOff(offFar, f);
   renderOff(offNear); renderOff(offFar);
   const wid = worldOfLevel(course.lv).id, sky = SKY[wid] || SKY.w1;
@@ -2956,9 +3018,10 @@ function drawChase() {
   }
 }
 function updateChaseCam(dt) {
+  { const hp = course && hillProf(course), tg = hp ? Math.max(-0.06, Math.min(0.06, hillS(course, chaseCam.y + 140) * 0.22)) : 0; chaseCam.p = (chaseCam.p || 0) + (tg - (chaseCam.p || 0)) * Math.min(1, dt * 3); }
   let tx = LB.x, ty = LB.y - CH_AIM + (game.state === "aim" ? pull.y * 0.75 : 0), th = 0;
   const flying = game.state === "fly" || game.state === "done" || game.state === "final" || (game.state === "paused" && paused && paused.state !== "aim");
-  if (flying) { tx = car.x; ty = car.y; th = chaseCam.h; if (!car.loop && Math.hypot(car.vx, car.vy) > 40) th = Math.atan2(car.vx, car.vy); }
+  if (flying) { tx = car.x; ty = car.y; th = chaseCam.h; if (!car.loop && !car.rev && Math.hypot(car.vx, car.vy) > 40) th = Math.atan2(car.vx, car.vy); }
   const k = 1 - Math.exp(-dt * (flying ? 22 : 9)); chaseCam.x += (tx - chaseCam.x) * k; chaseCam.y += (ty - chaseCam.y) * k;
   let d = th - chaseCam.h; d = Math.atan2(Math.sin(d), Math.cos(d)); chaseCam.h += d * Math.min(1, dt * 2.5);
 }
@@ -3007,7 +3070,7 @@ for (const [id, key] of OPT_UI) for (const b of document.querySelectorAll("#" + 
   if (key === "music") { audio(); music.id = undefined; setMusic(); }
   if (key === "sfx" && v) { audio(); blip(); }
 });
-document.getElementById("menuOpts").addEventListener("click", () => { renderOpts(); showOv("ovOpts"); document.getElementById("optBack").focus(); });
+document.getElementById("menuOpts").addEventListener("click", () => { renderOpts(); admRender(); showOv("ovOpts"); document.getElementById("optBack").focus(); });
 document.getElementById("optBack").addEventListener("click", goMenu);
 
 // ======================= Erweiterungen =======================
@@ -3035,6 +3098,7 @@ function missionText([t, n]) {
     case "trick": return n === 2 ? "Schaffe einen Doppel-Trick" : "Schaffe einen Dreifach-Trick";
     case "power": return n === 1 ? "Sammle ein Power-up" : "Sammle " + n + " Power-ups in einem Schuss";
     case "clean": return "Fahre " + n + " m, ohne ein Hindernis zu berühren";
+    case "crest": return "Fahre in einem Schuss über " + n + " Kuppen";
     case "park": return "Zielparken: höchstens 3 m neben dem Ziel";
   }
   return "";
@@ -3043,7 +3107,7 @@ function missionDone([t, n], st) {
   switch (t) {
     case "dist": return st.dist >= n; case "coins": return st.coins >= n; case "jumps": return st.jumps >= n;
     case "loops": return st.loops >= n; case "cans": return st.cans >= n; case "trick": return st.combo >= n;
-    case "power": return st.power >= n; case "clean": return st.clean >= n; case "park": return st.parkDev != null && st.parkDev <= 3;
+    case "power": return st.power >= n; case "crest": return (st.crests || 0) >= n; case "clean": return st.clean >= n; case "park": return st.parkDev != null && st.parkDev <= 3;
   }
   return false;
 }
@@ -3076,7 +3140,7 @@ document.getElementById("lvlSel").addEventListener("change", renderSetupMissions
 // ---------- Werte eines Schusses ----------
 let shot = {}, trickT = -9, combo = 0, mult = 1, multUntil = 0, pw = {}, pwGot = new Set(), fx = [], ghostRec = [], ghostData = null;
 function resetExtras() {
-  shot = { jumps: 0, loops: 0, cans: 0, combo: 0, power: 0, clean: 0, hit: false, parts: [] }; car.dirty = false;
+  shot = { jumps: 0, loops: 0, cans: 0, combo: 0, power: 0, clean: 0, hit: false, parts: [], crests: 0, back: 0 }; car.rev = false; car.hold = false; car.hs = 0; car.up = 0; car.crY = 0; car.jY = 0; car.dirty = false;
   trickT = -9; combo = 0; mult = 1; multUntil = 0; pw = { magnet: 0, shield: false, shielded: null }; pwGot = new Set(); fx = []; ghostRec = [];
 }
 resetExtras();
@@ -3178,6 +3242,7 @@ function loadGhost() {
 }
 function recGhost() { if (game.state === "fly") while (ghostRec.length <= simTime * 20 && ghostRec.length < 1300) ghostRec.push([Math.round(car.y), Math.round((car.z || 0) + (car.lz || 0))]); }
 function saveGhost(d) {
+  if (ADMIN.on) return;
   if (ghostRec.length < 5) return;
   try {
     const all = JSON.parse(localStorage.getItem("gf-ghost") || "{}") || {};
@@ -4265,6 +4330,10 @@ function skyDeco(wid, hzY) {
       g.font = "800 8px Figtree, sans-serif"; g.fillStyle = "#2c6cd6"; g.textAlign = "right"; g.fillText("Tammo", x + fw / 2 - 3, y + fh - 3);
     });
   }
+  else if (wid === "w12") {
+    for (let k = 0; k < 5; k++) { const x = wrap(k * 130 + pan * 0.35, Wc + 200) - 100, h = H * (0.55 + (k % 3) * 0.14); P_(g, [[x - 90, H], [x, H - h], [x + 90, H]], "#9db4cf"); P_(g, [[x - 22, H - h * 0.75], [x, H - h], [x + 22, H - h * 0.75], [x + 8, H - h * 0.68], [x - 6, H - h * 0.78]], "#ffffff"); }
+    for (let k = 0; k < 5; k++) { const x = wrap(k * 120 + 60 + pan * 0.8, Wc + 200) - 100; E_(g, x, H, 120, H * (0.3 + (k % 2) * 0.12), k % 2 ? "#7cc45a" : "#6ab04c"); }
+  }
   else if (wid === "w11") { for (let k = 0; k < 6; k++) { g.strokeStyle = RAINBOW[k]; g.globalAlpha = 0.55; g.lineWidth = 5; g.beginPath(); g.arc(wrap(Wc * 0.5 + pan * 0.5, Wc + 200) - 100, H * 1.2, H * (1.05 - k * 0.07), Math.PI, 0); g.stroke(); } g.globalAlpha = 1; for (let k = 0; k < 6; k++) { const x = wrap(k * 90 + pan * 0.8, Wc + 80) - 40, y = H * (0.3 + (k % 3) * 0.2); for (const [dx, s] of [[-14, 11], [0, 15], [14, 11]]) C_(g, x + dx, y, s, "#ffffff"); } }
   g.restore();
 }
@@ -4280,7 +4349,7 @@ function uGate(g, o, px, py, m) {
 
 // ---------- Geheimwelt ----------
 function worldVisible(w) { return !w.secret || worldOwned(w) || secretReady(); }
-function secretReady() { return CARS.every(c => garage.owned.includes(c.id)) && WORLDS.every(w => w.secret || (worldOwned(w) && w.levels.every(levelOpen))); }
+function secretReady() { return CARS.every(c => garage.owned.includes(c.id)) && WORLDS.every(w => w.secret || w.bonus || (worldOwned(w) && w.levels.every(levelOpen))); }
 function checkSecret() {
   if (checkSecret.busy) return; const w = WORLDS.find(x => x.secret);
   if (!w || worldOwned(w) || !secretReady()) return;
@@ -4602,7 +4671,7 @@ function edEndY() { return ANCHOR.y + edTrack.len * UNITS_PER_M; }
 function edClampCam() { edCamY = Math.max(0, Math.min(edEndY() + 160 - viewH * 0.6, edCamY)); }
 function edSnapshot() { return JSON.stringify({ road: edTrack.road, items: edTrack.items }); }
 function edPush() { edHist.push(edSnapshot()); if (edHist.length > 40) edHist.shift(); }
-function edChanged() { course.chunks.clear(); course.cust = null; saveTracks(); }
+function edChanged() { course.chunks.clear(); course.cust = null; course.hp = undefined; saveTracks(); }
 function edDone() { saveTracks(); edPtr = null; renderTracks(); game.state = "menu"; showOv("ovBuild"); course = makeCourse(1, levelOpen(curLevel) ? curLevel : "1-1"); }
 function edIcon(key) {
   const cvI = document.createElement("canvas"); cvI.width = cvI.height = 76; const g = cvI.getContext("2d"), main = ctx;
@@ -5013,7 +5082,7 @@ XACT.toolbox = o => {
 function dayKey(off = 0) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function dayHash(k) { let h = 2166136261; for (const ch of "gummi-" + k) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 function dailySeed(k) { return dayHash(k) % 1000000; }
-function dailyLevel(k) { const pool = WORLDS.filter(w => !w.secret).flatMap(w => w.levels); return pool[dayHash(k + "#lv") % pool.length]; }
+function dailyLevel(k) { const pool = WORLDS.filter(w => !w.secret && !w.bonus).flatMap(w => w.levels); return pool[dayHash(k + "#lv") % pool.length]; }
 function dailyStore() { try { const a = JSON.parse(localStorage.getItem("gf-daily") || "{}"); return a && typeof a === "object" ? a : {}; } catch { return {}; } }
 function dailyLocal(k) { const a = dailyStore()[k]; return Array.isArray(a) ? a : []; }
 function dedupeBest(list) { const m = new Map(); for (const e of list) { if (!e || typeof e.meters !== "number") continue; const key = String(e.name || "?"); if (!m.has(key) || m.get(key).meters < e.meters) m.set(key, e); } return [...m.values()].sort((a, b) => b.meters - a.meters); }
@@ -5375,8 +5444,8 @@ loadHornRec(); renderGarage();
 // ---------- Sticker-Album ----------
 // 10 Seiten mit je 10 Stickern; Seite 10 sind Glitzer-Sticker, die zufällig nach einem Schuss kommen
 const ownN = () => CARS.filter(c => garage.owned.includes(c.id)).length;
-const allLv = () => WORLDS.flatMap(w => w.levels);
-const allStars = () => Object.values(MISSIONS).reduce((a, m) => a + m.length, 0);
+const allLv = () => WORLDS.filter(w => !w.bonus).flatMap(w => w.levels);
+const allStars = () => Object.entries(MISSIONS).filter(([k]) => !worldOfLevel(k).bonus).reduce((a, [, m]) => a + m.length, 0);
 const inW = (w, m) => (c, x) => x && !x.custom && x.w === w && x.d >= m;
 const ALB_PAGES = [
   ["Losflitzen", "#ffe08a", [
@@ -5452,7 +5521,7 @@ const ALB_PAGES = [
     ["💫", "30 Sterne", "Hol 30 Sterne aus den Aufgaben.", () => totalStars() >= 30, 1],
     ["🌌", "Alle Sterne", "Hol alle Sterne aus den Aufgaben.", () => totalStars() >= allStars(), 1],
     ["🔓", "5 Welten", "Kauf dir 5 Welten.", () => WORLDS.filter(w => !w.secret && worldOwned(w)).length >= 5],
-    ["🗝️", "Alle Welten", "Kauf dir alle 10 Welten.", () => WORLDS.filter(w => !w.secret).every(worldOwned), 1],
+    ["🗝️", "Alle Welten", "Kauf dir alle 10 Welten.", () => WORLDS.filter(w => !w.secret && !w.bonus).every(worldOwned), 1],
     ["🧽", "Auto\u00ADwäsche", "Fahr dein dreckiges Auto durch eine Waschpfütze.", c => c.wa >= 1],
     ["🐾", "Huch, ein Tier!", "Stupse ein Tier auf der Strecke an.", c => c.cr >= 1],
     ["🍀", "Saubere Fahrt", "Fahre 100 m weit, ohne ein Hindernis zu berühren.", (c, x) => x && x.clean >= 100]]],
@@ -5519,7 +5588,7 @@ function albumShot(b, ml) {
   if (x.tt) { albCount("t5"); if (x.tt >= 5000) albCount("t50"); }
   if (!x.custom && THEMES[lv] && !garage.alb.lv.includes(lv)) garage.alb.lv.push(lv);
   const out = albumCheck(x);
-  xmasCheck(out);
+  xmasCheck(out); hillCheck(out);
   // Glitzer-Sticker: ganz selten, auf der Tagesstrecke öfter
   const miss = ALB.map((st, i) => i + 1).filter(n => ALB[n - 1].g && !garage.alb.s.includes(n));
   if (miss.length && x.d >= 30 && Math.random() < (game.daily ? 0.2 : 0.03)) albGrant(miss[Math.floor(Math.random() * miss.length)], out);
@@ -5572,14 +5641,14 @@ function renderAlbum() {
     pg.append(b);
   }
   const inf = document.getElementById("albInfo"); inf.textContent = "";
-  if (albSel && albSel !== "xm") {
+  if (typeof albSel === "number") {
     const st = ALB[albSel - 1], has = al.s.includes(albSel), b = document.createElement("b"), t = document.createElement("span"), sm = document.createElement("small");
     b.textContent = (has || !st.g ? st.e + " " + st.n : "✨ Glitzer-Sticker");
     t.textContent = st.tip;
     sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · " + stkReward(st) + " Münzen" + (st.hard ? " · schwer" : "");
     inf.append(b, t, sm);
   } else inf.textContent = "Tippe auf einen Sticker, dann siehst du, wie du ihn bekommst.";
-  renderXmas();
+  renderXmas(); renderHillStk();
   const dots = document.getElementById("albDots"); dots.textContent = "";
   ALB_PAGES.forEach((pp, i) => {
     const full = [...Array(10)].every((_, k) => al.s.includes(i * 10 + k + 1));
@@ -5823,6 +5892,7 @@ function rpApply(t) {
   let da = b[4] - a[4]; da = Math.atan2(Math.sin(da), Math.cos(da)); car.ang = a[4] + da * k;
   R.steer = L(5); worldT = L(6); car.dirty = !!a[7];
   if (span > 0) { car.vx = (b[1] - a[1]) / span; car.vy = (b[2] - a[2]) / span; }
+  car.rev = !!hillProf(course) && car.vy < -12 && Math.cos(car.ang) > 0.2;
   simTime = R.t0 + t;
   while (R.ei < R.ev.length && R.ev[R.ei][0] <= t) { rpEvent(R.ev[R.ei]); R.ei++; }
   if (trail.length === 0 || Math.hypot(trail[trail.length - 1].x - car.x, trail[trail.length - 1].y - car.y) > 7) { trail.push({ x: car.x, y: car.y }); if (trail.length > 400) trail.shift(); }
@@ -6052,7 +6122,7 @@ function duelShot(d, ex) {
   if (game.mode !== "far" || game.testDrive || (course && course.custom) || !(d > 0) || ghostRec.length < 5 || !THEMES[game.level]) return;
   const sd = game.chal ? game.chal.sd : game.daily ? dailySeed(game.daily) : game.seed + game.round * 31, p = curPlayer();
   const e = Object.assign({ n: p.name, c: p.car, d, at: Date.now(), me: 1 }, duGhostEnc(ghostRec));
-  duLast = { lv: game.level, sd, e };
+  duLast = { lv: game.level, sd, e }; if (game.myRuns) game.myRuns.push(duLast);
   const runs = duLoad("gf-runs"), j = runs.findIndex(r => r.lv === game.level && r.sd === sd && duSame(r.e.n, p.name));
   if (j >= 0) { if (d > runs[j].e.d) runs[j] = duLast; } else runs.push(duLast);
   runs.sort((a, b) => b.e.d - a.e.d); runs.splice(5); duSave("gf-runs", runs);
@@ -6062,6 +6132,7 @@ function duelShot(d, ex) {
     const list = duLoad("gf-duels"), bd = duBoard(list, game.level, sd), rv = duRival(bd, p.name);
     duAdd(bd, e); bd.at = Date.now(); duSave("gf-duels", duTrim(list));
     if (ex) ex.textContent += rv ? (d > rv.d ? " · 👥 Du hast " + rv.n + " geschlagen! (" + fmt(rv.d) + " m)" : d === rv.d ? " · 👥 Genau gleich weit wie " + rv.n + "!" : " · 👥 Noch " + fmt(Math.round((rv.d - d) * 10) / 10) + " m bis " + rv.n) : " · 👥 Erster Eintrag im Duell!";
+    const pi = bd.e.findIndex(x => duSame(x.n, p.name)); if (ex && pi >= 0 && bd.e.length > 1) ex.textContent += " · Platz " + (pi + 1) + " von " + bd.e.length;
   }
 }
 // Code: TGD1.<z|p>.<Daten>.<Prüfsumme>; vom Ersten jeder Strecke fährt das Geisterauto mit
@@ -6121,13 +6192,17 @@ async function duCopy(txt) {
 // Ergebnis-Seite: direkt teilen
 document.getElementById("duShare").addEventListener("click", async () => {
   if (!duLast) return;
-  const fid = frBoardFriend(duLast.lv, duLast.sd);
-  if (fid) { duBoardsFromRuns([duLast]); const r = await frSendRun(fid, "res", duLast), m = document.getElementById("rpMsg"); m.hidden = false; m.textContent = r.err ? r.err : "📨 An " + nickOf(fid) + " geschickt!"; return; }
-  const msg = document.getElementById("rpMsg"), txt = await duText(duBoardsFromRuns([duLast]));
+  const fids = frBoardFriends(duLast.lv, duLast.sd), m0 = document.getElementById("rpMsg"), run = duLast;
+  if (fids.length) { duBoardsFromRuns([run]); m0.hidden = false; m0.textContent = "Wird geschickt …"; m0.textContent = await frSendAll(fids, "res", run); return; }
+  if (frHasFriends()) { sendPick({ run, back: "ovResult", info: "Dein Schuss: " + fmt(run.e.d) + " m auf " + levelLabel(run.lv) + ". Tippe auf einen Freund, dann bekommt er die Strecke mit deinem Geisterauto." }); return; }
+  await duShareRun(run, m0);
+});
+async function duShareRun(run, msg) {
+  const txt = await duText(duBoardsFromRuns([run]));
   msg.hidden = false;
   try { if (navigator.share) { await navigator.share({ title: "Gummiflitzer-Duell", text: txt }); msg.textContent = "Geteilt! Wenn die anderen nachfahren, schicken sie dir ihr Ergebnis zurück."; return; } } catch (e) { if (e && e.name === "AbortError") return; }
   msg.textContent = (await duCopy(txt)) ? "Die Herausforderung ist kopiert. Jetzt in einer Nachricht einfügen und abschicken." : "Teilen ging hier nicht. Im Hauptmenü unter „👥 Duelle“ findest du die Nachricht zum Kopieren.";
-});
+}
 // Duell-Seite
 function duFillWho() {
   const nm = document.getElementById("duName"); nm.value = n1.value || "Spieler 1";
@@ -6161,7 +6236,7 @@ function renderDuel() {
     const act = document.createElement("div"); act.className = "du-act";
     const go = document.createElement("button"); go.type = "button"; go.className = "btn"; go.textContent = "▶ Nachfahren"; go.addEventListener("click", () => duPlay(bd));
     const sh = document.createElement("button"); sh.type = "button"; sh.className = "ghost"; sh.textContent = "📤"; sh.setAttribute("aria-label", "Teilen");
-    sh.addEventListener("click", () => duShow([bd], "Diese Strecke mit eurer Bestenliste teilen:"));
+    sh.addEventListener("click", () => { const run = duBestRun(bd); if (frHasFriends() && run) sendPick({ run, back: "ovDuel", info: levelLabel(bd.lv) + ": Diese Strecke mit eurer Bestenliste und dem Geisterauto schicken.", onShare: () => { showOv("ovDuel"); duShow([bd], "Diese Strecke mit eurer Bestenliste teilen:"); } }); else duShow([bd], "Diese Strecke mit eurer Bestenliste teilen:"); });
     const del = document.createElement("button"); del.type = "button"; del.className = "ghost"; del.textContent = "🗑"; del.setAttribute("aria-label", "Duell löschen");
     del.addEventListener("click", () => { if (!del.dataset.sure) { del.dataset.sure = "1"; del.textContent = "Sicher?"; return; } duSave("gf-duels", duLoad("gf-duels").filter(b => b.k !== bd.k)); renderDuel(); });
     act.append(go, sh, del); card.append(t, sm, ol, act); box.append(card);
@@ -6266,6 +6341,7 @@ function frDev() {
   return d;
 }
 async function frCall(a, x) {
+  if (ADMIN.on) return { err: "Im Admin-Modus sind Freunde, Geräte und Online-Rennen ausgeschaltet." };
   if (!FR_API) return { err: "off" };
   const d = frDev();
   try {
@@ -6282,8 +6358,7 @@ function setNick(id, n) { const m = frJ("gf-nicks", {}); n = String(n || "").tri
 function frInbox() { const a = frJ("gf-inbox", []); return Array.isArray(a) ? a : []; }
 function frInboxSave(a) { let saves = 0; a = a.filter(x => x.t !== "save" || ++saves <= 2).slice(0, 40); frSet("gf-inbox", a); }
 function frFriend(id, st) { return fr && fr.list.find(x => x.id === id && (!st || x.st === st)); }
-function frBoardFriend(lv, sd) { if (!FR_API) return null; const bd = duLoad("gf-duels").find(b => b.k === duKey(lv, sd)); return bd && bd.fr && frFriend(bd.fr, "ok") ? bd.fr : null; }
-function frBtnHint(btn, lv, sd) { const f = frBoardFriend(lv, sd); if (f) btn.textContent = "📨\nAn " + nickOf(f); }
+function frBtnHint(btn, lv, sd) { const f = frBoardFriends(lv, sd); if (f.length) btn.textContent = "📨\nAn " + frNames(f, 2); }
 async function frSendRun(fid, t, run) { return frCall("send", { to: fid, t, d: { lv: run.lv, sd: run.sd, c: run.e.c, d: run.e.d, y: run.e.y, z: run.e.z } }); }
 var frSaveToasted = {};
 async function frSync() {
@@ -6300,7 +6375,7 @@ async function frSync() {
     const f = frFriend(m.fr); if (!f || f.st === "blk" || !m.d) continue;
     if ((m.t === "duel" || m.t === "res") && f.st === "ok" && THEMES[m.d.lv]) {
       const list = duLoad("gf-duels"), bd = duBoard(list, m.d.lv, m.d.sd);
-      duAdd(bd, { n: nickOf(m.fr), c: ALL_CARS.some(c => c.id === m.d.c) ? m.d.c : "cabrio", d: m.d.d, y: m.d.y, z: m.d.z, at: m.at });
+      duAdd(bd, { n: nickOf(m.fr), c: ALL_CARS.some(c => c.id === m.d.c) ? m.d.c : "cabrio", d: m.d.d, y: m.d.y, z: m.d.z, at: m.at, fr: m.fr });
       bd.at = Date.now(); bd.fr = m.fr; duSave("gf-duels", duTrim(list));
       inbox.unshift({ k: m.k, t: m.t, fid: m.fr, at: m.at, lv: m.d.lv, sd: m.d.sd, dist: m.d.d });
     } else if (m.t === "react" && f.st === "ok" && FR_REACT[m.d.r]) inbox.unshift({ k: m.k, t: "react", fid: m.fr, at: m.at, r: m.d.r });
@@ -6617,6 +6692,281 @@ function onlineEnd() {
   document.getElementById("again").hidden = false; document.getElementById("setup").hidden = false; document.getElementById("olRe").hidden = true;
   document.getElementById("olEmRes").hidden = true; document.getElementById("olRes").hidden = true; document.getElementById("olChip").hidden = true;
 }
+
+// ---------- Herausforderung an Freunde + Bestenliste im Endstand ----------
+function frHasFriends() { return !!(FR_API && fr && fr.loaded && fr.list.some(x => x.st === "ok")); }
+function frNames(ids, max) { const n = ids.map(nickOf); return n.length > max ? n.slice(0, max).join(", ") + " +" + (n.length - max) : n.length > 1 ? n.slice(0, -1).join(", ") + " & " + n[n.length - 1] : n[0] || ""; }
+function frBoardFriends(lv, sd) {
+  if (!FR_API) return [];
+  const bd = duLoad("gf-duels").find(b => b.k === duKey(lv, sd)); if (!bd) return [];
+  const ids = [bd.fr, ...(bd.to || []), ...bd.e.map(x => x.fr)].filter(Boolean);
+  return [...new Set(ids)].filter(id => frFriend(id, "ok"));
+}
+function frBoardFriend(lv, sd) { return frBoardFriends(lv, sd)[0] || null; }
+function frMarkSent(run, fid) {
+  const list = duLoad("gf-duels"), bd = duBoard(list, run.lv, run.sd);
+  duAdd(bd, run.e); bd.to = [...new Set([...(bd.to || []), fid])].slice(-12); bd.at = Date.now(); duSave("gf-duels", duTrim(list));
+}
+async function frSendAll(fids, t, run) {
+  const ok = [], bad = []; let err = "";
+  for (const f of fids) { const r = await frSendRun(f, t, run); if (r.err) { bad.push(f); err = r.err; } else { ok.push(f); frMarkSent(run, f); } }
+  return (ok.length ? "📨 An " + frNames(ok, 4) + " geschickt!" : "") + (bad.length ? (ok.length ? " " : "") + "Nicht geklappt bei " + frNames(bad, 4) + ": " + err : "");
+}
+function duBestRun(bd) {
+  const runs = duLoad("gf-runs").filter(r => r.lv === bd.lv && r.sd === bd.sd).sort((a, b) => b.e.d - a.e.d);
+  if (runs[0]) return runs[0];
+  const e = bd.e.find(x => x.me && x.y); return e ? { lv: bd.lv, sd: bd.sd, e } : null;
+}
+var sdCtx = null;
+function sendPick(ctx) {
+  sdCtx = ctx;
+  document.getElementById("sdInfo").textContent = ctx.info || "";
+  document.getElementById("sdMsg").textContent = "";
+  const box = document.getElementById("sdList"); box.textContent = "";
+  const fl = fr.list.filter(x => x.st === "ok").sort((a, b) => nickOf(a.id).localeCompare(nickOf(b.id), "de"));
+  for (const f of fl) {
+    const row = frEl("div", "fr-row sd-f"); row.append(frEl("b", null, nickOf(f.id)));
+    const b = frBtn("📨 Schicken", "btn", async () => {
+      b.disabled = true; b.textContent = "…";
+      const r = await frSendRun(f.id, "duel", ctx.run);
+      if (r.err) { b.disabled = false; b.textContent = "📨 Schicken"; document.getElementById("sdMsg").textContent = r.err; return; }
+      frMarkSent(ctx.run, f.id); b.textContent = "✓ Geschickt"; document.getElementById("sdMsg").textContent = "📨 An " + nickOf(f.id) + " geschickt! Wenn " + nickOf(f.id) + " nachfährt, kommt das Ergebnis zurück.";
+    }, "An " + nickOf(f.id) + " schicken");
+    row.append(b); box.append(row);
+  }
+  const all = document.getElementById("sdAll"); all.disabled = false; all.hidden = fl.length < 2;
+  showOv("ovSend"); const first = box.querySelector("button"); if (first) first.focus();
+}
+document.getElementById("sdAll").addEventListener("click", async () => {
+  if (!sdCtx) return; const all = document.getElementById("sdAll"), m = document.getElementById("sdMsg"); all.disabled = true; m.textContent = "Wird geschickt …";
+  const btns = [...document.querySelectorAll("#sdList button")].filter(b => !b.disabled);
+  const ids = fr.list.filter(x => x.st === "ok").map(x => x.id).filter(id => btns.some(b => b.getAttribute("aria-label") === "An " + nickOf(id) + " schicken"));
+  m.textContent = await frSendAll(ids, "duel", sdCtx.run);
+  btns.forEach(b => { b.disabled = true; b.textContent = "✓ Geschickt"; });
+});
+document.getElementById("sdShare").addEventListener("click", () => {
+  if (!sdCtx) return;
+  if (sdCtx.onShare) { sdCtx.onShare(); return; }
+  duShareRun(sdCtx.run, document.getElementById("sdMsg"));
+});
+document.getElementById("sdBack").addEventListener("click", () => { const c = sdCtx; showOv(c && c.back || "ovMenu"); if (c && c.back === "ovMenu") goMenu(); if (c && c.back === "ovDuel") renderDuel(); });
+
+function chalStart() {
+  game.myRuns = [];
+  if (game.chal) { const b = duLoad("gf-duels").find(x => x.k === game.chal.k); game.chal.before = b ? b.e.map(x => ({ n: x.n, d: x.d })) : []; }
+}
+function chalBest() {
+  const me = game.players[0] ? game.players[0].name : "";
+  return (game.myRuns || []).filter(r => duSame(r.e.n, me)).sort((a, b) => b.e.d - a.e.d)[0] || null;
+}
+function chalFinal() {
+  const box = document.getElementById("chFin"); box.hidden = true; box.textContent = "";
+  if (game.online || game.mode !== "far" || game.testDrive) return;
+  const best = chalBest(), msg = frEl("p", "note"); msg.setAttribute("aria-live", "polite"); msg.id = "chMsg";
+  const act = frEl("div", "fr-acts");
+  const pickBtn = (txt) => frBtn(txt, "ghost", async () => {
+    if (frHasFriends()) sendPick({ run: best, back: "ovFinal", info: "Dein bester Schuss: " + fmt(best.e.d) + " m auf " + levelLabel(best.lv) + ". Tippe auf einen Freund, dann bekommt er die Strecke mit deinem Geisterauto." });
+    else { msg.textContent = ""; await duShareRun(best, msg); }
+  });
+  if (game.chal) {
+    const bd = duLoad("gf-duels").find(b => b.k === game.chal.k); if (!bd) return;
+    const me = game.players[0].name, before = game.chal.before || [];
+    const bi = before.findIndex(x => duSame(x.n, me)), ai = bd.e.findIndex(x => duSame(x.n, me));
+    const oldD = bi >= 0 ? before[bi].d : 0, improved = best && ai >= 0 && bd.e[ai].d > oldD;
+    box.append(frEl("h3", null, "🏁 Bestenliste dieser Strecke"));
+    let st = "";
+    if (ai < 0) st = "Diesmal kein gültiger Schuss. Versuch es nochmal!";
+    else if (bd.e.length === 1) st = "Du bist der Erste auf dieser Strecke!";
+    else {
+      const myD = bd.e[ai].d, over = before.filter((x, i) => !duSame(x.n, me) && (bi < 0 || i < bi) && x.d < myD).map(x => x.n);
+      if (ai === 0) st = bi === 0 ? "Du bleibst auf Platz 1! 🏆" : "Neuer 1. Platz" + (over.length ? " – du hast " + over.join(" & ") + " überholt!" : "!") + " 🎉";
+      else {
+        const up = bd.e[ai - 1];
+        st = "Du bist auf Platz " + (ai + 1) + " von " + bd.e.length + "!" + (bi >= 0 && bi !== ai ? " Vorher Platz " + (bi + 1) + "." : "") + (over.length ? " Überholt: " + over.join(" & ") + "." : "") +
+          (up.d === myD ? " Genau gleich weit wie " + up.n + "!" : " Bis Platz " + ai + " (" + up.n + ") fehlen " + fmt(Math.round((up.d - myD) * 10) / 10) + " m.");
+      }
+    }
+    box.append(frEl("p", null, st));
+    const ol = frEl("ol", "du-rank");
+    bd.e.slice(0, 8).forEach((x, i) => {
+      const li = frEl("li"); const mine = duSame(x.n, me); if (mine) li.className = "me";
+      const a = frEl("span", null, duMedal(i) + " " + x.n + " "); a.append(frEl("small", null, carById(x.c).name + (mine && improved ? " · ← neu" : "")));
+      li.append(a, frEl("span", null, fmt(x.d) + " m")); ol.append(li);
+    });
+    if (ai >= 8) { const li = frEl("li", "me"); li.append(frEl("span", null, (ai + 1) + ". " + me), frEl("span", null, fmt(bd.e[ai].d) + " m")); ol.append(li); }
+    box.append(ol);
+    if (best) {
+      const fids = frBoardFriends(bd.lv, bd.sd);
+      if (fids.length) act.append(frBtn("📨 Ergebnis an " + frNames(fids, 2) + " schicken", "btn", async (ev) => { ev.currentTarget.disabled = true; msg.textContent = "Wird geschickt …"; msg.textContent = await frSendAll(fids, "res", best); }));
+      act.append(pickBtn(fids.length ? "👥 Andere herausfordern" : "👥 Freunde herausfordern"));
+    }
+  } else {
+    if (!best) return;
+    box.append(frEl("h3", null, "👥 Wer schafft mehr?"));
+    box.append(frEl("p", null, "Dein bester Schuss: " + fmt(best.e.d) + " m auf " + levelLabel(best.lv) + "."));
+    act.append(pickBtn(frHasFriends() ? "📨 An einen Freund schicken" : "📤 Herausforderung teilen"));
+  }
+  box.append(act, msg); box.hidden = false;
+}
+
+// ---------- Hügelland: Höhenprofil, Hang-Physik, Zeichnen ----------
+Object.assign(TRACKS, {
+  "12-1": { bpm: 112, root: 67, sc: "maj", prog: [0, 4, 5, 3], lead: "triangle", lv: 0.09, pluck: true, bass: "triangle", bv: 0.14, bp: "x...o...x...o...", dr: ["x.......x.......", "....x.......x...", "..x...x...x...x."], dens: 0.55, seed: 351, swing: 0.15 },
+  "12-2": { bpm: 134, root: 65, sc: "mix", prog: [0, 6, 4, 0], lead: "square", lv: 0.035, glide: true, bass: "triangle", bv: 0.13, bp: "x.o.x.o.x.o.x.o.", dr: ["x...x...x...x...", "....x.......x...", "x.xxx.xxx.xxx.xx"], dens: 0.6, seed: 361 },
+  "12-3": { bpm: 120, root: 62, sc: "dor", prog: [0, 3, 6, 4], lead: "sawtooth", lv: 0.03, bass: "sawtooth", bv: 0.06, bp: "x...x...x.x.x...", dr: ["x.......x.x.....", "....x.......x...", "t.t.t.t.t.t.t.t."], dens: 0.5, seed: 371 },
+});
+Object.assign(MISSIONS, {
+  "12-1": [["crest", 3], ["dist", 150], ["coins", 30]],
+  "12-2": [["dist", 160], ["crest", 3], ["clean", 110]],
+  "12-3": [["dist", 190], ["jumps", 2], ["crest", 3]],
+});
+SKY.w12 = ["#8fd0ff", "#eaf7ff"];
+WORLD_HINTS.w12 = ["Hügelland", "Bergauf wirst du langsamer, bergab schneller. Dunkle Streifen und orange Pfeile heißt bergauf, helle Streifen und blaue Pfeile bergab. Reicht der Schwung nicht, rollst du zurück – es zählt aber immer der weiteste Punkt!"];
+// Streckenbauer: Hügel und Mulde
+Object.assign(ED_ITEMS, { hill: { label: "Hügel", snap: true, make: () => [] }, dip: { label: "Mulde", snap: true, make: () => [] } });
+ED_TOOLS.splice(ED_TOOLS.length - 1, 0, ["hill", "Hügel", "⛰️"], ["dip", "Mulde", "🕳️"]);
+
+const HILL_L = 260, HILL_A = 48;
+function hillProf(c) {
+  if (!c) return null;
+  if (c.hp === undefined) {
+    if (c.custom) { const it = (c.custom.items || []).filter(x => x.t === "hill" || x.t === "dip").map(x => ({ y: x.y, s: x.t === "hill" ? 1 : -1 })); c.hp = it.length ? { items: it } : false; }
+    else c.hp = c.th && c.th.hills ? Object.assign({}, c.th.hills) : false;
+  }
+  return c.hp || null;
+}
+const sstep = t => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+function hillH(c, y) {
+  const p = hillProf(c); if (!p) return 0;
+  if (p.items) { let h = 0; for (const it of p.items) { const d = (y - it.y) / HILL_L; if (d > -1 && d < 1) h += it.s * HILL_A * (1 + Math.cos(d * Math.PI)) / 2; } return h; }
+  const e = sstep((y - ANCHOR.y - 200) / 420), A = p.A;
+  if (p.k === "soft") return e * A * (0.65 * Math.sin(y / 420 + c.a) + 0.35 * Math.sin(y / 190 + c.b));
+  if (p.k === "valley") return e * A * (0.72 * Math.sin(y / 310 + c.a) + 0.28 * Math.sin(y / 135 + c.b));
+  // Bergrennen: langer Anstieg, kurze steile Abfahrt
+  const P = 1150, ys = y - ANCHOR.y - 260; if (ys <= 0) return 0;
+  const u = (ys / P) % 1, n = Math.floor(ys / P), hh = A * (0.85 + 0.3 * ((n * 0.618 + c.a) % 1));
+  const base = u < 0.72 ? hh * sstep(u / 0.72) : hh * (1 - sstep((u - 0.72) / 0.28));
+  return Math.min(1, ys / 300) * base + 8 * Math.sin(y / 160 + c.b);
+}
+function hillS(c, y) { return (hillH(c, y + 4) - hillH(c, y - 4)) / 8; }
+function hillStep(dt, onRoad, cm) {
+  const p = hillProf(course); if (!p || car.loop) return;
+  const G = GRAV * gravMul(), sl = hillS(course, car.y);
+  car.vy -= G * sl * dt;
+  const fr0 = (onRoad ? 30 : 60) * cm.roll * fricMul();
+  car.hold = G * Math.abs(sl) > fr0 * 1.05;
+  // Kuppe überfahren
+  if (sl > 0) car.up = Math.max(car.up || 0, sl);
+  if (car.hs > 0 && sl <= 0 && car.vy > 0 && (car.up || 0) > 0.04 && car.y > car.crY + 150) {
+    car.up = 0;
+    car.crY = car.y; shot.crests++;
+    const kap = (hillH(course, car.y + 10) - 2 * hillH(course, car.y) + hillH(course, car.y - 10)) / 100;
+    if (car.vy > 200 && -kap * car.vy * car.vy > G * 1.15 && car.y > car.jY + 120) {
+      car.jY = car.y; car.vz = Math.min(240, 50 + car.vy * car.hs * 0.9); car.z = 0.01; shot.jumps++;
+      pops.push({ x: car.x, y: car.y, t: 0, text: "Kuppen-Hüpfer!" }); whoosh(); registerTrick(car.x, car.y);
+    } else pops.push({ x: car.x, y: car.y, t: 0, text: "⛰️ Kuppe " + shot.crests });
+  }
+  car.hs = sl;
+  // Zurückrollen
+  const rev = car.vy < -12 && Math.cos(car.ang) > 0.2;
+  if (rev && !car.rev) { shot.back++; if (shot.back === 1) pops.push({ x: car.x, y: car.y, t: 0, text: "Zu wenig Schwung!" }); }
+  car.rev = rev;
+}
+function hillDraw(y0, y1) {
+  const p = hillProf(course); if (!p) return;
+  const st = 6, ya = Math.max(0, Math.floor(y0 / st) * st);
+  // Schattierung: bergauf dunkel, bergab hell
+  for (let y = ya; y < y1; y += st) {
+    const sl = hillS(course, y + st / 2); if (Math.abs(sl) < 0.012) continue;
+    ctx.fillStyle = sl > 0 ? `rgba(20,30,70,${Math.min(0.45, sl * 1.6).toFixed(3)})` : `rgba(255,250,215,${Math.min(0.38, -sl * 1.0).toFixed(3)})`;
+    ctx.fillRect(0, y, W, st + 0.6);
+  }
+  // Höhenlinien
+  ctx.strokeStyle = "rgba(255,255,255,.32)"; ctx.lineWidth = 1.3;
+  let prev = Math.floor(hillH(course, ya) / 16);
+  for (let y = ya + 3; y < y1; y += 3) {
+    const lv = Math.floor(hillH(course, y) / 16); if (lv === prev) continue; prev = lv;
+    ctx.beginPath(); for (let x = EDGE; x <= W - EDGE; x += 14) { const yy = y + Math.sin(x / 37 + lv * 1.7) * 3; x === EDGE ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); } ctx.stroke();
+  }
+  // Pfeile auf der Straße und Schilder am Rand
+  const g0 = Math.max(0, Math.floor(y0 / 70) * 70);
+  for (let y = g0; y < y1; y += 70) {
+    const sl = hillS(course, y); if (Math.abs(sl) < 0.07) continue;
+    const x = roadX(course, y), up = sl > 0, n = Math.abs(sl) > 0.25 ? 3 : Math.abs(sl) > 0.14 ? 2 : 1;
+    ctx.strokeStyle = up ? "rgba(255,150,30,.85)" : "rgba(110,200,255,.85)"; ctx.lineWidth = 3.5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (let k = 0; k < n; k++) { const yy = y + k * 9; ctx.beginPath(); ctx.moveTo(x - 9, yy - 5); ctx.lineTo(x, yy + 3); ctx.lineTo(x + 9, yy - 5); ctx.stroke(); }
+  }
+  const g1 = Math.max(0, Math.floor((y0 - 400) / 20) * 20);
+  let was = null;
+  for (let y = g1; y < y1; y += 20) {
+    const sl = hillS(course, y), now = sl > 0.09 ? 1 : sl < -0.09 ? -1 : 0;
+    if (was !== null && now !== 0 && now !== was && y >= y0) {
+      const x = roadX(course, y), sx = x > W / 2 ? x - ROAD_HALF - 40 : x + ROAD_HALF + 40;
+      ctx.fillStyle = "rgba(20,28,36,.55)"; ctx.beginPath(); ctx.roundRect(sx - 34, y - 10, 68, 20, 8); ctx.fill();
+      flipText(now > 0 ? "⬆ bergauf" : "⬇ bergab", sx, y, "800 11px Figtree, sans-serif", now > 0 ? "#ffc56b" : "#a8e2ff", "center");
+    }
+    was = now;
+  }
+  // Weitester Punkt beim Zurückrollen
+  if ((game.state === "fly" || game.state === "done") && !rp && game.mode !== "park" && maxY > car.y + 40 && maxY > y0 && maxY < y1) {
+    ctx.fillStyle = "#fff"; for (let x = EDGE; x < W - EDGE; x += 10) ctx.fillRect(x, maxY - 1.2, 5, 2.4);
+    flipText("🚩 weitester Punkt " + fmt(Math.round((maxY - ANCHOR.y) / UNITS_PER_M * 10) / 10) + " m", W / 2, maxY + 11, "800 12px Figtree, sans-serif", "#fff", "center");
+  }
+}
+// Sonder-Sticker fürs Hügelland
+const HILL_STK = [["hg", "🐐", "Berg­ziege", "Fahre in einem Schuss über 5 Kuppen (Hügelland oder eigene Strecke mit Hügeln)."], ["hb", "🔙", "Zurück­roller", "Roll mit zu wenig Schwung rückwärts einen Berg hinunter."]];
+function hillCheck(out) {
+  const c = garage.alb.c;
+  if (!c.hb && shot.back > 0) { c.hb = 1; garage.coins += 20; out.push({ text: "🔙 Sonder-Sticker: Zurückroller!", reward: 20, secret: true }); }
+  if (!c.hg && (shot.crests || 0) >= 5) { c.hg = 1; garage.coins += 20; out.push({ text: "🐐 Sonder-Sticker: Bergziege!", reward: 20, secret: true }); }
+}
+function renderHillStk() {
+  const ex = document.getElementById("albExtra").parentElement, c = garage.alb.c;
+  let row = document.getElementById("albHill");
+  if (!row) { row = document.createElement("div"); row.className = "row"; row.id = "albHill"; ex.append(row); }
+  row.textContent = "";
+  for (const [k, e, n, tip] of HILL_STK) {
+    const has = !!c[k], b = document.createElement("button"); b.type = "button"; b.className = "stk" + (has ? "" : " lock") + (albSel === k ? " sel" : "");
+    const face = document.createElement("span"); face.className = "stk-face"; face.style.setProperty("--r", k === "hg" ? "3deg" : "-5deg");
+    const em = document.createElement("span"); em.className = "em"; em.textContent = e; face.append(em);
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = n; b.append(face, nm);
+    b.setAttribute("aria-label", n.replace("­", "") + (has ? ", geklebt" : ", fehlt noch"));
+    b.addEventListener("click", () => {
+      albSel = k; renderAlbum();
+      const inf = document.getElementById("albInfo"); inf.textContent = "";
+      const t = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
+      t.textContent = e + " " + n.replace("­", ""); sp.textContent = tip; sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · 20 Münzen · zählt extra, nicht zu den 100";
+      inf.append(t, sp, sm);
+    });
+    row.append(b);
+  }
+  const p = document.createElement("p"); p.textContent = "⛰️ Hügelland-Sticker"; row.append(p);
+}
+
+// ---------- Admin-Modus ----------
+function admRender() {
+  const box = document.getElementById("admBox"), btn = document.getElementById("admBtn"), nt = document.getElementById("admNote");
+  box.hidden = !(ADMIN.on || isAdminName(n1.value));
+  if (ADMIN.on) { nt.textContent = "Admin-Modus ist an: Alle Welten, Strecken und Autos mit allen Verbesserungen sind frei. Nichts wird gespeichert. Beim nächsten Start ist alles wieder wie vorher."; btn.textContent = "Admin-Modus beenden (Spiel startet neu)"; }
+  else { nt.textContent = "Schaltet bis zum nächsten Start alles frei. Fortschritte, Münzen und Highscores werden in dieser Zeit nicht gespeichert. Danach ist der alte Spielstand und Name wieder da."; btn.textContent = "🛠️ Admin-Modus aktivieren"; }
+}
+function admOn() {
+  if (ADMIN.on) return;
+  saveGarage(); ADMIN.on = true;
+  const g = JSON.parse(JSON.stringify(garage)), up = {};
+  for (const c of ALL_CARS) up[c.id] = [UP_MAX, UP_MAX, UP_MAX, UP_MAX];
+  Object.assign(g, { coins: 99999, owned: ALL_CARS.map(c => c.id), up, worlds: WORLDS.map(w => w.id), levels: Object.keys(THEMES),
+    inv: PARTS.map(p => p.id), cols: PAINTS.map(p => p[0]), stks: STICKERS.map(x => x[0]), horns: HORNS.map(h => h[0]) });
+  garage = normGarage(g);
+  try { renderGarage(); } catch {} try { fillCarSelects(); } catch {} try { renderWorlds(); } catch {} try { fillLevelSelect(); } catch {} try { updateCoinUI(); } catch {} try { renderWho(); } catch {}
+  let b = document.getElementById("admBadge"); if (!b) { b = document.createElement("div"); b.id = "admBadge"; document.body.append(b); }
+  b.textContent = "🛠️ ADMIN · nichts wird gespeichert";
+  toast("🛠️ Admin-Modus an: alles ist frei, nichts wird gespeichert.");
+}
+document.getElementById("admBtn").addEventListener("click", () => {
+  if (ADMIN.on) { location.reload(); return; }
+  admOn(); admRender();
+});
 
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;
