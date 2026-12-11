@@ -148,9 +148,55 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--acce
 .pk-lab { margin-top: 6px; min-height: 30px; color: #fff; font: 800 11.5px/1.2 var(--body); text-align: center; opacity: 0; transition: opacity .3s .4s; }
 .pk-c.open .pk-lab { opacity: 1; }
 .pk-lab.new { color: #ffe27a; }
-.pk-c.g.open .pk-in { filter: drop-shadow(0 0 12px rgba(255,230,140,.9)); }
+.pk-c.g.open .pk-in > .sc { box-shadow: 0 0 14px 5px rgba(255,230,140,.85); }
+.scu { position: relative; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; border: 0; padding: 0; cursor: pointer; display: grid; place-items: center; font-size: 10px; color: #4a2c00;
+  background: radial-gradient(circle at 25% 18%, rgba(255,255,255,.9), transparent 28%), radial-gradient(circle at 80% 85%, rgba(255,255,255,.55), transparent 30%), linear-gradient(140deg, #8a5a00, #ffd34d 22%, #fff3b8 38%, #d9a21a 55%, #ffe680 72%, #9a6400);
+  box-shadow: 0 2px 6px rgba(120,80,0,.5), inset 0 0 0 1px rgba(255,255,255,.6); }
+.scu::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(255,250,200,.9) 0 .8px, transparent 1.4px); background-size: 9px 11px, 13px 7px; background-position: 0 0, 4px 3px; animation: scuTw 1.8s steps(3) infinite; }
+.scu::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.9) 46%, rgba(255,236,150,.5) 52%, transparent 64%); background-size: 280% 100%; animation: scShine 2.2s linear infinite; }
+@keyframes scuTw { 0% { opacity: .35; } 50% { opacity: .9; } 100% { opacity: .5; } }
+.scu > * { position: relative; z-index: 2; }
+.scu .u-nr { position: absolute; top: 4%; left: 6%; font: 800 .85em var(--body); color: #5a3a00; }
+.scu .u-st { position: absolute; top: 3%; right: 6%; font-size: 1.1em; }
+.scu .u-logo { display: grid; justify-items: center; gap: .15em; transform: rotate(-6deg); text-align: center; }
+.scu .u-car { font-size: 3.1em; line-height: 1; filter: drop-shadow(0 .15em .1em rgba(90,50,0,.45)); }
+.scu .u-band { width: 5.2em; height: 1.1em; margin-top: -.55em; border: .22em solid #d6336c; border-top: 0; border-radius: 0 0 3em 3em; }
+.scu .u-t { font: 400 1.05em/1 var(--display); color: #fff8d6; -webkit-text-stroke: .06em #6b4300; text-shadow: 0 .08em 0 #6b4300, 0 0 .4em rgba(255,255,255,.6); letter-spacing: .02em; }
+.scu .u-t.b { font-size: .9em; }
+.scu .u-t.c { font-size: 1.25em; color: #ff6b4a; -webkit-text-stroke: .06em #6b1d00; text-shadow: 0 .08em 0 #6b1d00, 0 0 .4em rgba(255,255,255,.6); }
+.scu .u-rib { position: absolute; bottom: 5%; left: 0; right: 0; font: 800 .8em var(--body); letter-spacing: .18em; color: #fff; background: linear-gradient(90deg, transparent, rgba(110,70,0,.75) 20%, rgba(110,70,0,.75) 80%, transparent); padding: .2em 0; }
+.scu.lock { background: linear-gradient(150deg, #3a3326, #1d1a14); box-shadow: inset 0 0 0 2px rgba(255,215,90,.45); color: #c9a74a; }
+.scu.lock::before, .scu.lock::after { display: none; }
+.scu.lock .u-nr { color: #c9a74a; }
+.scu.lock .u-q { font: 400 2.4em var(--display); color: rgba(255,215,90,.55); }
+.scu.big { width: 96px; font-size: 11.5px; }
+.pk-in > .scu { transform: rotateY(180deg); }
+.pk-c.u.open .pk-in > .scu { box-shadow: 0 0 18px 7px rgba(255,215,80,.95); }
+.pk-c.u .pk-back { background: linear-gradient(135deg, #ffd34d, #a66bff); }
+.sc-ult { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 12px; background: linear-gradient(90deg, rgba(255,215,80,.25), rgba(255,215,80,.06)); font-size: 12.5px; }
+.sc-ult .scu { width: 54px; flex: none; font-size: 6.4px; }
+.sc-ult b { display: block; font-size: 13.5px; }
+.sc-ult small { color: var(--muted); }
+.sc-info.u { display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 163px; }
+.sc-info.u .scu { width: 110px; height: 147px; flex: none; font-size: 13px; }
+.sc-info.u > div { display: grid; gap: 4px; }
+.sc-hbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.sc-hbtns > * { flex: 1 1 150px; }
+.sc-page .sc-empty { grid-column: 1 / -1; margin: 6px 0; text-align: center; font-weight: 700; color: rgba(0,0,0,.6); }
+.alb-prog { display: grid; gap: 3px; margin-top: 2px; font: 700 12.5px var(--body); color: var(--ink); }
+.alb-prog i { display: block; height: 7px; border-radius: 4px; background: rgba(0,0,0,.1); overflow: hidden; }
+.alb-prog i b { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #ffb52e, #2f9e44); }
 .pk-msg { color: #fff; font-weight: 700; text-align: center; margin: 0; padding: 0 8px 10px; }
 @media (max-width: 420px) { .pk-c { width: 84px; } .sc.big .sc-em { font-size: 38px; } }
+.sc-pick h4 { margin: 6px 0 0; font-size: 13.5px; }
+.sc-row { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; }
+.fr-pick .sc, .fr-row .sc { padding: 3px; text-align: center; font-size: 8.5px; }
+.sc.mini { width: 58px; flex: none; }
+.sc.mini .sc-em { font-size: 24px; }
+.sc.mini .sc-x { background: #2f9e44; }
+.sc-deal { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 700; font-size: 13px; }
+.sc-deal .sc { width: 54px; }
+.sc-pend { font-size: 12.5px; color: var(--muted); }
 .rank { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rank li { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .record { color: var(--gold); font-weight: 800; }
@@ -1009,12 +1055,17 @@ Herausfordern</button></div>
             <div class="sc-stats" id="scStats"></div>
             <button class="btn" id="scOpen2" type="button">🎁 Pack öffnen</button>
             <p class="note" id="scDayInfo"></p>
+            <div class="sc-hbtns">
+              <button class="ghost" id="scDup" type="button">🔁 Doppelte zeigen</button>
+              <button class="ghost" id="scTrade" type="button">👫 Mit Freunden tauschen</button>
+            </div>
+            <div class="sc-ult" id="scUlt"></div>
           </div>
           <div class="sc-tabs" id="scTabs"></div>
           <h3 class="gp-h" id="scSerTitle"></h3>
           <div class="sc-page" id="scPage"></div>
           <div class="sc-info" id="scInfo" aria-live="polite"></div>
-          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben, zum Tauschen mit Freunden. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer!</p>
+          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten (0,5 % pro Sticker) steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
           <button class="btn" id="scBack" type="button">Zurück zum Menü</button>
         </div>
       </div>
@@ -1331,7 +1382,8 @@ function normExtras(g, out) {
   const dy = obj(g && g.daily), daily = /^\d{4}-\d\d-\d\d$/.test(dy.last || "") ? { last: dy.last, streak: Math.max(1, Math.min(9999, Math.floor(Number(dy.streak) || 1))) } : {};
   const cups = {}; for (const [k, v] of Object.entries(obj(g && g.cups))) if (THEMES[k]) { const n = Math.max(0, Math.min(3, Math.floor(Number(v) || 0))); if (n) cups[k] = n; }
   const sc0 = obj(g && g.sc), scA = Array.isArray(sc0.c) ? sc0.c : [], ci = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
-  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0 };
+  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0, u: sc0.u ? 1 : 0,
+    o: (Array.isArray(sc0.o) ? sc0.o : []).filter(x => x && typeof x.o === "string" && /^[0-9a-z]{6,24}$/.test(x.o) && /^[a-f0-9]{32}$/.test(x.to || "") && [x.g, x.w].every(v => Number.isInteger(v) && v >= 0 && v < 100) && [x.gp, x.wp].every(v => Number.isInteger(v) && v >= -1 && v <= 3)).slice(0, 20).map(x => ({ o: x.o, to: x.to, g: x.g, gp: x.gp, w: x.w, wp: x.wp, at: Number(x.at) || Date.now() })) };
   return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc });
 }
 function mergeGarage(remote, local) {
@@ -5768,6 +5820,7 @@ function albGrant(n, out) {
 function albumCheck(x) {
   const al = garage.alb, out = [];
   ALB.forEach((st, i) => { if (!st.t || al.s.includes(i + 1)) return; let ok = false; try { ok = !!st.t(al.c, x); } catch {} if (ok) albGrant(i + 1, out); });
+  try { for (const [k, P] of Object.entries(ALB_PROG)) { const n = Number(k); if (n && P.best && !al.s.includes(n) && P.h() >= P.need) albGrant(n, out); } } catch {}
   return out;
 }
 function albumShot(b, ml) {
@@ -5785,6 +5838,7 @@ function albumShot(b, ml) {
   if (x.rec) albCount("rec");
   if (game.daily) albCount("dl");
   if (x.tt) { albCount("t5"); if (x.tt >= 5000) albCount("t50"); }
+  albBest(x);
   if (!x.custom && THEMES[lv] && !garage.alb.lv.includes(lv)) garage.alb.lv.push(lv);
   const out = albumCheck(x);
   xmasCheck(out); hillCheck(out);
@@ -5815,6 +5869,7 @@ function albumBadge() {
 let albPg = 0, albSel = null;
 function albSeen() { const al = garage.alb, n0 = albPg * 10; const before = al.nw.length; al.nw = al.nw.filter(n => n <= n0 || n > n0 + 10); if (al.nw.length !== before) saveGarage(); }
 function openAlbum() {
+  try { albSeed(); } catch {}
   albumCheck(null);
   const al = garage.alb; albPg = al.nw.length ? Math.floor((Math.min(...al.nw) - 1) / 10) : albPg; albSel = null;
   renderAlbum(); showOv("ovAlbum"); document.getElementById("albBack").focus();
@@ -5845,7 +5900,7 @@ function renderAlbum() {
     b.textContent = (has || !st.g ? st.e + " " + st.n : "✨ Glitzer-Sticker");
     t.textContent = st.tip;
     sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · " + stkReward(st) + " Münzen" + (st.hard ? " · schwer" : "");
-    inf.append(b, t, sm);
+    inf.append(b, t, sm); albProgAdd(inf, albSel, has);
   } else inf.textContent = "Tippe auf einen Sticker, dann siehst du, wie du ihn bekommst.";
   renderXmas(); renderHillStk(); renderGPStk(); renderScStk();
   const dots = document.getElementById("albDots"); dots.textContent = "";
@@ -6279,7 +6334,7 @@ function renderXmas() {
     t.textContent = has ? "🎄 Tannenbaum" : "🎄 Weihnachts-Sticker";
     sp.textContent = "Gibt es nur an Heiligabend: Fahre am 24. Dezember die Tagesstrecke bis zum Ende (alle 3 Schüsse).";
     sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · 25 Münzen · zählt extra, nicht zu den 100";
-    inf.append(t, sp, sm);
+    inf.append(t, sp, sm); albProgAdd(inf, albSel, has);
   });
   const p = document.createElement("p"); p.textContent = has ? "Frohe Weihnachten! Diesen Sticker gibt es nur an Heiligabend." : "Ein Geheimnis zum 24. Dezember …";
   box.append(b, p);
@@ -6582,9 +6637,12 @@ async function frSync() {
       inbox.unshift({ k: m.k, t: m.t, fid: m.fr, at: m.at, lv: m.d.lv, sd: m.d.sd, dist: m.d.d });
     } else if (m.t === "react" && f.st === "ok" && FR_REACT[m.d.r]) inbox.unshift({ k: m.k, t: "react", fid: m.fr, at: m.at, r: m.d.r });
     else if (m.t === "save" && f.st === "me" && typeof m.d.s === "string") { inbox.unshift({ k: m.k, t: "save", fid: m.fr, at: m.at, s: m.d.s }); if (!frSaveToasted[m.k]) { frSaveToasted[m.k] = 1; toast("📥 Dein Spielstand von " + nickOf(m.fr) + " ist da: Optionen → Meine Geräte"); } }
+    else if (/^s(to|ta|td|gf)$/.test(m.t) && f.st === "ok") scRecv(m, inbox);
   }
+  scAfterSync(inbox);
   frInboxSave(inbox);
   if (acks.length) frCall("ack", { ks: acks });
+  scUpload(false);
   frBadge(); frRender(); dvRender();
 }
 function frBadge() {
@@ -6615,6 +6673,7 @@ function frRender() {
   }
   if (items.length) ib.append(frEl("h3", null, "📬 Briefkasten"));
   for (const x of items) {
+    if (scInboxRow(x, ib)) continue;
     const nk = nickOf(x.fid), when = new Date(x.at).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
     const row = x.t === "react" ? frRow(FR_REACT[x.r] || "?", "von " + nk + " · " + when, x.s ? "" : "new")
       : frRow(x.t === "duel" ? "🏁 " + nk + " fordert dich heraus: " + fmt(x.dist) + " m" : "👥 " + nk + " ist " + fmt(x.dist) + " m gefahren", (THEMES[x.lv] ? levelLabel(x.lv) : "") + " · " + when, x.s ? "" : "new");
@@ -6644,11 +6703,12 @@ function frRender() {
   for (const f of fs) {
     const row = frRow(nickOf(f.id), f.code + (f.st === "out" ? " · wartet auf Bestätigung" : f.st === "blk" ? " · blockiert" : ""), f.st === "blk" ? "blk" : "");
     const acts = frEl("div", "fr-acts"), op = fr.open && fr.open.id === f.id ? fr.open.k : null, tog = k => () => { fr.open = op === k ? null : { id: f.id, k }; frRender(); };
-    if (f.st === "ok") acts.append(frBtn("🌐 Rennen", "btn", tog("race")), frBtn("🏁 Herausfordern", "btn", tog("duel")), frBtn("🎉", "ghost", tog("react"), "Spruch schicken"), frBtn("✎", "ghost", tog("nick"), "Spitzname ändern"), frBtn("✕", "ghost", tog("rm"), "Entfernen oder blockieren"));
+    if (f.st === "ok") acts.append(frBtn("🎴 Tauschen", "btn", tog("sc")), frBtn("🌐 Rennen", "btn", tog("race")), frBtn("🏁 Herausfordern", "btn", tog("duel")), frBtn("🎉", "ghost", tog("react"), "Spruch schicken"), frBtn("✎", "ghost", tog("nick"), "Spitzname ändern"), frBtn("✕", "ghost", tog("rm"), "Entfernen oder blockieren"));
     else if (f.st === "out") acts.append(frBtn("✎", "ghost", tog("nick"), "Spitzname ändern"), frSure("Anfrage zurückziehen", async () => { await frCall("rm", { to: f.id }); frSync(); }));
     else acts.append(frSure("Blockierung aufheben", async () => { await frCall("rm", { to: f.id }); frSync(); }));
     row.append(acts);
     if (op === "race") row.append(olPicker(f.id));
+    if (op === "sc") row.append(scPicker(f.id));
     if (op === "duel") {
       const pk = frEl("div", "fr-pick"), runs = duLoad("gf-runs");
       if (!runs.length) pk.append(frEl("p", "note", "Fahr zuerst einen weiten Schuss im Modus „Weit fahren“. Deine fünf weitesten kannst du dann hier verschicken."));
@@ -7143,7 +7203,7 @@ function renderHillStk() {
       const inf = document.getElementById("albInfo"); inf.textContent = "";
       const t = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
       t.textContent = e + " " + n.replace("­", ""); sp.textContent = tip; sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · 20 Münzen · zählt extra, nicht zu den 100";
-      inf.append(t, sp, sm);
+      inf.append(t, sp, sm); albProgAdd(inf, albSel, has);
     });
     row.append(b);
   }
@@ -7301,6 +7361,65 @@ Object.assign(MISSIONS, {
     ["Kinder­zimmer", "w10", 2600, "in Tammos Kinderzimmer (Welt 10)"]];
   for (const [n, w, m, where] of tour) set(n, null, null, "Fahre " + m + " m weit " + where + ".", W(w, m));
 })();
+
+// ---------- Album: Fortschritt bei den Voraussetzungen ----------
+function albMax(k, v) { const c = garage.alb.c; v = Math.floor(Number(v) || 0); if (v > (c[k] || 0)) c[k] = Math.min(1e9, v); }
+function albBest(x) {
+  albMax("bd", x.d); albMax("bco", x.coins); albMax("bcb", x.combo); albMax("bj", x.jumps); albMax("blo", x.loops); albMax("bca", x.cans); albMax("bcl", x.clean);
+  albMax("bcr", shot && shot.crests);
+  if (x.tempo < 1) albMax("bt", x.d);
+  if (x.cam !== "top") albMax("bk", x.d);
+  if (!x.custom && x.w) albMax("b" + x.w, x.d);
+}
+// Alte Bestweiten aus der eigenen Bestenliste übernehmen (einmalig)
+function albSeed() {
+  const c = garage.alb.c; if (c.bsd) return; c.bsd = 1;
+  let me = ""; try { me = (JSON.parse(localStorage.getItem("gf-names") || "null") || [])[0] || ""; } catch {}
+  try { for (const e of loadLocal()) { if (me && e && e.name !== me) continue; const m = Number(e && e.meters) || 0; albMax("bd", m); if (e && THEMES[e.lvl]) albMax("b" + worldOfLevel(e.lvl).id, m); } } catch {}
+}
+const ALB_PROG = (() => {
+  const c = () => garage.alb.c, T = (k, need, txt) => ({ h: () => c()[k] || 0, need, txt }), B = (k, need, unit) => ({ h: () => c()[k] || 0, need, best: unit }),
+    F = (h, need, txt) => ({ h, need, txt }), km = need => ({ h: () => (c().m || 0) / 1000, need, txt: "km gefahren", km: 1 });
+  const tour = [300, 500, 700, 1000, 1200, 1400, 1800, 2000, 2300, 2600];
+  const p = {
+    2: B("bd", 100, "m"), 3: B("bd", 500, "m"), 4: B("bd", 1000, "m"), 5: B("bd", 2000, "m"), 6: B("bd", 3500, "m"),
+    7: km(10), 8: km(100), 9: km(500), 10: T("sh", 100, "Schüssen abgegeben"),
+    13: B("bcb", 2, "Tricks hintereinander"), 14: B("bcb", 3, "Tricks hintereinander"), 15: B("bcb", 6, "Tricks hintereinander"),
+    16: B("bj", 20, "Sprüngen"), 17: B("blo", 6, "Loopings"), 18: T("j", 1000, "Sprüngen geschafft"), 19: T("lo", 300, "Loopings geschafft"),
+    22: B("bco", 200, "Münzen"), 23: B("bco", 600, "Münzen"), 24: T("co", 10000, "Münzen gesammelt"), 25: T("co", 100000, "Münzen gesammelt"), 29: B("bca", 10, "Kanistern"),
+    38: F(() => ownN(), 5, "Autos freigeschaltet"), 39: F(() => ownN(), 10, "Autos freigeschaltet"),
+    40: F(() => Math.max(0, ...ALL_CARS.filter(x => garage.owned.includes(x.id)).map(x => upsOf(x.id).filter(v => v >= UP_MAX).length)), 4, "Kategorien an einem Auto voll ausgebaut"),
+    41: F(() => ownN(), 15, "Autos freigeschaltet"), 42: F(() => ownN(), CARS.length, "Fahrzeugen freigeschaltet"),
+    44: F(() => Math.max(0, ...Object.values(garage.parts).map(o => Object.keys(o).length)), 3, "Teilen an einem Auto"),
+    45: F(() => garage.inv.length, PARTS.length, "Werkstatt-Teilen gesammelt"), 46: F(() => garage.cols.length, 5, "Farben gekauft"),
+    47: F(() => STICKERS.filter(st => garage.stks.includes(st[0])).length, STICKERS.length, "Aufklebern gekauft"),
+    48: F(() => HORNS.filter(h => h[0] !== "eigen" && garage.horns.includes(h[0])).length, HORNS.filter(h => h[0] !== "eigen").length, "Hupen"),
+    49: B("bt", 500, "m"), 50: B("bk", 1000, "m"),
+    62: F(() => allLv().filter(l => garage.alb.lv.includes(l)).length, allLv().length, "Strecken gefahren"),
+    63: F(() => totalStars(), 9, "Sternen geholt"), 64: F(() => totalStars(), 30, "Sternen geholt"), 65: F(() => totalStars(), allStars(), "Sternen geholt"),
+    66: F(() => WORLDS.filter(w => !w.secret && worldOwned(w)).length, 5, "Welten gekauft"),
+    67: F(() => WORLDS.filter(w => !w.secret && !w.bonus && worldOwned(w)).length, WORLDS.filter(w => !w.secret && !w.bonus).length, "Welten gekauft"),
+    70: B("bcl", 150, "m ohne Hindernis"), 73: T("bu", 10, "Volltreffern geschafft"),
+    78: F(() => garage.daily.streak || 0, 7, "Tagen hintereinander"), 79: F(() => garage.daily.streak || 0, 30, "Tagen hintereinander"),
+    86: T("ho", 100, "Mal gehupt"), 88: T("rec", 10, "Rekorden aufgestellt"), 89: T("hi", 200, "Mal gegen Hindernisse gestoßen"),
+    hg: B("bcr", 20, "Kuppen"),
+    gsa: F(() => Object.keys(c()).filter(k => /^gp[0-9a-z][123]$/.test(k) && c()[k] === 3).length, 5, "Grand Prix gewonnen"),
+    scf: F(() => scTotal(), 100, "Sammelstickern")
+  };
+  tour.forEach((m, i) => { p[51 + i] = B("bw" + (i + 1), m, "m"); });
+  return p;
+})();
+function albProgAdd(inf, key, has) {
+  const P = ALB_PROG[key]; if (!P || has) return;
+  let h = 0; try { h = Math.max(0, Number(P.h()) || 0); } catch {}
+  h = Math.min(h, P.need);
+  const n = v => v.toLocaleString("de-DE", { maximumFractionDigits: P.km ? 1 : 0 });
+  const hv = P.km ? Math.floor(h * 10) / 10 : Math.floor(h);
+  const el = document.createElement("span"); el.className = "alb-prog";
+  el.textContent = P.best ? "Dein Bestwert: " + n(hv) + " von " + n(P.need) + " " + P.best + " in einem Schuss" : "Geschafft: " + n(hv) + " von " + n(P.need) + " " + P.txt;
+  const bar = document.createElement("i"), fill = document.createElement("b"); fill.style.width = Math.round(100 * h / P.need) + "%"; bar.append(fill); el.append(bar);
+  inf.append(el);
+}
 
 // ---------- Grand Prix: 4 Rennen gegen 3 Computergegner ----------
 const GP_SHOTS = 2, GP_PTS = [10, 7, 5, 3];
@@ -7547,7 +7666,7 @@ function renderGPStk() {
       const inf = document.getElementById("albInfo"); inf.textContent = "";
       const t = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
       t.textContent = e + " " + n; sp.textContent = tip; sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · 20 Münzen · zählt extra, nicht zu den 100";
-      inf.append(t, sp, sm);
+      inf.append(t, sp, sm); albProgAdd(inf, albSel, has);
     });
     row.append(b);
   });
@@ -7698,7 +7817,7 @@ const SC_COIN = { n: 5, p: 5, g: 25, b: 50 };
 const SC_PART = ["oben links", "oben rechts", "unten links", "unten rechts"];
 const SCS = SC_SER.flatMap((sr, si) => sr[4].split("|").map((x, j) => { const k = x.indexOf(" "); return { i: si * 10 + j, s: si, e: x.slice(0, k), n: x.slice(k + 1), k: SC_KIND[j] }; }));
 const SC_DAY_MAX = 4;
-function scG() { if (!garage.sc) garage.sc = { c: Array(100).fill(0), p: 0, d: "", n: 0, m: 0, t: 0, r: 0, f: 0 }; return garage.sc; }
+function scG() { if (!garage.sc) garage.sc = { c: Array(100).fill(0), p: 0, d: "", n: 0, m: 0, t: 0, r: 0, f: 0, o: [] }; if (!garage.sc.o) garage.sc.o = []; return garage.sc; }
 function scPartN(v, k) { return (v >> (2 * k)) & 3; }
 function scCnt(i) { const v = scG().c[i] || 0; return SCS[i].k === "p" ? [0, 1, 2, 3].map(k => scPartN(v, k)) : Math.min(3, v); }
 function scHas(i) { const n = scCnt(i); return Array.isArray(n) ? n.every(x => x > 0) : n > 0; }
@@ -7707,13 +7826,16 @@ function scSerDone(si) { for (let j = 0; j < 10; j++) if (!scHas(si * 10 + j)) r
 function scMerge(a, b) {
   a = a || {}; b = b || {}; const o = Object.assign({}, b, a), ca = a.c || [], cb = b.c || [];
   o.c = Array.from({ length: 100 }, (_, i) => { const x = ca[i] || 0, y = cb[i] || 0; if (SCS[i].k !== "p") return Math.max(x, y); let v = 0; for (let k = 0; k < 4; k++) v |= Math.max(scPartN(x, k), scPartN(y, k)) << (2 * k); return v; });
-  o.p = Math.max(a.p || 0, b.p || 0); o.m = Math.max(a.m || 0, b.m || 0); o.r = (a.r || 0) | (b.r || 0); o.f = Math.max(a.f || 0, b.f || 0);
+  const oa = a.o || [], ob = b.o || []; o.o = [...oa, ...ob.filter(x => !oa.some(y => y.o === x.o))].slice(0, 20);
+  o.p = Math.max(a.p || 0, b.p || 0); o.m = Math.max(a.m || 0, b.m || 0); o.r = (a.r || 0) | (b.r || 0); o.f = Math.max(a.f || 0, b.f || 0); o.u = a.u || b.u ? 1 : 0;
   const da = a.d || "", db = b.d || ""; o.d = da > db ? da : db; o.n = da === db ? Math.max(a.n || 0, b.n || 0) : (da > db ? a.n : b.n) || 0;
   return o;
 }
 // Neuer Sticker: zählt hoch (höchstens 3), sonst Münzen
 function scAdd(card) {
-  const S = scG(), st = SCS[card.i];
+  const S = scG();
+  if (card.u) { S.u = 1; return { res: "new" }; }
+  const st = SCS[card.i];
   if (st.k === "p") {
     const v = S.c[card.i], n = scPartN(v, card.part);
     if (n >= 3) { garage.coins += SC_COIN.p; return { res: "coin", coins: SC_COIN.p }; }
@@ -7724,7 +7846,9 @@ function scAdd(card) {
   if (n >= 3) { garage.coins += SC_COIN[st.k]; return { res: "coin", coins: SC_COIN[st.k] }; }
   S.c[card.i] = n + 1; return { res: n === 0 ? "new" : "dup", n: n + 1 };
 }
+const SC_ULT_P = 0.005;
 function scRoll() {
+  if (!scG().u && Math.random() < SC_ULT_P) return { u: true };
   const r = Math.random(), pick = k => { const ids = SCS.filter(x => x.k === k); return ids[Math.floor(Math.random() * ids.length)].i; };
   if (r < 0.62) return { i: pick("n") };
   if (r < 0.87) return { i: pick("p"), part: Math.floor(Math.random() * 4) };
@@ -7765,6 +7889,51 @@ function scFace(i, o = {}) {
   el.setAttribute("aria-label", "Sticker " + (i + 1) + ": " + (has || any ? st.n : "fehlt noch"));
   return el;
 }
+// ---------- Ultimate-Sticker #999 (Full Art, Goldglitzer) ----------
+function scUltFace(o = {}) {
+  const has = o.show || !!scG().u, el = document.createElement(o.tag || "button"); if (el.tagName === "BUTTON") el.type = "button";
+  el.className = "scu" + (has ? "" : " lock") + (o.big ? " big" : "");
+  const sp = (c, t) => { const x = document.createElement("span"); x.className = c; x.textContent = t; return x; };
+  el.append(sp("u-nr", "#999"));
+  if (has) {
+    el.append(sp("u-st", "🌟"));
+    const lg = document.createElement("span"); lg.className = "u-logo";
+    lg.append(sp("u-car", "🏎️"), sp("u-band", ""), sp("u-t", "CRAZY"), sp("u-t b", "GUMMIBAND"), sp("u-t c", "FLITZER"));
+    el.append(lg, sp("u-rib", "ULTIMATE"));
+  } else el.append(sp("u-q", "?"));
+  el.setAttribute("aria-label", has ? "Ultimate-Sticker 999: Crazy Gummibandflitzer in Goldglitzer" : "Ultimate-Sticker 999: fehlt noch");
+  return el;
+}
+function scUltCard(row) {
+  const w = document.createElement("div"); w.className = "pk-c u";
+  const inn = document.createElement("div"); inn.className = "pk-in";
+  const back = document.createElement("div"); back.className = "pk-back"; back.textContent = "🎴";
+  inn.append(back, scUltFace({ tag: "div", show: true, big: true }));
+  const lab = document.createElement("div"); lab.className = "pk-lab new"; lab.textContent = "ULTRA SELTEN! 🌟";
+  w.append(inn, lab); row.append(w);
+  const flip = () => { if (w.classList.contains("open")) return; w.classList.add("open"); try { starSound(); setTimeout(fanfare, 250); setTimeout(starSound, 700); } catch {} };
+  w.addEventListener("click", flip);
+  return flip;
+}
+function scUltRow() {
+  const box = document.getElementById("scUlt"), has = !!scG().u; box.textContent = "";
+  const f = scUltFace(); f.addEventListener("click", () => { scSelI = 999; scRender(); });
+  const d = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("small");
+  b.textContent = has ? "🌟 Ultimate-Sticker #999 – du hast ihn!" : "🌟 Ultimate-Sticker #999";
+  sm.textContent = "Ultra selten · nur 1-mal · nicht tauschbar · zählt nicht fürs Album";
+  d.append(b, sm); box.append(f, d);
+}
+// Doppelte: alles, was du mehr als einmal hast (Puzzle: einzelne Teile)
+function scDupList() {
+  const out = [];
+  for (let i = 0; i < 100; i++) {
+    const n = scCnt(i);
+    if (Array.isArray(n)) n.forEach((v, k) => { if (v >= 2) out.push({ i, part: k, n: v }); });
+    else if (n >= 2) out.push({ i, n });
+  }
+  return out;
+}
+let scDupMode = false;
 // ---------- Sammelalbum ----------
 let scSer = 0, scSelI = null;
 function scBadge() {
@@ -7779,17 +7948,38 @@ function scRender() {
   const ob = document.getElementById("scOpen2"); ob.disabled = !S.p; ob.textContent = S.p ? "🎁 Pack öffnen (" + S.p + " da)" : "🎁 Kein Pack zum Öffnen";
   const today = S.d === dayKey(0) ? S.n : 0;
   document.getElementById("scDayInfo").textContent = "Heute gefunden: " + today + " von " + SC_DAY_MAX + " Packs." + (today >= SC_DAY_MAX ? " Morgen gibt es neue Packs!" : "");
+  scUltRow();
+  const dups = scDupList(), dupN = dups.reduce((a, x) => a + x.n - 1, 0), db = document.getElementById("scDup");
+  db.textContent = scDupMode ? "📖 Zurück zum Album" : "🔁 Doppelte zeigen (" + dupN + ")"; db.setAttribute("aria-pressed", scDupMode);
   const tabs = document.getElementById("scTabs"); tabs.textContent = "";
   SC_SER.forEach((sr, si) => {
     const n = SCS.filter(x => x.s === si && scHas(x.i)).length, b = document.createElement("button"); b.type = "button"; b.className = "ghost" + (n === 10 ? " done" : "");
-    b.setAttribute("aria-pressed", si === scSer); const e = document.createElement("b"); e.textContent = sr[1]; b.append(e, document.createTextNode(n + "/10"));
-    b.addEventListener("click", () => { scSer = si; scSelI = null; scRender(); }); tabs.append(b);
+    b.setAttribute("aria-pressed", !scDupMode && si === scSer); const e = document.createElement("b"); e.textContent = sr[1]; b.append(e, document.createTextNode(n + "/10"));
+    b.addEventListener("click", () => { scSer = si; scSelI = null; scDupMode = false; scRender(); }); tabs.append(b);
   });
   const sr = SC_SER[scSer], n = SCS.filter(x => x.s === scSer && scHas(x.i)).length;
   document.getElementById("scSerTitle").textContent = sr[1] + " Serie „" + sr[0] + "“ · " + n + "/10" + (S.r & (1 << scSer) ? " · komplett! 🎉" : " · voll = 100 Münzen");
   const pg = document.getElementById("scPage"); pg.textContent = ""; pg.style.setProperty("--pg2", sr[3] + "55");
+  if (scDupMode) {
+    document.getElementById("scSerTitle").textContent = "🔁 Deine doppelten Sticker · " + dupN + " zum Tauschen oder Verschenken";
+    pg.style.setProperty("--pg2", "#e8e2ff");
+    if (!dups.length) { const p = document.createElement("p"); p.className = "sc-empty"; p.textContent = "Noch keine doppelten Sticker. Sammle weiter Packs!"; pg.append(p); }
+    for (const d of dups) {
+      const el = scFace(d.i, { show: true, part: d.part }), x = document.createElement("span"); x.className = "sc-x"; x.textContent = "×" + d.n; el.append(x);
+      if (d.part != null) el.setAttribute("aria-label", el.getAttribute("aria-label") + ", Teil " + SC_PART[d.part] + ", " + d.n + "-mal");
+      else el.setAttribute("aria-label", el.getAttribute("aria-label") + ", " + d.n + "-mal");
+      if (scSelI === d.i) el.classList.add("sel");
+      el.addEventListener("click", () => { scSelI = d.i; scRender(); }); pg.append(el);
+    }
+  } else
   for (let j = 0; j < 10; j++) { const i = scSer * 10 + j, el = scFace(i); if (scSelI === i) el.classList.add("sel"); el.addEventListener("click", () => { scSelI = i; scRender(); }); pg.append(el); }
-  const inf = document.getElementById("scInfo"); inf.textContent = "";
+  const inf = document.getElementById("scInfo"); inf.textContent = ""; inf.classList.toggle("u", scSelI === 999);
+  if (scSelI === 999) {
+    const has = !!S.u, b = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
+    b.textContent = "#999 " + (has ? "🌟 Crazy Gummibandflitzer" : "???"); sp.textContent = "Ultimate-Sticker · Seltenheit: ultra selten (0,5 %)";
+    sm.textContent = has ? "Dein größter Schatz! Es gibt ihn nur einmal, er kann nicht getauscht werden." : "Fehlt noch. Mit viel Glück steckt er in einem Pack.";
+    const tx = document.createElement("div"); tx.append(b, sp, sm); inf.append(scUltFace({ tag: "div" }), tx); return;
+  }
   if (scSelI == null) { const sm = document.createElement("small"); sm.textContent = "Tippe auf einen Sticker, um mehr zu sehen."; inf.append(sm); return; }
   const x = SCS[scSelI], cnt = scCnt(scSelI), b = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
   b.textContent = "#" + (scSelI + 1) + " " + (scHas(scSelI) || (Array.isArray(cnt) && cnt.some(v => v)) ? x.e + " " + x.n : "???");
@@ -7799,9 +7989,10 @@ function scRender() {
   inf.append(b, sp, sm);
 }
 let scFrom = null;
-function openColl() { audio(); scFrom = null; scSelI = null; scRender(); showOv("ovColl"); document.getElementById("scBack").focus(); }
+function openColl() { audio(); scFrom = null; scSelI = null; scDupMode = false; scRender(); showOv("ovColl"); document.getElementById("scBack").focus(); }
 document.getElementById("menuColl").addEventListener("click", openColl);
 document.getElementById("scBack").addEventListener("click", goMenu);
+document.getElementById("scDup").addEventListener("click", () => { scDupMode = !scDupMode; scSelI = null; scRender(); });
 document.getElementById("scOpen2").addEventListener("click", () => scOpenPack("ovColl"));
 document.getElementById("scOpen").addEventListener("click", () => scOpenPack("ovResult"));
 // ---------- Pack öffnen ----------
@@ -7821,14 +8012,17 @@ function scOpenPack(from) {
 }
 function scRip() {
   const S = scG(); if (S.p <= 0) return;
-  S.p--; const cards = [scRoll(), scRoll(), scRoll()], out = [];
-  const res = cards.map(c => scAdd(c)); scRewards(out);
+  S.p--; const cards = [], res = [], out = [];
+  for (let k = 0; k < 3; k++) { const c = scRoll(); cards.push(c); res.push(scAdd(c)); }
+  if (cards.some(c => c.u)) out.push("🌟 WOW! Der Ultimate-Sticker #999!");
+  scRewards(out);
   saveGarage(); updateCoinUI();
   const pack = document.getElementById("pkPack"); pack.classList.add("rip"); try { whoosh(); } catch {}
   setTimeout(() => {
     const stage = document.getElementById("pkStage"); stage.textContent = "";
     const row = document.createElement("div"); row.className = "pk-cards"; stage.append(row);
     pkCards = cards.map((c, k) => {
+      if (c.u) return scUltCard(row);
       const st = SCS[c.i], r = res[k], w = document.createElement("div"); w.className = "pk-c " + st.k;
       const inn = document.createElement("div"); inn.className = "pk-in";
       const back = document.createElement("div"); back.className = "pk-back"; back.textContent = "🎴";
@@ -7917,12 +8111,147 @@ function renderScStk() {
     const inf = document.getElementById("albInfo"); inf.textContent = "";
     const t = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
     t.textContent = "🎴 Sammelkönig"; sp.textContent = "Fülle das ganze Sammelalbum mit allen 100 Sammelstickern."; sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · 20 Münzen · zählt extra, nicht zu den 100";
-    inf.append(t, sp, sm);
+    inf.append(t, sp, sm); albProgAdd(inf, albSel, has);
   });
   row.append(b);
   const p = document.createElement("p"); p.textContent = "🎴 Sammelalbum-Sticker"; row.append(p);
 }
 scBadge();
+
+// ---------- Sammelsticker tauschen und verschenken (nur feste Knöpfe, nur Nummern) ----------
+const SC_OFFER_DAYS = 7;
+function scOk(i, p) { return Number.isInteger(i) && i >= 0 && i < 100 && Number.isInteger(p) && (SCS[i].k === "p" ? p >= 0 && p <= 3 : p === -1); }
+function scUC(i, p) { const n = scCnt(i); return p >= 0 ? (Array.isArray(n) ? n[p] : 0) : (Array.isArray(n) ? 0 : n); }
+function scFC(c, i, p) { const v = (c && c[i]) || 0; return p >= 0 ? (v >> (2 * p)) & 3 : Math.min(3, v); }
+function scRaw(i, p, dlt) { const S = scG(), v = S.c[i] || 0; if (p >= 0) { const n = Math.max(0, Math.min(3, ((v >> (2 * p)) & 3) + dlt)); S.c[i] = (v & ~(3 << (2 * p))) | (n << (2 * p)); } else S.c[i] = Math.max(0, Math.min(3, Math.min(3, v) + dlt)); }
+function scTake(i, p) { if (!scOk(i, p) || scUC(i, p) < 2) return false; scRaw(i, p, -1); return true; }
+function scPut(i, p) { return scAdd(p >= 0 ? { i, part: p } : { i }); }
+function scUName(i, p) { return SCS[i].e + " " + SCS[i].n + (p >= 0 ? " (Teil " + SC_PART[p] + ")" : ""); }
+function scUnits() { const u = []; for (const x of SCS) if (x.k === "p") for (let p = 0; p < 4; p++) u.push([x.i, p]); else u.push([x.i, -1]); return u; }
+function scMini(i, p, o = {}) { const el = scFace(i, { show: true, part: p, tag: o.tag || "button" }); el.classList.add("mini"); if (o.tag === "div") el.style.cursor = "default"; return el; }
+function scGoodies(out) { scRewards(out); for (const t of out) toast(t); updateCoinUI(); saveGarage(); }
+let scUpBusy = false;
+async function scUpload(force) {
+  if (!FR_API || ADMIN.on || scUpBusy || !fr.loaded) return;
+  const c = scG().c.slice(), key = c.join(",");
+  let last = ""; try { last = localStorage.getItem("gf-scu") || ""; } catch {}
+  if (!force && last === key) return;
+  scUpBusy = true; const r = await frCall("scs", { c }); scUpBusy = false;
+  if (!r.err) try { localStorage.setItem("gf-scu", key); } catch {}
+}
+let scLoading = false;
+async function scLoadLists() {
+  if (scLoading) return; scLoading = true;
+  const r = await frCall("scg"); scLoading = false;
+  fr.scl = { at: Date.now(), err: r.err || "", l: {} };
+  for (const x of Array.isArray(r.l) ? r.l : []) if (x && typeof x.id === "string" && Array.isArray(x.c)) fr.scl.l[x.id] = x.c;
+  frRender();
+}
+function scNote(inbox, m, txt, i, p) { inbox.unshift({ k: m.k, t: "stn", fid: m.fr, at: m.at || Date.now(), txt, i, p }); }
+function scRecv(m, inbox) {
+  const d = m.d, nk = nickOf(m.fr);
+  if (m.t === "sto") { if (!scOk(d.g, d.gp) || !scOk(d.w, d.wp)) return; inbox.unshift({ k: m.k, t: "sto", fid: m.fr, at: m.at, o: d.o, g: d.g, gp: d.gp, w: d.w, wp: d.wp }); toast("🎴 " + nk + " möchte Sticker tauschen! Schau unter Freunde."); return; }
+  if (m.t === "sgf") { if (!scOk(d.g, d.gp)) return; scPut(d.g, d.gp); scNote(inbox, m, "🎁 " + nk + " schenkt dir " + scUName(d.g, d.gp) + "!", d.g, d.gp); toast("🎁 " + nk + " hat dir einen Sticker geschenkt!"); scGoodies([]); return; }
+  const S = scG(), pi = S.o.findIndex(x => x.o === d.o && x.to === m.fr), pend = pi >= 0 ? S.o[pi] : null;
+  if (m.t === "sta") {
+    const w = pend ? [pend.w, pend.wp] : [d.w, d.wp]; if (!scOk(w[0], w[1])) return;
+    if (pend) S.o.splice(pi, 1);
+    scPut(w[0], w[1]); scNote(inbox, m, "🔁 " + nk + " hat getauscht! Du bekommst " + scUName(w[0], w[1]) + ".", w[0], w[1]); toast("🔁 Tausch mit " + nk + " geklappt!"); scGoodies([]);
+  } else if (m.t === "std" && pend) {
+    S.o.splice(pi, 1); scPut(pend.g, pend.gp);
+    scNote(inbox, m, "🙅 " + nk + " möchte nicht tauschen. Du hast " + scUName(pend.g, pend.gp) + " zurück.", pend.g, pend.gp); scGoodies([]);
+  }
+}
+function scAfterSync(inbox) {
+  const S = scG(), now = Date.now(); let ch = false;
+  S.o = S.o.filter(x => { if (now - x.at < (SC_OFFER_DAYS + 1) * 864e5) return true; scPut(x.g, x.gp); ch = true; inbox.unshift({ k: "x" + x.o, t: "stn", fid: x.to, at: now, txt: "⏰ Dein Tauschangebot an " + nickOf(x.to) + " ist abgelaufen. Du hast " + scUName(x.g, x.gp) + " zurück.", i: x.g, p: x.gp }); return false; });
+  if (ch) scGoodies([]);
+}
+// Briefkasten: Tauschangebote und Meldungen
+function scInboxRow(x, ib) {
+  if (x.t !== "sto" && x.t !== "stn") return false;
+  const nk = nickOf(x.fid), when = new Date(x.at).toLocaleDateString("de-DE", { day: "numeric", month: "short" }), acts = frEl("div", "fr-acts");
+  const del = () => { frInboxSave(frInbox().filter(y => y.k !== x.k)); frBadge(); frRender(); };
+  if (x.t === "stn") {
+    const row = frRow(x.txt, when, x.s ? "" : "new");
+    if (scOk(x.i, x.p)) { const dl = frEl("div", "sc-deal"); dl.append(scMini(x.i, x.p, { tag: "div" })); row.append(dl); }
+    acts.append(frBtn("✕", "ghost", del, "Löschen")); row.append(acts); ib.append(row);
+    if (!x.s && !document.getElementById("ovFriends").hidden) { x.s = 1; frInboxSave(frInbox().map(y => (y.k === x.k ? Object.assign(y, { s: 1 }) : y))); }
+    return true;
+  }
+  const old = Date.now() - x.at > SC_OFFER_DAYS * 864e5, can = scUC(x.w, x.wp) >= 2;
+  const row = frRow("🎴 " + nk + " möchte mit dir tauschen", when + (old ? " · abgelaufen" : ""), old ? "" : "new");
+  const dl = frEl("div", "sc-deal");
+  dl.append(frEl("span", null, "Du bekommst"), scMini(x.g, x.gp, { tag: "div" }), frEl("span", null, "und gibst"), scMini(x.w, x.wp, { tag: "div" }));
+  row.append(dl);
+  if (!old && !can) row.append(frEl("small", null, "Du hast " + scUName(x.w, x.wp) + " nicht doppelt. Tauschen geht nur mit doppelten Stickern."));
+  if (!old && can) acts.append(frBtn("✓ Tauschen", "btn", async () => {
+    if (scUC(x.w, x.wp) < 2) { frRender(); return; }
+    const r = await frCall("send", { to: x.fid, t: "sta", d: { o: x.o, g: x.g, gp: x.gp, w: x.w, wp: x.wp } });
+    if (r.err) { frMsg(r.err); return; }
+    scTake(x.w, x.wp); const res = scPut(x.g, x.gp);
+    const ib2 = frInbox().filter(y => y.k !== x.k); ib2.unshift({ k: "a" + x.o, t: "stn", fid: x.fid, at: Date.now(), s: 1, txt: "🔁 Getauscht mit " + nk + "! Du hast jetzt " + scUName(x.g, x.gp) + (res.res === "coin" ? " (schon 3× da: +" + res.coins + " Münzen)" : "") + ".", i: x.g, p: x.gp });
+    frInboxSave(ib2); scGoodies([]); scUpload(true); frMsg("Getauscht! Viel Spaß mit dem neuen Sticker."); frBadge(); frRender();
+  }));
+  if (!old) acts.append(frBtn("Nein danke", "ghost", async () => { await frCall("send", { to: x.fid, t: "std", d: { o: x.o } }); del(); }));
+  else acts.append(frBtn("✕", "ghost", del, "Löschen"));
+  row.append(acts); ib.append(row);
+  return true;
+}
+// Tauschbörse bei einem Freund
+function scPicker(fid) {
+  const pk = frEl("div", "fr-pick sc-pick"), nk = nickOf(fid);
+  if (!fr.scl || Date.now() - fr.scl.at > 60000) scLoadLists();
+  if (!fr.scSel || fr.scSel.fid !== fid) fr.scSel = { fid, g: null, w: null };
+  const sel = fr.scSel, L = fr.scl && fr.scl.l[fid], units = scUnits(), same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+  const row = (list, key, tag) => {
+    const r = frEl("div", "sc-row");
+    for (const [i, p] of list) {
+      const el = scMini(i, p); if (same(sel[key], [i, p])) el.classList.add("sel");
+      if (tag && tag(i, p)) { const t = frEl("span", "sc-x", "fehlt"); el.append(t); }
+      el.addEventListener("click", () => { sel[key] = same(sel[key], [i, p]) ? null : [i, p]; frRender(); });
+      r.append(el);
+    }
+    return r;
+  };
+  pk.append(frEl("h4", null, "Bekommen: Das hat " + nk + " doppelt und dir fehlt es"));
+  if (!fr.scl) pk.append(frEl("p", "note", "Lade die Sticker von " + nk + " …"));
+  else if (fr.scl.err) pk.append(frEl("p", "note", fr.scl.err));
+  else if (!L) pk.append(frEl("p", "note", nk + " hat noch keine Sticker-Liste geschickt. Die kommt, sobald " + nk + " die neue Spielversion öffnet. Verschenken geht trotzdem."));
+  else { const want = units.filter(([i, p]) => scFC(L, i, p) >= 2 && scUC(i, p) === 0); if (want.length) pk.append(row(want, "w")); else pk.append(frEl("p", "note", nk + " hat gerade nichts doppelt, was dir fehlt.")); }
+  pk.append(frEl("h4", null, "Geben: Das hast du doppelt"));
+  const give = units.filter(([i, p]) => scUC(i, p) >= 2).sort((a, b) => (L ? (scFC(L, a[0], a[1]) === 0 ? 0 : 1) - (scFC(L, b[0], b[1]) === 0 ? 0 : 1) : 0));
+  if (give.length) { pk.append(row(give, "g", L ? (i, p) => scFC(L, i, p) === 0 : null)); if (L) pk.append(frEl("small", null, "„fehlt“ = das hat " + nk + " noch nicht.")); }
+  else pk.append(frEl("p", "note", "Du hast noch keine doppelten Sticker. Sammle Sticker-Packs auf der Strecke!"));
+  if (sel.g || sel.w) pk.append(frEl("p", "sc-deal", (sel.g ? "Du gibst " + scUName(sel.g[0], sel.g[1]) : "") + (sel.g && sel.w ? " und " : "") + (sel.w ? "bekommst " + scUName(sel.w[0], sel.w[1]) : "") + "."));
+  const acts = frEl("div", "fr-acts");
+  const offer = frBtn("🔁 Tausch vorschlagen", "btn", () => scSendOffer(fid)); offer.disabled = !(sel.g && sel.w);
+  const gift = frBtn("🎁 Verschenken", "ghost", () => scSendGift(fid)); gift.disabled = !sel.g;
+  acts.append(offer, gift); pk.append(acts);
+  const pend = scG().o.filter(x => x.to === fid);
+  for (const x of pend) pk.append(frEl("p", "sc-pend", "⏳ Wartet auf " + nk + ": du gibst " + scUName(x.g, x.gp) + " für " + scUName(x.w, x.wp) + ". Bis dahin ist dein Sticker zurückgelegt."));
+  return pk;
+}
+async function scSendOffer(fid) {
+  const sel = fr.scSel; if (!sel || !sel.g || !sel.w) return;
+  const S = scG(); if (S.o.length >= 20) { frMsg("Du hast schon sehr viele offene Angebote. Warte erst auf Antworten."); return; }
+  const [g, gp] = sel.g, [w, wp] = sel.w;
+  if (!scTake(g, gp)) { frMsg("Diesen Sticker hast du nicht mehr doppelt."); fr.scSel = null; frRender(); return; }
+  const o = Date.now().toString(36) + Math.floor(Math.random() * 1e8).toString(36);
+  const r = await frCall("send", { to: fid, t: "sto", d: { o, g, gp, w, wp } });
+  if (r.err) { scRaw(g, gp, 1); frMsg(r.err); frRender(); return; }
+  S.o.push({ o, to: fid, g, gp, w, wp, at: Date.now() }); saveGarage(); scUpload(true); if (fr.scl) fr.scl.at = 0;
+  fr.scSel = null; frMsg("Angebot an " + nickOf(fid) + " verschickt! Dein Sticker ist zurückgelegt, bis " + nickOf(fid) + " antwortet."); frRender();
+}
+async function scSendGift(fid) {
+  const sel = fr.scSel; if (!sel || !sel.g) return;
+  const [g, gp] = sel.g;
+  if (!scTake(g, gp)) { frMsg("Diesen Sticker hast du nicht mehr doppelt."); fr.scSel = null; frRender(); return; }
+  const r = await frCall("send", { to: fid, t: "sgf", d: { g, gp } });
+  if (r.err) { scRaw(g, gp, 1); frMsg(r.err); frRender(); return; }
+  saveGarage(); scUpload(true); if (fr.scl) fr.scl.at = 0; fr.scSel = null; frMsg("🎁 " + scUName(g, gp) + " an " + nickOf(fid) + " verschenkt. Wie nett!"); frRender();
+}
+document.getElementById("scTrade").addEventListener("click", () => document.getElementById("menuFriends").click());
 
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;

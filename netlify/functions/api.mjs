@@ -31,6 +31,15 @@ function clean(t, d) {
     return { lv, sd, c, d: Math.round(m * 10) / 10, y, z };
   }
   if (t === "react") return Number.isInteger(d.r) && d.r >= 0 && d.r < REACTIONS ? { r: d.r } : null;
+  // Sammelsticker: nur Nummern (0–99) und Puzzle-Teile (-1 = kein Puzzle, 0–3)
+  if (t === "sto" || t === "sta" || t === "std" || t === "sgf") {
+    const st = (i, p) => Number.isInteger(i) && i >= 0 && i < 100 && Number.isInteger(p) && p >= -1 && p <= 3;
+    const o = typeof d.o === "string" && /^[0-9a-z]{6,24}$/.test(d.o) ? d.o : null;
+    if (t === "sgf") return st(d.g, d.gp) ? { g: d.g, gp: d.gp } : null;
+    if (!o) return null;
+    if (t === "std") return { o };
+    return st(d.g, d.gp) && st(d.w, d.wp) ? { o, g: d.g, gp: d.gp, w: d.w, wp: d.wp } : null;
+  }
   if (t === "save") return typeof d.s === "string" && d.s.length < 900000 && /^TGF1-[A-Za-z0-9+/=]+-[a-z0-9]+$/.test(d.s) ? { s: d.s } : null;
   return null;
 }
@@ -154,6 +163,24 @@ export default async (req) => {
       const k = Date.now().toString(36) + "-" + randomInt(1e9).toString(36);
       await st.setJSON("box/" + other + "/" + k, { fr: id, t, d, at: Date.now() });
       return ok({ k });
+    }
+
+    // Sammelsticker: eigene Liste speichern (nur Zahlen) und die Listen der Freunde abholen
+    case "scs": {
+      const c = b.c;
+      if (!Array.isArray(c) || c.length !== 100 || !c.every(v => Number.isInteger(v) && v >= 0 && v <= 255)) return err("Liste ungültig.");
+      await st.setJSON("sc/" + id, { c, at: Date.now() });
+      return ok({});
+    }
+    case "scg": {
+      const out = [];
+      for (const bl of (await st.list({ prefix: "fr/" + id + "/" })).blobs.slice(0, MAX_FRIENDS)) {
+        const fid = bl.key.split("/")[2], v = await st.get(bl.key, { type: "json" });
+        if (!v || v.st !== "ok") continue;
+        const theirs = await link(fid, id); if (!theirs || theirs.st !== "ok") continue;
+        const l = await st.get("sc/" + fid, { type: "json" }); if (l && Array.isArray(l.c)) out.push({ id: fid, c: l.c, at: l.at });
+      }
+      return ok({ l: out });
     }
 
     case "pairnew": {  // Kopplungszahl für die eigenen Geräte, 10 Minuten gültig
