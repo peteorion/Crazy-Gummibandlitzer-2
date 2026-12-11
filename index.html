@@ -88,6 +88,69 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--acce
 #ovGPEnd .btns { grid-template-columns: 1fr 1fr; }
 #ovGPEnd #gpAgain { grid-column: 1 / -1; }
 .gp-h { margin: 10px 0 4px; font-size: 15px; }
+.mrow.m32 { grid-template-columns: 3fr 2fr; }
+.tile.sc-new::after { content: "🎁 " attr(data-n); position: absolute; top: -7px; right: -3px; background: #a64dff; color: #fff; font: 800 10px var(--body); padding: 2px 6px; border-radius: 8px; }
+.sc-head { display: grid; gap: 6px; }
+.sc-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-weight: 700; font-size: 13px; }
+.sc-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.sc-tabs button { padding: 4px 2px; font: 700 11px var(--body); line-height: 1.2; border-radius: 10px; }
+.sc-tabs button b { display: block; font-size: 18px; }
+.sc-tabs button.done { border-color: #2f9e44; background: rgba(47,158,68,.12); }
+.sc-page { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 6px; padding: 10px 8px; border-radius: 14px; background: var(--pg2, #dbe9ff); box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); }
+.sc { --c1: #ff6b4a; --c2: #ffd23f; position: relative; aspect-ratio: 3 / 4; border-radius: 10px; padding: 3px; background: linear-gradient(150deg, var(--c1), var(--c2)); box-shadow: 0 2px 4px rgba(0,0,0,.25); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; cursor: pointer; color: #222; font: 800 9.5px/1.1 var(--body); text-align: center; border: 0; }
+.sc .sc-in { position: relative; display: grid; place-items: center; border-radius: 7px; background: rgba(255,255,255,.88); overflow: hidden; }
+.sc .sc-em { font-size: 30px; line-height: 1; }
+.sc .sc-nr { font: 800 8.5px var(--body); color: rgba(0,0,0,.55); text-align: left; padding: 0 2px 2px; }
+.sc .sc-nm { padding: 3px 1px 1px; overflow-wrap: anywhere; hyphens: auto; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+.sc .sc-x { position: absolute; top: 2px; right: 3px; z-index: 3; background: #1c2833; color: #fff; font: 800 9px var(--body); padding: 1px 4px; border-radius: 6px; }
+.sc.lock { background: rgba(0,0,0,.08); box-shadow: inset 0 0 0 2px rgba(0,0,0,.15); }
+.sc.lock .sc-in { background: rgba(255,255,255,.45); }
+.sc.lock .sc-em { filter: grayscale(1) brightness(0); opacity: .13; }
+.sc.lock .sc-nm { color: rgba(0,0,0,.45); text-shadow: none; }
+.sc.k-g:not(.lock) { background: conic-gradient(from 0deg, #ff9ad5, #ffe17a, #9dffb0, #8fd3ff, #d7a8ff, #ff9ad5); }
+.sc.k-g:not(.lock) .sc-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.95) 45%, rgba(255,240,170,.6) 50%, transparent 62%); background-size: 260% 100%; animation: scShine 2.4s linear infinite; mix-blend-mode: screen; }
+.sc.k-g:not(.lock) .sc-in { background: radial-gradient(circle at 30% 25%, #fff, #fff2c4 45%, #ffd6f3); }
+.sc.k-g:not(.lock) .sc-nm { color: #5a2a7a; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+@keyframes scShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+.sc.k-b:not(.lock) { background: linear-gradient(150deg, #f4f4f4, #8d8d8d 50%, #e6e6e6); }
+.sc.k-b:not(.lock) .sc-in { background: radial-gradient(circle, #f3efe6, #cfc9bd); }
+.sc.k-b:not(.lock) .sc-em { filter: grayscale(1) contrast(1.25); }
+.sc.k-b:not(.lock) .sc-nm { color: #222; text-shadow: none; }
+.sc .pz { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.sc .pz i { position: relative; overflow: hidden; display: block; }
+.sc .pz i > span { position: absolute; width: 200%; height: 200%; display: grid; place-items: center; }
+.sc .pz i.q1 > span, .sc .pz i.q3 > span { left: -100%; }
+.sc .pz i.q2 > span, .sc .pz i.q3 > span { top: -100%; }
+.sc .pz i:not(.has) > span { filter: grayscale(1) brightness(0); opacity: .12; }
+.sc .pz i:not(.has)::after { content: "?"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 11px var(--body); color: rgba(0,0,0,.3); }
+.sc .pz i { box-shadow: inset 0 0 0 .5px rgba(0,0,0,.18); }
+.sc.k-p:not(.lock) .pz i { box-shadow: none; }
+.sc.big { width: 96px; font-size: 11px; }
+.sc.big .sc-em { font-size: 46px; }
+.sc.sel { outline: 3px solid var(--ink); outline-offset: 2px; }
+.sc-info { min-height: 52px; display: grid; gap: 2px; padding: 8px 10px; border-radius: 12px; background: var(--bg); font-size: 14px; }
+.sc-info small { color: var(--muted); }
+.pk-stage { position: relative; min-height: 250px; display: grid; place-items: center; border-radius: 16px; background: radial-gradient(circle at 50% 40%, #3b2a6b, #14102a); overflow: hidden; }
+.pk-pack { width: 140px; height: 190px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; color: #fff; font: 400 18px 'Bowlby One', sans-serif; text-shadow: 0 2px 4px rgba(0,0,0,.4); background: linear-gradient(135deg, #ff5fa2, #ffcf3f, #5fd3ff, #a66bff, #ff5fa2); background-size: 300% 300%; animation: pkFoil 3s ease infinite, pkBob 1.6s ease-in-out infinite; box-shadow: 0 8px 26px rgba(255,180,255,.45), inset 0 0 0 3px rgba(255,255,255,.5); border: 0; }
+.pk-pack span { display: grid; gap: 4px; justify-items: center; line-height: 1; }
+.pk-pack span b { font-size: 46px; font-family: serif; }
+@keyframes pkFoil { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes pkBob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+.pk-pack.rip { animation: pkRip .6s ease-in forwards; }
+@keyframes pkRip { 0% { transform: scale(1); } 30% { transform: scale(1.08) rotate(-6deg); } 55% { transform: scale(1.1) rotate(6deg); } 100% { transform: scale(1.6); opacity: 0; filter: brightness(3); } }
+.pk-cards { display: flex; gap: 10px; justify-content: center; padding: 14px 6px; }
+.pk-c { width: 96px; perspective: 600px; cursor: pointer; }
+.pk-in { position: relative; transition: transform .6s; transform-style: preserve-3d; aspect-ratio: 3 / 4; }
+.pk-c.open .pk-in { transform: rotateY(180deg); }
+.pk-in > * { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pk-back { border-radius: 10px; display: grid; place-items: center; font-size: 34px; background: linear-gradient(135deg, #a66bff, #5fd3ff); box-shadow: inset 0 0 0 3px rgba(255,255,255,.6); }
+.pk-in > .sc { transform: rotateY(180deg); width: auto; }
+.pk-lab { margin-top: 6px; min-height: 30px; color: #fff; font: 800 11.5px/1.2 var(--body); text-align: center; opacity: 0; transition: opacity .3s .4s; }
+.pk-c.open .pk-lab { opacity: 1; }
+.pk-lab.new { color: #ffe27a; }
+.pk-c.g.open .pk-in { filter: drop-shadow(0 0 12px rgba(255,230,140,.9)); }
+.pk-msg { color: #fff; font-weight: 700; text-align: center; margin: 0; padding: 0 8px 10px; }
+@media (max-width: 420px) { .pk-c { width: 84px; } .sc.big .sc-em { font-size: 38px; } }
 .rank { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .rank li { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .record { color: var(--gold); font-weight: 800; }
@@ -431,10 +494,11 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
             <button class="tile" data-ic="👥" id="menuDuel" type="button">Duelle</button>
             <button class="tile" data-ic="👫" id="menuFriends" type="button">Freunde</button>
           </div></div>
-          <div class="mrow">
-            <div class="mgrp"><p>Sammeln</p><div class="tiles">
+          <div class="mrow m32">
+            <div class="mgrp"><p>Sammeln</p><div class="tiles t3">
               <button class="tile" data-ic="🚗" id="menuGarage" type="button">Garage</button>
               <button class="tile" data-ic="🏷️" id="menuAlbum" type="button">Album</button>
+              <button class="tile" data-ic="🎴" id="menuColl" type="button">Sticker</button>
             </div></div>
             <div class="mgrp"><p>Rekorde</p><div class="tiles">
               <button class="tile" data-ic="🏆" id="menuScores" type="button">High­scores</button>
@@ -878,7 +942,8 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <div class="big" id="resDist">0,0 m</div>
           <p id="resExtra"></p>
           <ul class="mlist" id="resMissions" hidden></ul>
-          <div class="rp-btns"><button class="ghost" id="rpPlay" type="button" hidden>🎬
+          <div class="rp-btns"><button class="ghost" id="scOpen" type="button" hidden>🎁
+Pack öffnen</button><button class="ghost" id="rpPlay" type="button" hidden>🎬
 Wiederholung</button><button class="ghost" id="rpSave" type="button" hidden>💾
 Video speichern</button><button class="ghost" id="duShare" type="button" hidden>👥
 Herausfordern</button></div>
@@ -933,6 +998,38 @@ Herausfordern</button></div>
             <button class="btn" id="gpAgain" type="button">🔁 Nochmal fahren</button>
             <button class="ghost" id="gpOther" type="button">Anderer Grand Prix</button>
             <button class="ghost" id="gpMenu" type="button">Hauptmenü</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovColl" hidden>
+        <div class="card wide">
+          <h2>🎴 Sammelalbum</h2>
+          <div class="sc-head">
+            <div class="sc-stats" id="scStats"></div>
+            <button class="btn" id="scOpen2" type="button">🎁 Pack öffnen</button>
+            <p class="note" id="scDayInfo"></p>
+          </div>
+          <div class="sc-tabs" id="scTabs"></div>
+          <h3 class="gp-h" id="scSerTitle"></h3>
+          <div class="sc-page" id="scPage"></div>
+          <div class="sc-info" id="scInfo" aria-live="polite"></div>
+          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben, zum Tauschen mit Freunden. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer!</p>
+          <button class="btn" id="scBack" type="button">Zurück zum Menü</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovPack" hidden>
+        <div class="card">
+          <h2 id="pkTitle">🎁 Sticker-Pack</h2>
+          <div class="pk-stage" id="pkStage">
+            <button class="pk-pack" id="pkPack" type="button"><span><b>🎴</b>STICKER<small style="font:800 12px var(--body)">Tippen zum Öffnen</small></span></button>
+          </div>
+          <p class="pk-msg" id="pkMsg"></p>
+          <div class="btns" style="margin-top:10px">
+            <button class="btn" id="pkNext" type="button" hidden>🎁 Nächstes Pack</button>
+            <button class="ghost" id="pkAlbum" type="button" hidden>🎴 Zum Sammelalbum</button>
+            <button class="ghost" id="pkDone" type="button" hidden>Weiter</button>
           </div>
         </div>
       </div>
@@ -1167,6 +1264,7 @@ const EXTRA_CARS = [
   { id: "mycar", name: "Mein Auto", price: 0, body: "#ffffff", perk: "Selbst gemalt und immer dabei. Lenkt 10 % stärker.", steer: 1.1 },
   { id: "echt", name: "Echtes Auto", price: 0, body: "#ffffff", perk: "" },
   { id: "album", name: "Stickerflitzer", price: 0, body: "#ffffff", perk: "Für das volle Sticker-Album: schnell, wendig, robust und rundum beklebt.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
+  { id: "glitzer", name: "Glitzerflitzer", price: 0, body: "#b06cff", perk: "Für das volle Sammelalbum: glitzert in allen Farben, schnell, wendig und robust.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
   { id: "stern", name: "Sternflitzer", price: 0, body: "#ffd23f", sticker: "star", perk: "Geheimauto: schnell, wendig und robust.", power: 1.12, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
 ].map(c => Object.assign({ power: 1, steer: 1, roll: 1, tough: 1, hop: 1, boost: 1, wet: 1, air: 1, extra: true }, c));
 const ALL_CARS = [...EXTRA_CARS, ...CARS];
@@ -1232,14 +1330,16 @@ function normExtras(g, out) {
   for (const [k, v] of Object.entries(obj(al.c))) if (/^[a-z0-9]{1,4}$/.test(k)) alb.c[k] = Math.max(0, Math.min(1e9, Math.floor(Number(v) || 0)));
   const dy = obj(g && g.daily), daily = /^\d{4}-\d\d-\d\d$/.test(dy.last || "") ? { last: dy.last, streak: Math.max(1, Math.min(9999, Math.floor(Number(dy.streak) || 1))) } : {};
   const cups = {}; for (const [k, v] of Object.entries(obj(g && g.cups))) if (THEMES[k]) { const n = Math.max(0, Math.min(3, Math.floor(Number(v) || 0))); if (n) cups[k] = n; }
-  return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups });
+  const sc0 = obj(g && g.sc), scA = Array.isArray(sc0.c) ? sc0.c : [], ci = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
+  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0 };
+  return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc });
 }
 function mergeGarage(remote, local) {
   const up = {};
   for (const c of ALL_CARS) { const a = remote.up[c.id], b = local.up[c.id]; if (a || b) up[c.id] = [0, 1, 2, 3].map(i => Math.max(a ? a[i] : 0, b ? b[i] : 0)); }
   const stars = Object.assign({}, local.stars); for (const [k, v] of Object.entries(remote.stars)) stars[k] = (stars[k] || 0) | v;
   const u = (a, b) => [...new Set([...a, ...b])];
-  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
+  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
 }
 
 
@@ -1361,6 +1461,9 @@ function renderGarage() {
     } else if (c.id === "album") {
       act = document.createElement("span"); act.className = "own"; act.textContent = "📒 " + garage.alb.s.length + "/100";
       const need = document.createElement("small"); need.className = "need"; need.textContent = "Kommt mit dem vollen Sticker-Album"; info.append(need);
+    } else if (c.id === "glitzer") {
+      act = document.createElement("span"); act.className = "own"; let tot = 0; try { tot = scTotal(); } catch {} act.textContent = "🎴 " + tot + "/100";
+      const need = document.createElement("small"); need.className = "need"; need.textContent = "Kommt mit dem vollen Sammelalbum"; info.append(need);
     } else if (c.id === "stern") {
       act = document.createElement("span"); act.className = "own"; act.textContent = "★ " + totalStars() + "/" + SECRET_STARS;
       const need = document.createElement("small"); need.className = "need"; need.textContent = "Geheimauto: kommt mit " + SECRET_STARS + " Sternen aus den Aufgaben"; info.append(need);
@@ -2157,7 +2260,7 @@ function tryLaunch() {
   car.vx = -pull.x / len * sp; car.vy = -pull.y / len * sp;
   car.x = LB.x + pull.x; car.y = LB.y + pull.y;
   pull = { x: 0, y: 0 };
-  game.state = "fly"; progY = car.y; progT = simTime; rcStart();
+  game.state = "fly"; progY = car.y; progT = simTime; rcStart(); scLaunch();
   if (game.mode === "time") { tt.started = true; tt.shots++; }
   twang(p);
 }
@@ -2337,7 +2440,7 @@ function finishShot() {
   for (const g of got) { const li = document.createElement("li"); li.textContent = "★ " + g.text + (g.reward ? " · +" + g.reward + " Münzen" : ""); if (g.secret) li.className = "secret"; ml.append(li); }
   ml.hidden = !got.length;
   if (got.length) { updateCoinUI(); setTimeout(starSound, 650); }
-  cupShot(park ? 0 : d, ex); duelShot(park ? 0 : d, ex); onlineShot(d, ex); gpShot(d);
+  cupShot(park ? 0 : d, ex); duelShot(park ? 0 : d, ex); onlineShot(d, ex); gpShot(d); scFinish(park ? 0 : d, ex);
   if (rcFinish(d)) ex.textContent += " · 🎬 Neue Kino-Szene!";
   albumShot({ d: game.mode === "time" ? 0 : d, park: park ? dev : null, rec: isRecord }, ml);
   if (!tutDone()) setTut();
@@ -2354,7 +2457,7 @@ function nextTurn(peek) {
   if (!peek) { game.turn = t; game.round = r; }
   return { turn: t, round: r };
 }
-const OVS = ["ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
+const OVS = ["ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
 function showOv(id) {
   for (const o of OVS) document.getElementById(o).hidden = o !== id;
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
@@ -2363,7 +2466,7 @@ function showOv(id) {
   if (game.state === "menu" || game.state === "setup") setMusic("menu");
 }
 function visibleOv() { return OVS.find(o => !document.getElementById(o).hidden) || null; }
-function goMenu() { game.gp = null; gpStopAnim(); albumToast(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus(); }
+function goMenu() { game.gp = null; gpStopAnim(); scRun = null; albumToast(); scBadge(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus(); }
 let paused = null;
 function askMenu() {
   if (game.state === "edit") { edDone(); return; }
@@ -2397,7 +2500,7 @@ function exportCode() {
   if (ADMIN.on) return "Im Admin-Modus kann kein Spielstand übertragen werden.";
   const g = garage, up = {};
   for (const k in g.up) up[k] = g.up[k].join("");
-  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt }));
+  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt }));
   return "TGF1-" + body + "-" + sum32(body);
 }
 function importCode(txt) {
@@ -2407,7 +2510,7 @@ function importCode(txt) {
     const d = JSON.parse(unb64u8(m[1])), up = {};
     for (const k in d.u || {}) up[k] = String(d.u[k]).split("").map(Number);
     const tr = Array.isArray(d.tr) ? d.tr.map(unpackTrack).filter(Boolean) : null;
-    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec });
+    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec });
     if (ng) importTracks = tr;
     return ng;
   } catch { return null; }
@@ -2714,6 +2817,7 @@ const SHAPES = {
   sport: { w: 15, l: 26, r: 6 },
   rakete: { w: 12, l: 30, r: 6 },
   gold: { w: 14, l: 26, r: 6 },
+  glitzer: { w: 15, l: 27, r: 7 },
   bagger: { w: 16, l: 22, r: 2, tracks: true },
   hover: { w: 14, l: 26, r: 7, hover: true },
   stern: { w: 15, l: 28, r: 7 },
@@ -2833,6 +2937,13 @@ function drawCarOn(g, x, y, ang, m, steer = 0) {
       windshield();
       if (Math.sin(t / 250) > 0.6) { g.fillStyle = "#fff"; g.fillRect(-4.5, -6, 3, 0.8); g.fillRect(-3.4, -7.1, 0.8, 3); }
       break;
+    case "glitzer": {
+      const cs = ["#ff5fa2", "#ffcf3f", "#5fd3ff", "#7ee081"];
+      for (let i = 0; i < 4; i++) { g.fillStyle = cs[(i + Math.floor(t / 300)) % 4]; g.fillRect(-hw + 2 + i * (D.w - 4) / 4, -hl + 3, (D.w - 4) / 4, 4); }
+      windshield();
+      for (let i = 0; i < 3; i++) { const ph = (t / 400 + i * 2.1) % 6.3; if (Math.sin(ph) > 0.5) { const sx = [-4, 3, -1][i], sy = [-8, 3, 9][i]; g.fillStyle = "#fff"; g.fillRect(sx - 1.5, sy - 0.4, 3, 0.8); g.fillRect(sx - 0.4, sy - 1.5, 0.8, 3); } }
+      break;
+    }
     case "album":
       windshield();
       g.save(); g.scale(1, -1); g.font = "5px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
@@ -2973,7 +3084,7 @@ function drawScene(y0, y1, chase) {
   for (const o of items) if (o.type === "fire") XDRAW.fire(o);
   if (game.mode === "park" && game.players.length && !["menu", "setup", "edit"].includes(game.state)) drawParkTarget(y0, y1);
   if (game.mode === "time" && game.players.length && !["menu", "setup", "edit"].includes(game.state)) drawFinishLine(y0, y1);
-  if (!chase) { drawGhost(); gpDrawTop(); }
+  if (!chase) { drawGhost(); gpDrawTop(); scDrawTop(); }
   drawFx();
   for (const cn of coinsBetween(course, y0, y1)) if (!coinsGot.has(cn.id)) drawCoin(cn);
   for (const p of pops) {
@@ -3577,6 +3688,7 @@ function drawChaseSprites(f, hzY, shx) {
   }
   const gp = ghostPos(); if (gp) list.push({ pr: proj(gp.x, gp.y), ghost: gp });
   for (const q of gpPos()) list.push({ pr: proj(q.x, q.y), ghost: q });
+  const pkp = scPackPos(); if (pkp) list.push({ pr: proj(pkp.x, pkp.y), pack: pkp });
   const pose = chasePose(); if (pose) list.push({ pr: proj(pose.x, pose.y), car: pose });
   list.sort((a, b) => b.pr.z - a.pr.z);
   for (const it of list) {
@@ -3591,6 +3703,9 @@ function drawChaseSprites(f, hzY, shx) {
       if (it.ghost && P.name && pr.m > 0.35) { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.font = "800 " + Math.round(Math.max(9, Math.min(13, 12 * pr.m))) + "px Figtree, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 3; const ty = pr.y - (P.hz + 30) * pr.m; ctx.strokeText(P.name, pr.x, ty); ctx.fillText(P.name, pr.x, ty); }
       if (it.car && car.dirty && game.state !== "aim") { ctx.save(); ctx.rotate(-(P.ang - h)); drawDirtOn(ctx); ctx.restore(); }
       if (it.car && (pw.shield || simTime < pw.magnet) && game.state === "fly") { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.strokeStyle = pw.shield ? "rgba(120,180,255,.85)" : "rgba(224,64,47,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(pr.x, pr.y - P.hz * m * 0.9 - 4 * m, 15 * m, 13 * m, 0, 0, 7); ctx.stroke(); }
+    } else if (it.pack) {
+      ctx.setTransform(dpr, 0, 0, dpr, shx, 0);
+      scPackArt(ctx, pr.x, pr.y - 30 * pr.m, pr.m * 1.8, false);
     } else {
       ctx.setTransform(dpr, 0, 0, dpr, shx, 0);
       upright(it.o, pr.x, pr.y, pr.m, th, shx);
@@ -5732,7 +5847,7 @@ function renderAlbum() {
     sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · " + stkReward(st) + " Münzen" + (st.hard ? " · schwer" : "");
     inf.append(b, t, sm);
   } else inf.textContent = "Tippe auf einen Sticker, dann siehst du, wie du ihn bekommst.";
-  renderXmas(); renderHillStk(); renderGPStk();
+  renderXmas(); renderHillStk(); renderGPStk(); renderScStk();
   const dots = document.getElementById("albDots"); dots.textContent = "";
   ALB_PAGES.forEach((pp, i) => {
     const full = [...Array(10)].every((_, k) => al.s.includes(i * 10 + k + 1));
@@ -7563,6 +7678,252 @@ function filmOverlay() {
 document.getElementById("gpFilm").addEventListener("click", () => { document.getElementById("gpMsg").hidden = true; filmStart(null); });
 document.getElementById("gpSave").addEventListener("click", () => saveVideo("gpMsg"));
 
+// ---------- Sammelsticker: 100 Sticker in 10 Serien, Packs auf der Strecke ----------
+const SC_SER = [
+  ["Flitzer", "🏎️", "#ff6b4a", "#ffd23f", "🏎️ Rennauto|🚓 Polizei|🚒 Feuerwehr|🚌 Bus|🚕 Taxi|🚜 Traktor|🚛 Laster|🏁 Zielflagge|🏆 Siegerpokal|🚂 Dampflok"],
+  ["Tiere", "🐶", "#ff9f43", "#ffe08a", "🐶 Hund|🐱 Katze|🐰 Hase|🐻 Bär|🦊 Fuchs|🦁 Löwe|🐘 Elefant|🦄 Einhorn|🦋 Schmetterling|🦓 Zebra"],
+  ["Dinos", "🦖", "#3f9b4a", "#c6e36b", "🦕 Langhals|🦖 T-Rex|🥚 Dino-Ei|🌋 Vulkan|🦴 Knochen|🐊 Urzeit-Kroko|🐢 Riesen-Kröte|🐲 Drachenbaby|☄️ Komet|🗿 Steinkopf"],
+  ["Weltraum", "🚀", "#2b2f77", "#7f6bff", "🚀 Rakete|🌙 Mond|🪐 Ringplanet|⭐ Stern|👽 Alien|🛸 Ufo|🌍 Erde|🌠 Sternschnuppe|☀️ Sonne|🔭 Fernrohr"],
+  ["Meer", "🐟", "#1f7fc9", "#7fe0e8", "🐟 Fisch|🐙 Krake|🦀 Krebs|🐚 Muschel|🐬 Delfin|🐳 Wal|🦈 Hai|🐠 Tropenfisch|💎 Meeresjuwel|⚓ Anker"],
+  ["Süßes", "🍭", "#ff5fa2", "#ffc2e0", "🍭 Lolli|🍩 Donut|🍪 Keks|🍫 Schokolade|🍬 Bonbon|🎂 Torte|🍦 Eis|🧁 Muffin|🍰 Kuchen|🍒 Kirschen"],
+  ["Ritter", "🏰", "#7a5230", "#c9a46b", "🏰 Burg|🛡️ Schild|⚔️ Schwerter|👑 Krone|🐴 Pferd|🐉 Drache|🧙 Zauberer|💍 Zauberring|🔮 Kristallkugel|🏹 Bogen"],
+  ["Bauernhof", "🐮", "#6b8e23", "#f2d16b", "🐮 Kuh|🐷 Schwein|🐔 Huhn|🐑 Schaf|🐐 Ziege|🐓 Hahn|🌻 Sonnenblume|🐣 Küken|🦚 Pfau|🐄 Milchkuh"],
+  ["Spielzeug", "🧸", "#e0402f", "#2c6cd6", "🧸 Teddy|🎈 Luftballon|⚽ Fußball|🎲 Würfel|🧩 Puzzle|🤖 Roboter|🎠 Karussell|🎁 Geschenk|🎉 Konfetti|📷 Kamera"],
+  ["Wetter", "🌈", "#4aa3df", "#bfe6ff", "🌈 Regenbogen|☁️ Wolke|⛄ Schneemann|🌧️ Regen|🌪️ Wirbelsturm|⛈️ Gewitter|🌅 Sonnenaufgang|⚡ Blitz|🌟 Glitzerstern|☂️ Schirm"]
+];
+const SC_KIND = ["n", "n", "n", "n", "n", "p", "p", "g", "g", "b"];
+const SC_KN = { n: "Normal", p: "Puzzle (4 Teile)", g: "✨ Glitzer", b: "🖤 Schwarz-weiß" };
+const SC_RAR = { n: "häufig", p: "mittel (jedes Teil einzeln)", g: "selten", b: "sehr selten" };
+const SC_COIN = { n: 5, p: 5, g: 25, b: 50 };
+const SC_PART = ["oben links", "oben rechts", "unten links", "unten rechts"];
+const SCS = SC_SER.flatMap((sr, si) => sr[4].split("|").map((x, j) => { const k = x.indexOf(" "); return { i: si * 10 + j, s: si, e: x.slice(0, k), n: x.slice(k + 1), k: SC_KIND[j] }; }));
+const SC_DAY_MAX = 4;
+function scG() { if (!garage.sc) garage.sc = { c: Array(100).fill(0), p: 0, d: "", n: 0, m: 0, t: 0, r: 0, f: 0 }; return garage.sc; }
+function scPartN(v, k) { return (v >> (2 * k)) & 3; }
+function scCnt(i) { const v = scG().c[i] || 0; return SCS[i].k === "p" ? [0, 1, 2, 3].map(k => scPartN(v, k)) : Math.min(3, v); }
+function scHas(i) { const n = scCnt(i); return Array.isArray(n) ? n.every(x => x > 0) : n > 0; }
+function scTotal() { let t = 0; for (let i = 0; i < 100; i++) if (scHas(i)) t++; return t; }
+function scSerDone(si) { for (let j = 0; j < 10; j++) if (!scHas(si * 10 + j)) return false; return true; }
+function scMerge(a, b) {
+  a = a || {}; b = b || {}; const o = Object.assign({}, b, a), ca = a.c || [], cb = b.c || [];
+  o.c = Array.from({ length: 100 }, (_, i) => { const x = ca[i] || 0, y = cb[i] || 0; if (SCS[i].k !== "p") return Math.max(x, y); let v = 0; for (let k = 0; k < 4; k++) v |= Math.max(scPartN(x, k), scPartN(y, k)) << (2 * k); return v; });
+  o.p = Math.max(a.p || 0, b.p || 0); o.m = Math.max(a.m || 0, b.m || 0); o.r = (a.r || 0) | (b.r || 0); o.f = Math.max(a.f || 0, b.f || 0);
+  const da = a.d || "", db = b.d || ""; o.d = da > db ? da : db; o.n = da === db ? Math.max(a.n || 0, b.n || 0) : (da > db ? a.n : b.n) || 0;
+  return o;
+}
+// Neuer Sticker: zählt hoch (höchstens 3), sonst Münzen
+function scAdd(card) {
+  const S = scG(), st = SCS[card.i];
+  if (st.k === "p") {
+    const v = S.c[card.i], n = scPartN(v, card.part);
+    if (n >= 3) { garage.coins += SC_COIN.p; return { res: "coin", coins: SC_COIN.p }; }
+    S.c[card.i] = (v & ~(3 << (2 * card.part))) | ((n + 1) << (2 * card.part));
+    return { res: n === 0 ? "new" : "dup", n: n + 1, done: scHas(card.i) && n === 0 };
+  }
+  const n = Math.min(3, S.c[card.i]);
+  if (n >= 3) { garage.coins += SC_COIN[st.k]; return { res: "coin", coins: SC_COIN[st.k] }; }
+  S.c[card.i] = n + 1; return { res: n === 0 ? "new" : "dup", n: n + 1 };
+}
+function scRoll() {
+  const r = Math.random(), pick = k => { const ids = SCS.filter(x => x.k === k); return ids[Math.floor(Math.random() * ids.length)].i; };
+  if (r < 0.62) return { i: pick("n") };
+  if (r < 0.87) return { i: pick("p"), part: Math.floor(Math.random() * 4) };
+  if (r < 0.96) return { i: pick("g") };
+  return { i: pick("b") };
+}
+// Belohnungen für volle Serien und das volle Album
+function scRewards(out) {
+  const S = scG();
+  for (let si = 0; si < 10; si++) if (!(S.r & (1 << si)) && scSerDone(si)) { S.r |= 1 << si; garage.coins += 100; out.push("🎉 Serie „" + SC_SER[si][0] + "“ komplett! +100 Münzen"); }
+  if (!S.f && scTotal() >= 100) {
+    S.f = 1; if (!garage.owned.includes("glitzer")) garage.owned.push("glitzer");
+    if (garage.alb && !garage.alb.c.scf) { garage.alb.c.scf = 1; garage.coins += 20; }
+    out.push("🏆 Sammelalbum komplett! Der Glitzerflitzer gehört dir!");
+  }
+}
+// ---------- Bild eines Stickers ----------
+function scFace(i, o = {}) {
+  const st = SCS[i], sr = SC_SER[st.s], cnt = o.show ? (st.k === "p" ? [0, 1, 2, 3].map(k => (k === o.part ? 1 : 0)) : 1) : scCnt(i);
+  const has = o.show ? (st.k !== "p") : scHas(i), any = Array.isArray(cnt) ? cnt.some(x => x > 0) : cnt > 0;
+  const el = document.createElement(o.tag || "button"); if (el.tagName === "BUTTON") el.type = "button";
+  el.className = "sc k-" + st.k + (has || (st.k === "p" && any) ? "" : " lock") + (o.big ? " big" : "");
+  el.style.setProperty("--c1", sr[2]); el.style.setProperty("--c2", sr[3]);
+  const nr = document.createElement("span"); nr.className = "sc-nr"; nr.textContent = "#" + (i + 1);
+  const inn = document.createElement("span"); inn.className = "sc-in";
+  if (st.k === "p") {
+    const pz = document.createElement("span"); pz.className = "pz";
+    for (let k = 0; k < 4; k++) { const q = document.createElement("i"); q.className = "q" + k + (cnt[k] > 0 ? " has" : ""); const sp = document.createElement("span"); const em = document.createElement("span"); em.className = "sc-em"; em.textContent = st.e; sp.append(em); q.append(sp); pz.append(q); }
+    inn.append(pz);
+  } else { const em = document.createElement("span"); em.className = "sc-em"; em.textContent = st.e; inn.append(em); }
+  const nm = document.createElement("span"); nm.className = "sc-nm"; nm.textContent = has || any || o.show ? st.n : "?";
+  el.append(nr, inn, nm);
+  if (!o.show) {
+    const x = Array.isArray(cnt) ? (has ? Math.min(...cnt) : 0) : cnt;
+    if (Array.isArray(cnt) && !has && any) { const b = document.createElement("span"); b.className = "sc-x"; b.textContent = cnt.filter(v => v > 0).length + "/4"; el.append(b); }
+    else if (x >= 2) { const b = document.createElement("span"); b.className = "sc-x"; b.textContent = "×" + x; el.append(b); }
+  }
+  el.setAttribute("aria-label", "Sticker " + (i + 1) + ": " + (has || any ? st.n : "fehlt noch"));
+  return el;
+}
+// ---------- Sammelalbum ----------
+let scSer = 0, scSelI = null;
+function scBadge() {
+  const b = document.getElementById("menuColl"), S = scG();
+  b.textContent = "Sticker"; const sm = document.createElement("small"); sm.className = "sub"; sm.textContent = scTotal() + "/100"; b.append(sm);
+  b.classList.toggle("sc-new", S.p > 0); b.dataset.n = S.p;
+}
+function scRender() {
+  const S = scG(), st = document.getElementById("scStats"); st.textContent = "";
+  const kc = k => SCS.filter(x => x.k === k && scHas(x.i)).length;
+  for (const t of ["🎴 " + scTotal() + " / 100", "🧩 " + kc("p") + "/20", "✨ " + kc("g") + "/20", "🖤 " + kc("b") + "/10"]) { const sp = document.createElement("span"); sp.textContent = t; st.append(sp); }
+  const ob = document.getElementById("scOpen2"); ob.disabled = !S.p; ob.textContent = S.p ? "🎁 Pack öffnen (" + S.p + " da)" : "🎁 Kein Pack zum Öffnen";
+  const today = S.d === dayKey(0) ? S.n : 0;
+  document.getElementById("scDayInfo").textContent = "Heute gefunden: " + today + " von " + SC_DAY_MAX + " Packs." + (today >= SC_DAY_MAX ? " Morgen gibt es neue Packs!" : "");
+  const tabs = document.getElementById("scTabs"); tabs.textContent = "";
+  SC_SER.forEach((sr, si) => {
+    const n = SCS.filter(x => x.s === si && scHas(x.i)).length, b = document.createElement("button"); b.type = "button"; b.className = "ghost" + (n === 10 ? " done" : "");
+    b.setAttribute("aria-pressed", si === scSer); const e = document.createElement("b"); e.textContent = sr[1]; b.append(e, document.createTextNode(n + "/10"));
+    b.addEventListener("click", () => { scSer = si; scSelI = null; scRender(); }); tabs.append(b);
+  });
+  const sr = SC_SER[scSer], n = SCS.filter(x => x.s === scSer && scHas(x.i)).length;
+  document.getElementById("scSerTitle").textContent = sr[1] + " Serie „" + sr[0] + "“ · " + n + "/10" + (S.r & (1 << scSer) ? " · komplett! 🎉" : " · voll = 100 Münzen");
+  const pg = document.getElementById("scPage"); pg.textContent = ""; pg.style.setProperty("--pg2", sr[3] + "55");
+  for (let j = 0; j < 10; j++) { const i = scSer * 10 + j, el = scFace(i); if (scSelI === i) el.classList.add("sel"); el.addEventListener("click", () => { scSelI = i; scRender(); }); pg.append(el); }
+  const inf = document.getElementById("scInfo"); inf.textContent = "";
+  if (scSelI == null) { const sm = document.createElement("small"); sm.textContent = "Tippe auf einen Sticker, um mehr zu sehen."; inf.append(sm); return; }
+  const x = SCS[scSelI], cnt = scCnt(scSelI), b = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
+  b.textContent = "#" + (scSelI + 1) + " " + (scHas(scSelI) || (Array.isArray(cnt) && cnt.some(v => v)) ? x.e + " " + x.n : "???");
+  sp.textContent = SC_KN[x.k] + " · Seltenheit: " + SC_RAR[x.k];
+  if (Array.isArray(cnt)) sm.textContent = "Teile: " + SC_PART.map((p, k) => p + (cnt[k] ? " ✓" + (cnt[k] > 1 ? "×" + cnt[k] : "") : " ✗")).join(" · ");
+  else sm.textContent = cnt ? "Du hast ihn " + cnt + "-mal" + (cnt > 1 ? " (" + (cnt - 1) + " zum Tauschen)" : "") + "." : "Fehlt noch.";
+  inf.append(b, sp, sm);
+}
+let scFrom = null;
+function openColl() { audio(); scFrom = null; scSelI = null; scRender(); showOv("ovColl"); document.getElementById("scBack").focus(); }
+document.getElementById("menuColl").addEventListener("click", openColl);
+document.getElementById("scBack").addEventListener("click", goMenu);
+document.getElementById("scOpen2").addEventListener("click", () => scOpenPack("ovColl"));
+document.getElementById("scOpen").addEventListener("click", () => scOpenPack("ovResult"));
+// ---------- Pack öffnen ----------
+let pkCards = null;
+function scOpenPack(from) {
+  const S = scG(); if (S.p <= 0) return;
+  audio(); scFrom = from;
+  const stage = document.getElementById("pkStage"); stage.textContent = "";
+  const pack = document.createElement("button"); pack.type = "button"; pack.className = "pk-pack"; pack.id = "pkPack";
+  pack.innerHTML = '<span><b>🎴</b>STICKER<small style="font:800 12px var(--body)">Tippen zum Öffnen</small></span>';
+  stage.append(pack);
+  document.getElementById("pkTitle").textContent = "🎁 Sticker-Pack" + (S.p > 1 ? " (" + S.p + " da)" : "");
+  document.getElementById("pkMsg").textContent = "";
+  for (const id of ["pkNext", "pkAlbum", "pkDone"]) document.getElementById(id).hidden = true;
+  pack.addEventListener("click", scRip, { once: true });
+  showOv("ovPack"); pack.focus();
+}
+function scRip() {
+  const S = scG(); if (S.p <= 0) return;
+  S.p--; const cards = [scRoll(), scRoll(), scRoll()], out = [];
+  const res = cards.map(c => scAdd(c)); scRewards(out);
+  saveGarage(); updateCoinUI();
+  const pack = document.getElementById("pkPack"); pack.classList.add("rip"); try { whoosh(); } catch {}
+  setTimeout(() => {
+    const stage = document.getElementById("pkStage"); stage.textContent = "";
+    const row = document.createElement("div"); row.className = "pk-cards"; stage.append(row);
+    pkCards = cards.map((c, k) => {
+      const st = SCS[c.i], r = res[k], w = document.createElement("div"); w.className = "pk-c " + st.k;
+      const inn = document.createElement("div"); inn.className = "pk-in";
+      const back = document.createElement("div"); back.className = "pk-back"; back.textContent = "🎴";
+      const face = scFace(c.i, { tag: "div", show: true, part: c.part, big: true });
+      inn.append(back, face);
+      const lab = document.createElement("div"); lab.className = "pk-lab" + (r.res === "new" ? " new" : "");
+      lab.textContent = r.res === "coin" ? "Schon 3× da: +" + r.coins + " Münzen" : st.k === "p" ? (r.res === "new" ? "Neues Teil " + SC_PART[c.part] + "!" : "Teil " + SC_PART[c.part] + " (" + r.n + "/3)") + (r.done ? " Puzzle komplett! 🧩" : "") : r.res === "new" ? "NEU! " + (st.k === "g" ? "✨" : st.k === "b" ? "🖤" : "") : "Doppelt (" + r.n + "/3)";
+      w.append(inn, lab); row.append(w);
+      const flip = () => { if (w.classList.contains("open")) return; w.classList.add("open"); try { if (st.k === "g") starSound(); else if (st.k === "b") { starSound(); setTimeout(fanfare, 250); } else ding(); } catch {} };
+      w.addEventListener("click", flip);
+      return flip;
+    });
+    pkCards.forEach((f, k) => setTimeout(f, 450 + k * 650));
+    setTimeout(() => {
+      const left = scG().p;
+      document.getElementById("pkMsg").textContent = out.join(" · ");
+      const nx = document.getElementById("pkNext"); nx.hidden = !left; nx.textContent = "🎁 Nächstes Pack öffnen (" + left + ")";
+      document.getElementById("pkAlbum").hidden = scFrom === "ovColl"; document.getElementById("pkDone").hidden = false;
+      document.getElementById("pkTitle").textContent = "🎁 Sticker-Pack";
+      (left ? nx : document.getElementById("pkDone")).focus();
+      if (out.length) setTimeout(fanfare, 200);
+    }, 450 + 3 * 650);
+  }, 600);
+}
+document.getElementById("pkNext").addEventListener("click", () => scOpenPack(scFrom));
+document.getElementById("pkAlbum").addEventListener("click", () => { scSelI = null; scRender(); showOv("ovColl"); scFrom = null; document.getElementById("scBack").focus(); });
+document.getElementById("pkDone").addEventListener("click", () => {
+  if (scFrom === "ovResult" && game.state === "done") { scResBtn(); showOv("ovResult"); document.getElementById("next").focus(); return; }
+  if (scFrom === "ovColl" || game.state === "menu" || game.state === "setup") { scRender(); showOv("ovColl"); document.getElementById("scBack").focus(); return; }
+  goMenu();
+});
+function scResBtn() { const b = document.getElementById("scOpen"), p = scG().p; b.hidden = !p; b.textContent = "🎁\n" + (p > 1 ? p + " Packs öffnen" : "Pack öffnen"); }
+// ---------- Packs auf der Strecke ----------
+let scRun = null;
+function scEligible() { return game.mode === "far" && !game.testDrive && !!course && !course.custom && !isCustom(game.level) && !!THEMES[course.lv]; }
+function scDayS() { const S = scG(), k = dayKey(0); if (S.d !== k) { S.d = k; S.n = 0; } return S; }
+function scTarget() { return 900 + Math.random() * 1200; }
+function scLaunch() {
+  scRun = null; if (!scEligible()) return;
+  const S = scDayS(); if (!S.t) S.t = scTarget();
+  scRun = { got: 0, at: S.n < SC_DAY_MAX ? Math.max(40, S.t - S.m) : null };
+}
+function scPackPos() {
+  if (!scRun || scRun.at == null || rp || game.state !== "fly") return null;
+  const y = ANCHOR.y + scRun.at * UNITS_PER_M; return { x: roadX(course, y), y };
+}
+function scTick() {
+  if (!scRun || scRun.at == null || game.state !== "fly") return;
+  const y = ANCHOR.y + scRun.at * UNITS_PER_M; if (car.y < y) return;
+  const S = scDayS(), x = roadX(course, y);
+  if (Math.abs(car.x - x) < ((car.z || 0) + (car.lz || 0) > 15 ? 200 : 130)) {
+    S.p = Math.min(99, S.p + 1); S.n++; scRun.got++; S.m = -scRun.at; S.t = scTarget();
+    pops.push({ x, y, t: 0, text: "🎁 Sticker-Pack!" }); try { starSound(); } catch {}
+    scRun.at = S.n < SC_DAY_MAX ? scRun.at + S.t : null;
+  } else scRun.at = null; // verpasst: kommt beim nächsten Schuss gleich wieder
+}
+function scFinish(d, ex) {
+  if (scRun) { const S = scG(); S.m = Math.max(0, Math.min(1e5, S.m + (d || 0))); if (scRun.got) ex.textContent += " · 🎁 " + (scRun.got === 1 ? "Sticker-Pack" : scRun.got + " Sticker-Packs") + " gefunden!"; }
+  scRun = null; scResBtn();
+}
+function scPackArt(g, x, y, s, flip) {
+  const t = performance.now() / 1000, bob = Math.sin(t * 3) * 2;
+  g.save(); g.translate(x, y + (flip ? bob : -bob) * s); if (flip) g.scale(1, -1); g.rotate(Math.sin(t * 2) * 0.12); g.scale(s, s);
+  g.fillStyle = "rgba(255,220,255," + (0.25 + 0.2 * Math.sin(t * 5)).toFixed(3) + ")"; g.beginPath(); g.arc(0, 0, 22, 0, 7); g.fill();
+  const gr = g.createLinearGradient(-11, -15, 11, 15); const h = (t * 60) % 360;
+  gr.addColorStop(0, "hsl(" + h + ",90%,65%)"); gr.addColorStop(0.5, "hsl(" + ((h + 120) % 360) + ",90%,65%)"); gr.addColorStop(1, "hsl(" + ((h + 240) % 360) + ",90%,65%)");
+  g.fillStyle = gr; g.beginPath(); g.roundRect(-11, -15, 22, 30, 3); g.fill();
+  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1.5; g.stroke();
+  g.fillStyle = "#fff"; g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 3 : 7, a = k * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill();
+  g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(-11, -15, 22, 3);
+  g.restore();
+}
+function scDrawTop() { const p = scPackPos(); if (p) scPackArt(ctx, p.x, p.y, 1.15, true); }
+// Erfolgs-Sticker im alten Album
+function renderScStk() {
+  const ex = document.getElementById("albExtra").parentElement, c = garage.alb.c, has = !!c.scf;
+  let row = document.getElementById("albSc");
+  if (!row) { row = document.createElement("div"); row.className = "row"; row.id = "albSc"; ex.append(row); }
+  row.textContent = "";
+  const b = document.createElement("button"); b.type = "button"; b.className = "stk" + (has ? "" : " lock") + (albSel === "scf" ? " sel" : "");
+  const face = document.createElement("span"); face.className = "stk-face"; face.style.setProperty("--r", "3deg");
+  const em = document.createElement("span"); em.className = "em"; em.textContent = "🎴"; face.append(em);
+  const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = "Sammel­könig"; b.append(face, nm);
+  b.addEventListener("click", () => {
+    albSel = "scf"; renderAlbum();
+    const inf = document.getElementById("albInfo"); inf.textContent = "";
+    const t = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
+    t.textContent = "🎴 Sammelkönig"; sp.textContent = "Fülle das ganze Sammelalbum mit allen 100 Sammelstickern."; sm.textContent = (has ? "✓ Geklebt" : "Fehlt noch") + " · 20 Münzen · zählt extra, nicht zu den 100";
+    inf.append(t, sp, sm);
+  });
+  row.append(b);
+  const p = document.createElement("p"); p.textContent = "🎴 Sammelalbum-Sticker"; row.append(p);
+}
+scBadge();
+
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -7572,7 +7933,7 @@ function frame(now) {
     acc += sdt; const h = 1 / 240;
     while (acc >= h && game.state === "fly") { step(h); acc -= h; }
     if (trail.length === 0 || Math.hypot(trail[trail.length - 1].x - car.x, trail[trail.length - 1].y - car.y) > 7) { trail.push({ x: car.x, y: car.y }); if (trail.length > 400) trail.shift(); }
-    rcTick(false);
+    rcTick(false); scTick();
     document.getElementById("hudDist").textContent = hudDistText();
   } else acc = 0;
   if (game.state === "aim") document.getElementById("hudDist").textContent = hudDistText();
