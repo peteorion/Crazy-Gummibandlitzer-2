@@ -1276,38 +1276,39 @@ const COIN_STEP = 15 * 20;
 // Münzwerte: meist 1er, öfter 3er und 5er, ganz selten ein 30er
 const COIN_TYPES = { 1: { s: 1, rim: "#c58f00", face: "#f5c518", hi: "#fff3b0", ink: "#8a6400" }, 3: { s: 1.18, rim: "#7e8b99", face: "#d5dde6", hi: "#ffffff", ink: "#46525e" }, 5: { s: 1.32, rim: "#a8321f", face: "#ff7a52", hi: "#ffd9c8", ink: "#fff" }, 30: { s: 1.75, rim: "#5b2a9c", face: "#a66bff", hi: "#f1e3ff", ink: "#fff" } };
 function coinValue(x) { return x < 0.02 ? 30 : x < 0.12 ? 5 : x < 0.32 ? 3 : 1; }
-// 30 Fahrzeuge: der Preis steigt mit der Reihenfolge, teurere Autos sind von Haus aus etwas stärker
+// 31 Fahrzeuge: der Preis steigt mit der Reihenfolge, teurere Autos sind von Haus aus etwas stärker
 const CARS = [
   { id: "cabrio", name: "Cabrio", price: 0, body: "#e0402f", perk: "Das offene Startauto. Immer freigeschaltet." },
-  { id: "taxi", name: "Taxi", price: 10, body: "#2f9e44", perk: "Nach Tammos Zeichnung. Lenkt 30 % stärker.", steer: 1.3 },
-  { id: "polizei", name: "Polizei", price: 15, body: "#1f4fa8", perk: "Rollt 15 % leichter.", roll: 0.85 },
-  { id: "renner", name: "Rennwagen", price: 20, body: "#1f9d55", perk: "8 % mehr Abschuss-Tempo.", power: 1.08 },
-  { id: "monster", name: "Monstertruck", price: 25, body: "#7a46c9", perk: "Hindernisse bremsen halb so stark, springt höher.", tough: 0.5, hop: 1.25 },
-  { id: "bus", name: "Schulbus", price: 35, body: "#f4b81c", perk: "Schwer und robust: Hindernisse bremsen 30 % weniger.", tough: 0.7 },
-  { id: "feuerwehr", name: "Feuerwehr", price: 45, body: "#d8262b", perk: "Robust und rollt 10 % leichter.", tough: 0.75, roll: 0.9 },
-  { id: "pickup", name: "Pick-up", price: 55, body: "#3d7cc9", perk: "Springt 20 % höher, rollt 10 % leichter.", hop: 1.2, roll: 0.9 },
-  { id: "kaefer", name: "Käfer", price: 70, body: "#2bb3a3", perk: "Wendig und rollt leicht.", steer: 1.25, roll: 0.88 },
-  { id: "jeep", name: "Geländewagen", price: 85, body: "#6b7a3a", perk: "Fürs Gelände: Hindernisse bremsen 40 % weniger.", tough: 0.6, power: 1.02 },
-  { id: "eiswagen", name: "Eiswagen", price: 100, body: "#f6a6c8", perk: "20 % mehr Schub aus Kanistern, Schanzen und Loopings.", boost: 1.2, power: 1.02 },
-  { id: "kranken", name: "Krankenwagen", price: 120, body: "#f4f4f2", perk: "Schnell zur Stelle: mehr Tempo und Schub.", power: 1.05, boost: 1.15 },
-  { id: "bagger", name: "Bagger", price: 140, body: "#f2a20c", perk: "Schiebt alles weg: Hindernisse bremsen kaum.", tough: 0.45, power: 1.03 },
-  { id: "sport", name: "Sportwagen", price: 165, body: "#ff7a1a", perk: "10 % mehr Tempo, lenkt besser.", power: 1.1, steer: 1.15 },
-  { id: "limo", name: "Limousine", price: 190, body: "#2a2d33", perk: "Gleitet: rollt 20 % leichter, etwas schneller.", roll: 0.8, power: 1.06 },
-  { id: "kart", name: "Go-Kart", price: 220, body: "#e8e13a", perk: "Lenkt 50 % stärker und ist flott.", steer: 1.5, power: 1.08 },
-  { id: "dragster", name: "Dragster", price: 250, body: "#b0172e", perk: "16 % mehr Tempo, lenkt dafür träger.", power: 1.16, steer: 0.85 },
-  { id: "hover", name: "Schwebeauto", price: 285, body: "#3fd0e8", perk: "Schwebt: rollt viel leichter, Hindernisse bremsen weniger.", roll: 0.75, tough: 0.6, power: 1.06 },
-  { id: "rakete", name: "Raketenauto", price: 325, body: "#c9ced6", perk: "15 % mehr Tempo und 30 % mehr Schub.", power: 1.15, boost: 1.3 },
-  { id: "gold", name: "Goldflitzer", price: 375, body: "#e6b422", perk: "Das Beste von allem.", power: 1.15, steer: 1.2, roll: 0.85, tough: 0.6, boost: 1.2, hop: 1.2 },
-  { id: "wanne", name: "Badewanne", price: 425, body: "#f4f4f2", perk: "Fahrende Badewanne mit Quietscheente: Pfützen und Flüsse bremsen 70 % weniger.", power: 1.15, steer: 1.2, roll: 0.85, tough: 0.6, boost: 1.2, hop: 1.2, wet: 0.3 },
-  { id: "traktor", name: "Traktor", price: 480, body: "#3cb043", perk: "Bärenstark: Hindernisse bremsen kaum noch.", power: 1.15, steer: 1.15, roll: 0.85, tough: 0.4, boost: 1.2, hop: 1.15 },
-  { id: "schiff", name: "Schiff", price: 540, body: "#1f4fa8", perk: "Gleitet übers Wasser (80 % weniger Bremsen in Pfützen und Flüssen) und lenkt wie mit einem Ruder.", power: 1.17, steer: 1.35, roll: 0.82, tough: 0.6, boost: 1.22, hop: 1.2, wet: 0.2 },
-  { id: "zug", name: "Dampflok", price: 605, body: "#b0172e", perk: "Fährt wie auf Schienen: rollt am weitesten von allen, lenkt dafür träger.", power: 1.18, steer: 1.05, roll: 0.68, tough: 0.5, boost: 1.25, hop: 1.1 },
-  { id: "heli", name: "Hubschrauber", price: 675, body: "#f2a20c", perk: "Rotor: springt 50 % höher und sinkt danach ganz langsam wieder runter.", power: 1.18, steer: 1.3, roll: 0.82, tough: 0.6, boost: 1.25, hop: 1.5, air: 0.7 },
-  { id: "ufo", name: "Ufo", price: 750, body: "#c9ced6", perk: "Mit Alien an Bord: schwebt lange, lenkt superleicht und rutscht über Pfützen.", power: 1.19, steer: 1.4, roll: 0.78, tough: 0.55, boost: 1.25, hop: 1.35, air: 0.65, wet: 0.6 },
-  { id: "flugzeug", name: "Flugzeug", price: 830, body: "#f4f4f2", perk: "Hebt bei jeder Schanze ab und segelt sehr weit durch die Luft.", power: 1.2, steer: 1.25, roll: 0.8, tough: 0.55, boost: 1.3, hop: 1.6, air: 0.5 },
-  { id: "achter", name: "Achterbahn", price: 915, body: "#e0402f", perk: "Hände hoch! Loopings, Schanzen und Kanister geben 50 % extra Schwung.", power: 1.21, steer: 1.25, roll: 0.78, tough: 0.55, boost: 1.5, hop: 1.3 },
-  { id: "shuttle", name: "Raumgleiter", price: 1005, body: "#f4f4f2", perk: "Startet wie eine Rakete: das schnellste Fahrzeug und es gleitet weit.", power: 1.24, steer: 1.25, roll: 0.76, tough: 0.5, boost: 1.4, hop: 1.4, air: 0.6 },
-  { id: "einhorn", name: "Einhorn-Kutsche", price: 1100, body: "#ff8ac4", perk: "Magisch: das Beste von allem, mit Regenbogen-Schweif.", power: 1.24, steer: 1.35, roll: 0.75, tough: 0.45, boost: 1.4, hop: 1.45, air: 0.65, wet: 0.4 },
+  { id: "taxi", name: "Taxi", price: 10, body: "#2f9e44", perk: "Nach Tammos Zeichnung. Lenkt 4 % stärker.", steer: 1.04 },
+  { id: "polizei", name: "Polizei", price: 15, body: "#1f4fa8", perk: "Mit Blaulicht. Rollt 7 % leichter.", steer: 1.02, roll: 0.93 },
+  { id: "renner", name: "Rennwagen", price: 20, body: "#1f9d55", perk: "Flotter Flitzer. Lenkt 7 % stärker und 6 % mehr Tempo.", power: 1.06, steer: 1.07 },
+  { id: "monster", name: "Monstertruck", price: 25, body: "#7a46c9", perk: "Riesenräder: Hindernisse bremsen 51 % weniger und springt 26 % höher. Aber: rollt 8 % schwerer.", roll: 1.08, tough: 0.49, hop: 1.26 },
+  { id: "bus", name: "Schulbus", price: 35, body: "#f4b81c", perk: "Schwer und robust. Hindernisse bremsen 38 % weniger und rollt 6 % leichter. Aber: lenkt 11 % träger.", power: 1.02, steer: 0.89, roll: 0.94, tough: 0.61 },
+  { id: "feuerwehr", name: "Feuerwehr", price: 45, body: "#d8262b", perk: "Mit Wassertank: Pfützen und Flüsse bremsen 18 % weniger, Hindernisse bremsen 14 % weniger und rollt 5 % leichter.", roll: 0.95, tough: 0.86, boost: 1.04, wet: 0.82 },
+  { id: "pickup", name: "Pick-up", price: 55, body: "#3d7cc9", perk: "Federt gut: springt 39 % höher, rollt 20 % leichter und lenkt 19 % stärker.", steer: 1.19, roll: 0.8, hop: 1.39 },
+  { id: "kaefer", name: "Käfer", price: 70, body: "#2bb3a3", perk: "Klein und wendig. Lenkt 24 % stärker und rollt 11 % leichter. Aber: Hindernisse bremsen 9 % mehr.", steer: 1.24, roll: 0.89, tough: 1.09 },
+  { id: "jeep", name: "Geländewagen", price: 85, body: "#6b7a3a", perk: "Fürs Gelände: Hindernisse bremsen 31 % weniger und Pfützen und Flüsse bremsen 22 % weniger.", power: 1.02, tough: 0.69, wet: 0.78 },
+  { id: "eiswagen", name: "Eiswagen", price: 100, body: "#f6a6c8", perk: "Mit Eis-Turbo: 21 % mehr Schub aus Kanistern, Schanzen und Loopings und lenkt 7 % stärker.", power: 1.02, steer: 1.07, boost: 1.21 },
+  { id: "kranken", name: "Krankenwagen", price: 120, body: "#f4f4f2", perk: "Schnell zur Stelle: 19 % mehr Schub aus Kanistern, Schanzen und Loopings, lenkt 15 % stärker und 6 % mehr Tempo.", power: 1.06, steer: 1.15, boost: 1.19 },
+  { id: "bagger", name: "Bagger", price: 140, body: "#f2a20c", perk: "Schiebt alles weg: Hindernisse bremsen 42 % weniger, 3 % mehr Tempo und lenkt 3 % stärker. Aber: springt 7 % weniger hoch.", power: 1.03, steer: 1.03, tough: 0.58, hop: 0.93 },
+  { id: "sport", name: "Sportwagen", price: 165, body: "#ff7a1a", perk: "Sportlich: lenkt 31 % stärker und 16 % mehr Tempo. Aber: springt 12 % weniger hoch.", power: 1.16, steer: 1.31, hop: 0.88 },
+  { id: "limo", name: "Limousine", price: 190, body: "#2a2d33", perk: "Gleitet ganz ruhig: rollt 30 % leichter, lenkt 11 % stärker und 7 % mehr Tempo. Aber: springt 14 % weniger hoch.", power: 1.07, steer: 1.11, roll: 0.7, hop: 0.86 },
+  { id: "kart", name: "Go-Kart", price: 220, body: "#e8e13a", perk: "Flink wie ein Wiesel: lenkt 41 % stärker, rollt 8 % leichter und 6 % mehr Tempo.", power: 1.06, steer: 1.41, roll: 0.92 },
+  { id: "dragster", name: "Dragster", price: 250, body: "#b0172e", perk: "Startet wie verrückt: 24 % mehr Tempo, lenkt 23 % stärker und rollt 23 % leichter. Aber: springt 15 % weniger hoch.", power: 1.24, steer: 1.23, roll: 0.77, hop: 0.85 },
+  { id: "hover", name: "Schwebeauto", price: 285, body: "#3fd0e8", perk: "Schwebt über der Straße: Pfützen und Flüsse bremsen 44 % weniger, Hindernisse bremsen 35 % weniger und rollt 22 % leichter.", power: 1.04, roll: 0.78, tough: 0.65, wet: 0.56 },
+  { id: "rakete", name: "Raketenauto", price: 325, body: "#c9ced6", perk: "Mit Raketenantrieb: 55 % mehr Schub aus Kanistern, Schanzen und Loopings, lenkt 32 % stärker und 24 % mehr Tempo.", power: 1.24, steer: 1.32, boost: 1.55 },
+  { id: "gold", name: "Goldflitzer", price: 375, body: "#e6b422", perk: "Glänzt in Gold: gut in allem. Hindernisse bremsen 39 % weniger, lenkt 20 % stärker und 20 % mehr Schub aus Kanistern, Schanzen und Loopings.", power: 1.16, steer: 1.2, roll: 0.84, tough: 0.61, boost: 1.2, hop: 1.2 },
+  { id: "wanne", name: "Badewanne", price: 425, body: "#f4f4f2", perk: "Fahrende Badewanne mit Quietscheente: Pfützen und Flüsse bremsen 58 % weniger, lenkt 12 % stärker und rollt 12 % leichter.", power: 1.1, steer: 1.12, roll: 0.88, boost: 1.12, wet: 0.42 },
+  { id: "traktor", name: "Traktor", price: 480, body: "#3cb043", perk: "Bärenstark: Hindernisse bremsen 52 % weniger, 12 % mehr Schub aus Kanistern, Schanzen und Loopings und 10 % mehr Tempo.", power: 1.1, steer: 1.08, roll: 0.92, tough: 0.48, boost: 1.12 },
+  { id: "schiff", name: "Schiff", price: 540, body: "#1f4fa8", perk: "Gleitet wie ein Boot: Pfützen und Flüsse bremsen 67 % weniger, lenkt 30 % stärker und rollt 12 % leichter.", power: 1.1, steer: 1.3, roll: 0.88, wet: 0.33 },
+  { id: "zug", name: "Dampflok", price: 605, body: "#b0172e", perk: "Fährt wie auf Schienen: Hindernisse bremsen 49 % weniger, rollt 35 % leichter und 20 % mehr Schub aus Kanistern, Schanzen und Loopings.", power: 1.15, roll: 0.65, tough: 0.51, boost: 1.2 },
+  { id: "heli", name: "Hubschrauber", price: 675, body: "#f2a20c", perk: "Mit Rotor: lenkt 42 % stärker, Hindernisse bremsen 36 % weniger und springt 36 % höher.", power: 1.18, steer: 1.42, roll: 0.82, tough: 0.64, boost: 1.18, hop: 1.36, air: 0.82 },
+  { id: "ufo", name: "Ufo", price: 750, body: "#c9ced6", perk: "Mit Alien an Bord: Pfützen und Flüsse bremsen 66 % weniger, lenkt 50 % stärker und springt 33 % höher.", power: 1.16, steer: 1.5, roll: 0.84, hop: 1.33, air: 0.74, wet: 0.34 },
+  { id: "flugzeug", name: "Flugzeug", price: 830, body: "#f4f4f2", perk: "Hebt bei Schanzen ab: Hindernisse bremsen 42 % weniger, springt 42 % höher und lenkt 36 % stärker.", power: 1.21, steer: 1.36, roll: 0.76, tough: 0.58, boost: 1.24, hop: 1.42, air: 0.76 },
+  { id: "achter", name: "Achterbahn", price: 915, body: "#e0402f", perk: "Hände hoch! 54 % mehr Schub aus Kanistern, Schanzen und Loopings, Hindernisse bremsen 43 % weniger und lenkt 32 % stärker.", power: 1.19, steer: 1.32, roll: 0.79, tough: 0.57, boost: 1.54, hop: 1.27 },
+  { id: "shuttle", name: "Raumgleiter", price: 1005, body: "#f4f4f2", perk: "Startet wie eine Rakete: Hindernisse bremsen 51 % weniger, 45 % mehr Schub aus Kanistern, Schanzen und Loopings und lenkt 34 % stärker.", power: 1.24, steer: 1.34, roll: 0.75, tough: 0.49, boost: 1.45, hop: 1.34, air: 0.83 },
+  { id: "einhorn", name: "Einhorn-Kutsche", price: 1100, body: "#ff8ac4", perk: "Magisch, mit Regenbogen-Schweif: Hindernisse bremsen 44 % weniger, Pfützen und Flüsse bremsen 44 % weniger und springt 35 % höher.", power: 1.19, steer: 1.26, roll: 0.8, tough: 0.56, boost: 1.31, hop: 1.35, air: 0.74, wet: 0.56 },
+  { id: "ultimativ", name: "Gummiflitzer – ultimativ", price: 9999, body: "#1d1a2e", perk: "Das ultimative Auto mit Gummiband-Bug und Raketen-Auspuff: in allem das Beste! Schneller, wendiger und robuster als alle anderen.", power: 1.24, steer: 1.35, roll: 0.75, tough: 0.45, boost: 1.4, hop: 1.45, air: 0.65, wet: 0.4 },
 ].map(c => Object.assign({ power: 1, steer: 1, roll: 1, tough: 1, hop: 1, boost: 1, wet: 1, air: 1 }, c));
 // Sonderautos außerhalb der Freischalt-Reihe: selbst gemaltes Auto und Geheimauto für Sterne
 const SECRET_STARS = 18;
@@ -5746,7 +5747,7 @@ const ALB_PAGES = [
     ["🏆", "Voll getunt", "Bau ein Auto in allen vier Kategorien voll aus.", () => ALL_CARS.some(c => garage.owned.includes(c.id) && maxed(c.id))]]],
   ["Autosammler", "#f3d4ff", [
     ["🚌", "15 Autos", "Schalte 15 Autos frei.", () => ownN() >= 15, 1],
-    ["👑", "Alle Autos", "Schalte alle 30 Fahrzeuge frei.", () => ownN() >= CARS.length, 1],
+    ["👑", "Alle Autos", "Schalte alle 31 Fahrzeuge frei.", () => ownN() >= CARS.length, 1],
     ["✨", "Stern\u00ADflitzer", "Hol dir das Geheimauto mit den Sternen.", () => garage.owned.includes("stern"), 1],
     ["⚙️", "Voll ausgestattet", "Bau Räder, Motor und Spoiler an dasselbe Auto.", () => Object.values(garage.parts).some(o => Object.keys(o).length >= 3)],
     ["🧩", "Alle Teile", "Sammle alle 12 Werkstatt-Teile.", () => garage.inv.length >= PARTS.length, 1],
@@ -6082,6 +6083,31 @@ var VEH = {
     vpoly(g, [[-0.8, 18.8], [0.8, 18.8], [0, 23.5]], "#e6b422");
     vc(g, -1.6, 16.8, 0.5, "#222"); vc(g, 1.6, 16.8, 0.5, "#222");
     g.restore();
+  } },
+  ultimativ: { hw: 7, hl: 15, draw(g, m, t, steer) {
+    const body = [[-6.5, -15], [6.5, -15], [8, -7], [8, 6], [5.5, 14], [2.5, 16], [-2.5, 16], [-5.5, 14], [-8, 6], [-8, -7]];
+    g.save(); g.translate(3, -3); vpoly(g, body, SHD); g.restore();
+    const fl = 0.6 + 0.4 * Math.sin(t / 40);
+    for (const x of [-3.6, 3.6]) {
+      g.fillStyle = "rgba(255,170,40,.9)"; g.beginPath(); g.moveTo(x - 1.8, -15); g.lineTo(x + 1.8, -15); g.lineTo(x, -15 - 8 * fl); g.fill();
+      g.fillStyle = "rgba(255,245,170,.95)"; g.beginPath(); g.moveTo(x - 0.9, -15); g.lineTo(x + 0.9, -15); g.lineTo(x, -15 - 4.5 * fl); g.fill();
+    }
+    g.fillStyle = "#111"; for (const s of [-1, 1]) for (const y of [-9, 8]) g.fillRect(s * 8.3 - 1.7, y - 3.2, 3.4, 6.4);
+    g.fillStyle = "#ffd23f"; for (const s of [-1, 1]) for (const y of [-9, 8]) g.fillRect(s * 8.3 - 0.5, y - 0.5, 1, 1);
+    vpoly(g, body, m.body);
+    vpoly(g, [[-5, -13], [5, -13], [6.3, -6], [6.3, 5], [4.2, 12], [-4.2, 12], [-6.3, 5], [-6.3, -6]], shade(m.body, 0.18));
+    g.fillStyle = "#ffd23f"; g.fillRect(-8, -7, 1.1, 13); g.fillRect(6.9, -7, 1.1, 13);
+    g.fillStyle = "#ff4f9a"; g.fillRect(-1.9, -15, 1.1, 31); g.fillRect(0.8, -15, 1.1, 31);
+    vr(g, -3.6, -3, 7.2, 8, 3, "rgba(130,205,255,.95)");
+    g.fillStyle = "rgba(255,255,255,.6)"; g.fillRect(-2.4, 2, 2.2, 1.6);
+    vr(g, -9, -16.5, 18, 2.8, 1.2, "#ffd23f"); g.fillStyle = "#b8860b"; g.fillRect(-6, -14, 1, 2); g.fillRect(5, -14, 1, 2);
+    const st = (cx, cy, r, c) => { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 10; k++) { const rr = k % 2 ? r * 0.45 : r, a = k * Math.PI / 5 + Math.PI / 2; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); g.fill(); };
+    st(0, 9, 2.6, "#ffd23f");
+    const sw = Math.sin(t / 110) * 0.8;
+    g.strokeStyle = "#ff4f9a"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-6.5, 13); g.quadraticCurveTo(0, 18.5 + sw, 6.5, 13); g.stroke();
+    vc(g, -6.5, 13, 1, "#ffd23f"); vc(g, 6.5, 13, 1, "#ffd23f");
+    g.fillStyle = "#ffe48a"; g.fillRect(-5.5, 14, 2.2, 1.3); g.fillRect(3.3, 14, 2.2, 1.3);
+    for (let i = 0; i < 3; i++) { const ph = (t / 380 + i * 2.1) % 6.3; if (Math.sin(ph) > 0.55) { const sx = [-4.5, 4, 0][i], sy = [-9, -2, 12.5][i]; g.fillStyle = "#fff"; g.fillRect(sx - 1.6, sy - 0.4, 3.2, 0.8); g.fillRect(sx - 0.4, sy - 1.6, 0.8, 3.2); } }
   } },
 };
 
