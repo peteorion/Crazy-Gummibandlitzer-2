@@ -1065,7 +1065,7 @@ Herausfordern</button></div>
           <h3 class="gp-h" id="scSerTitle"></h3>
           <div class="sc-page" id="scPage"></div>
           <div class="sc-info" id="scInfo" aria-live="polite"></div>
-          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten (0,5 % pro Sticker) steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
+          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Dazu gibt es jeden Tag 2 Bonus-Packs: eins, wenn du auf der Tagesstrecke 2500 m schaffst, und eins für 3500 m. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten (0,5 % pro Sticker) steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
           <button class="btn" id="scBack" type="button">Zurück zum Menü</button>
         </div>
       </div>
@@ -1382,7 +1382,7 @@ function normExtras(g, out) {
   const dy = obj(g && g.daily), daily = /^\d{4}-\d\d-\d\d$/.test(dy.last || "") ? { last: dy.last, streak: Math.max(1, Math.min(9999, Math.floor(Number(dy.streak) || 1))) } : {};
   const cups = {}; for (const [k, v] of Object.entries(obj(g && g.cups))) if (THEMES[k]) { const n = Math.max(0, Math.min(3, Math.floor(Number(v) || 0))); if (n) cups[k] = n; }
   const sc0 = obj(g && g.sc), scA = Array.isArray(sc0.c) ? sc0.c : [], ci = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
-  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0, u: sc0.u ? 1 : 0,
+  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0, u: sc0.u ? 1 : 0, b: ci(sc0.b, 0, 3),
     o: (Array.isArray(sc0.o) ? sc0.o : []).filter(x => x && typeof x.o === "string" && /^[0-9a-z]{6,24}$/.test(x.o) && /^[a-f0-9]{32}$/.test(x.to || "") && [x.g, x.w].every(v => Number.isInteger(v) && v >= 0 && v < 100) && [x.gp, x.wp].every(v => Number.isInteger(v) && v >= -1 && v <= 3)).slice(0, 20).map(x => ({ o: x.o, to: x.to, g: x.g, gp: x.gp, w: x.w, wp: x.wp, at: Number(x.at) || Date.now() })) };
   return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc });
 }
@@ -5381,6 +5381,7 @@ function renderDaily() {
   const a = document.createElement("span"); a.textContent = done ? "✓ Tagesbonus abgeholt · 🔥 " + D.streak + (D.streak === 1 ? " Tag" : " Tage in Folge") : "Heute: +" + coins + " Münzen für den ersten Schuss" + (streak > 1 ? " · 🔥 " + streak + " Tage in Folge" : "");
   const b = document.createElement("small"); b.textContent = done ? (D.streak % 3 === 0 ? "Heute gab es eine Werkzeugkiste! " : "") + "Komm morgen wieder, dann geht die Serie weiter." : (streak % 3 === 0 ? "Heute gibt es zusätzlich eine Werkzeugkiste mit einem neuen Teil! 🔧" : "Noch " + (3 - streak % 3) + (3 - streak % 3 === 1 ? " Tag" : " Tage") + " in Folge bis zur nächsten Werkzeugkiste 🔧");
   sb.append(a, b);
+  try { const S = scDayS(), bp = document.createElement("small"); bp.textContent = "🎁 Bonus-Sticker-Packs heute: " + SC_BONUS.map((m, i) => (S.b & (1 << i) ? "✓ " : "○ ") + fmtInt(m) + " m").join(" · ") + (S.b === 3 ? " · beide geholt!" : " · je 1 Pack, wenn ein Schuss so weit fliegt"); sb.append(bp); } catch {}
   const dn = document.getElementById("dName"); dn.value = n1.value;
   const sel = document.getElementById("dCar"), keep = document.getElementById("c1").value || savedCars[0]; sel.textContent = "";
   for (const c of ALL_CARS) if (garage.owned.includes(c.id)) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; sel.append(o); }
@@ -7828,7 +7829,7 @@ function scMerge(a, b) {
   o.c = Array.from({ length: 100 }, (_, i) => { const x = ca[i] || 0, y = cb[i] || 0; if (SCS[i].k !== "p") return Math.max(x, y); let v = 0; for (let k = 0; k < 4; k++) v |= Math.max(scPartN(x, k), scPartN(y, k)) << (2 * k); return v; });
   const oa = a.o || [], ob = b.o || []; o.o = [...oa, ...ob.filter(x => !oa.some(y => y.o === x.o))].slice(0, 20);
   o.p = Math.max(a.p || 0, b.p || 0); o.m = Math.max(a.m || 0, b.m || 0); o.r = (a.r || 0) | (b.r || 0); o.f = Math.max(a.f || 0, b.f || 0); o.u = a.u || b.u ? 1 : 0;
-  const da = a.d || "", db = b.d || ""; o.d = da > db ? da : db; o.n = da === db ? Math.max(a.n || 0, b.n || 0) : (da > db ? a.n : b.n) || 0;
+  const da = a.d || "", db = b.d || ""; o.d = da > db ? da : db; o.n = da === db ? Math.max(a.n || 0, b.n || 0) : (da > db ? a.n : b.n) || 0; o.b = da === db ? (a.b || 0) | (b.b || 0) : (da > db ? a.b : b.b) || 0;
   return o;
 }
 // Neuer Sticker: zählt hoch (höchstens 3), sonst Münzen
@@ -7947,7 +7948,7 @@ function scRender() {
   for (const t of ["🎴 " + scTotal() + " / 100", "🧩 " + kc("p") + "/20", "✨ " + kc("g") + "/20", "🖤 " + kc("b") + "/10"]) { const sp = document.createElement("span"); sp.textContent = t; st.append(sp); }
   const ob = document.getElementById("scOpen2"); ob.disabled = !S.p; ob.textContent = S.p ? "🎁 Pack öffnen (" + S.p + " da)" : "🎁 Kein Pack zum Öffnen";
   const today = S.d === dayKey(0) ? S.n : 0;
-  document.getElementById("scDayInfo").textContent = "Heute gefunden: " + today + " von " + SC_DAY_MAX + " Packs." + (today >= SC_DAY_MAX ? " Morgen gibt es neue Packs!" : "");
+  document.getElementById("scDayInfo").textContent = "Heute gefunden: " + today + " von " + SC_DAY_MAX + " Packs." + (today >= SC_DAY_MAX ? " Morgen gibt es neue Packs!" : "") + " Bonus auf der Tagesstrecke: " + SC_BONUS.map((m, i) => ((S.d === dayKey(0) ? S.b : 0) & (1 << i) ? "✓ " : "○ ") + fmtInt(m) + " m").join(" · ");
   scUltRow();
   const dups = scDupList(), dupN = dups.reduce((a, x) => a + x.n - 1, 0), db = document.getElementById("scDup");
   db.textContent = scDupMode ? "📖 Zurück zum Album" : "🔁 Doppelte zeigen (" + dupN + ")"; db.setAttribute("aria-pressed", scDupMode);
@@ -8058,18 +8059,31 @@ function scResBtn() { const b = document.getElementById("scOpen"), p = scG().p; 
 // ---------- Packs auf der Strecke ----------
 let scRun = null;
 function scEligible() { return game.mode === "far" && !game.testDrive && !!course && !course.custom && !isCustom(game.level) && !!THEMES[course.lv]; }
-function scDayS() { const S = scG(), k = dayKey(0); if (S.d !== k) { S.d = k; S.n = 0; } return S; }
+function scDayS() { const S = scG(), k = dayKey(0); if (S.d !== k) { S.d = k; S.n = 0; S.b = 0; } return S; }
+const SC_BONUS = [2500, 3500];
 function scTarget() { return 900 + Math.random() * 1200; }
 function scLaunch() {
   scRun = null; if (!scEligible()) return;
   const S = scDayS(); if (!S.t) S.t = scTarget();
-  scRun = { got: 0, at: S.n < SC_DAY_MAX ? Math.max(40, S.t - S.m) : null };
+  scRun = { got: 0, bon: 0, daily: !!game.daily && game.daily === dayKey(0), at: S.n < SC_DAY_MAX ? Math.max(40, S.t - S.m) : null };
 }
 function scPackPos() {
   if (!scRun || scRun.at == null || rp || game.state !== "fly") return null;
   const y = ANCHOR.y + scRun.at * UNITS_PER_M; return { x: roadX(course, y), y };
 }
+function scBonusTick() {
+  if (!scRun || !scRun.daily || game.state !== "fly" || rp) return;
+  const S = scDayS(), d = distM();
+  SC_BONUS.forEach((m, i) => {
+    if ((S.b || 0) & (1 << i) || d < m) return;
+    S.b = (S.b || 0) | (1 << i); S.p = Math.min(99, S.p + 1); scRun.got++; scRun.bon++;
+    pops.push({ x: car.x, y: car.y, t: 0, text: "🎁 Bonus-Pack für " + fmtInt(m) + " m!" }); try { starSound(); setTimeout(fanfare, 200); } catch {}
+    saveGarage();
+  });
+}
+function fmtInt(m) { return m.toLocaleString("de-DE"); }
 function scTick() {
+  scBonusTick();
   if (!scRun || scRun.at == null || game.state !== "fly") return;
   const y = ANCHOR.y + scRun.at * UNITS_PER_M; if (car.y < y) return;
   const S = scDayS(), x = roadX(course, y);
