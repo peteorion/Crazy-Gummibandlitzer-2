@@ -565,7 +565,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v59</p>
+          <p class="game-ver" id="gameVer">v60</p>
         </div>
       </div>
 
@@ -2040,13 +2040,8 @@ const CAN_BOOST = 260, CAN_FADE = 0.8;
 let keyL = false, keyR = false, ptrSteer = 0, steerPtrId = null, btnL = false, btnR = false, steerCur = 0, slideX0 = 0;
 // Ziel-Lenkung aus Tasten, Knöpfen und Finger
 const steerIn = () => Math.max(-1, Math.min(1, (keyL || btnL ? 1 : 0) - (keyR || btnR ? 1 : 0) + ptrSteer));
-// Sanftes Einlenken: kurz tippen = kleine Korrektur, halten = volle Kurve. Loslassen geht schneller.
-function steerUpd(dt) {
-  const t = steerIn(), digital = !(opts.steer === "slide" && steerPtrId !== null && !keyL && !keyR);
-  if (!digital) { steerCur = t; return; }
-  const back = t === 0 || Math.sign(t) !== Math.sign(steerCur), r = (back ? 9 : 5) * dt;
-  steerCur = Math.abs(t - steerCur) <= r ? t : steerCur + Math.sign(t - steerCur) * r;
-}
+// Lenkung folgt der Eingabe sofort (sanftes Einlenken kostete Weite, darum wieder entfernt)
+function steerUpd(dt) { steerCur = steerIn(); }
 const steerNow = () => steerCur;
 
 function curPlayer() { return game.players[game.turn]; }
