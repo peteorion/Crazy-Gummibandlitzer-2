@@ -58,6 +58,8 @@ canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .big { font-family: var(--display); font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
 .seg button { border: 0; background: transparent; color: var(--ink); font: 600 14px var(--body); padding: 8px; border-radius: 8px; cursor: pointer; }
+.seg.s3 { grid-template-columns: 1fr 1fr 1fr; }
+.seg.s3 button { padding: 8px 4px; font-size: 13px; }
 .seg button[aria-pressed="true"] { background: var(--panel); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
 label { display: grid; gap: 4px; font-weight: 600; font-size: 13px; color: var(--muted); }
 input[type="text"], select { font: 600 16px var(--body); padding: 9px 11px; border-radius: 9px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); width: 100%; box-sizing: border-box; }
@@ -563,7 +565,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v58</p>
+          <p class="game-ver" id="gameVer">v59</p>
         </div>
       </div>
 
@@ -705,9 +707,10 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <h2>Optionen</h2>
           <p class="ogrp">🎮 Steuerung</p>
           <p class="opt-l">Lenkung</p>
-          <div class="seg" id="optSteer" role="group" aria-label="Lenkung">
+          <div class="seg s3" id="optSteer" role="group" aria-label="Lenkung">
             <button type="button" data-v="hold">Bildschirm halten</button>
             <button type="button" data-v="buttons">Zwei Knöpfe</button>
+            <button type="button" data-v="slide">Finger schieben</button>
           </div>
           <p class="note" id="optSteerNote"></p>
           <p class="opt-l">Kamera</p>
@@ -728,6 +731,11 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
             <button type="button" data-v="false">Aus</button>
           </div>
           <p class="ogrp">🏁 Spiel</p>
+          <p class="opt-l">Kurvenpfeile (zeigen, wohin du gleich lenken musst)</p>
+          <div class="seg" id="optCurve" role="group" aria-label="Kurvenpfeile">
+            <button type="button" data-v="true">An</button>
+            <button type="button" data-v="false">Aus</button>
+          </div>
           <p class="opt-l">Geisterauto (dein bester Schuss fährt mit)</p>
           <div class="seg" id="optGhost" role="group" aria-label="Geisterauto">
             <button type="button" data-v="true">An</button>
@@ -2029,15 +2037,24 @@ let progY = 0, progT = 0, otWarned = false;
 let picked = new Set(), pops = [], insideObs = new Set(), usedFx = new Set(), coinsGot = new Set(), shotCoins = 0;
 const GRAV = 900, LOOP_MIN = 240;
 const CAN_BOOST = 260, CAN_FADE = 0.8;
-let keyL = false, keyR = false, ptrSteer = 0, steerPtrId = null, btnL = false, btnR = false;
-const steerNow = () => Math.max(-1, Math.min(1, (keyL || btnL ? 1 : 0) - (keyR || btnR ? 1 : 0) + ptrSteer));
+let keyL = false, keyR = false, ptrSteer = 0, steerPtrId = null, btnL = false, btnR = false, steerCur = 0, slideX0 = 0;
+// Ziel-Lenkung aus Tasten, Knöpfen und Finger
+const steerIn = () => Math.max(-1, Math.min(1, (keyL || btnL ? 1 : 0) - (keyR || btnR ? 1 : 0) + ptrSteer));
+// Sanftes Einlenken: kurz tippen = kleine Korrektur, halten = volle Kurve. Loslassen geht schneller.
+function steerUpd(dt) {
+  const t = steerIn(), digital = !(opts.steer === "slide" && steerPtrId !== null && !keyL && !keyR);
+  if (!digital) { steerCur = t; return; }
+  const back = t === 0 || Math.sign(t) !== Math.sign(steerCur), r = (back ? 9 : 5) * dt;
+  steerCur = Math.abs(t - steerCur) <= r ? t : steerCur + Math.sign(t - steerCur) * r;
+}
+const steerNow = () => steerCur;
 
 function curPlayer() { return game.players[game.turn]; }
 function resetCar() {
   Object.assign(car, { x: ANCHOR.x, y: ANCHOR.y, vx: 0, vy: 0, ang: 0, spin: 0 }); LB.x = ANCHOR.x; LB.y = ANCHOR.y; otFate = new Map(); otWarned = false; tt.t = 0; tt.started = false; tt.shots = 0;
   pull = { x: 0, y: 0 }; trail = []; cones = new Map(); camY = 0; maxY = ANCHOR.y; simTime = 0; picked = new Set(); pops = []; insideObs = new Set(); usedFx = new Set(); coinsGot = new Set(); shotCoins = 0;
   car.z = 0; car.vz = 0; car.lz = 0; car.loop = null;
-  keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false;
+  keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0;
   chaseCam.x = ANCHOR.x; chaseCam.y = ANCHOR.y - CH_AIM; chaseCam.h = 0; resetExtras();
 }
 function startTurn() {
@@ -2056,7 +2073,7 @@ const OPT_DEF = { steer: "hold", cam: "top", music: true, sfx: true, fx: "full",
 const opts = { ...OPT_DEF };
 try {
   const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {};
-  if (o.steer === "hold" || o.steer === "buttons") opts.steer = o.steer;
+  if (o.steer === "hold" || o.steer === "buttons" || o.steer === "slide") opts.steer = o.steer;
   if (o.cam === "top" || o.cam === "chase") opts.cam = o.cam;
   if (typeof o.music === "boolean") opts.music = o.music;
   if (typeof o.sfx === "boolean") opts.sfx = o.sfx;
@@ -2314,9 +2331,14 @@ function setPull(px, py) {
   pull = { x: px, y: py };
   if (dragging) stretchTick(Math.hypot(px, py));
 }
-function ptrSteerFrom(e) { const p = pointerPos(e); ptrSteer = p.x < cssW / 2 ? 1 : -1; }
+const SLIDE_R = () => Math.max(60, Math.min(120, cssW * 0.22));
+function ptrSteerFrom(e) {
+  const p = pointerPos(e);
+  if (opts.steer === "slide") { const d = (p.x - slideX0) / SLIDE_R(); ptrSteer = Math.abs(d) < 0.06 ? 0 : -Math.max(-1, Math.min(1, d)); return; }
+  ptrSteer = p.x < cssW / 2 ? 1 : -1;
+}
 cv.addEventListener("pointerdown", e => {
-  if (game.state === "fly") { if (opts.steer === "hold") { steerPtrId = e.pointerId; cv.setPointerCapture(e.pointerId); ptrSteerFrom(e); } e.preventDefault(); return; }
+  if (game.state === "fly") { if (opts.steer === "hold" || opts.steer === "slide") { steerPtrId = e.pointerId; cv.setPointerCapture(e.pointerId); slideX0 = pointerPos(e).x; ptrSteerFrom(e); } e.preventDefault(); return; }
   if (game.state !== "aim") return;
   audio();
   dragging = true; dragStart = pointerPos(e); cv.setPointerCapture(e.pointerId); e.preventDefault();
@@ -2408,7 +2430,7 @@ function step(dt) {
   const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul()) + 0.00007 * v * v;
   if (v > 0) { const nv = Math.max(0, v - dec * dt), k = nv / v; car.vx *= k; car.vy *= k; }
   // Lenken: Geschwindigkeit drehen, leichter Reibungsverlust beim Einschlagen
-  const st = steerNow();
+  steerUpd(dt); const st = steerNow();
   if (st && v > 5 && !air) {
     const w = st * 0.7 * cm.steer * steerMul() * Math.min(1, v / 300) * dt, c = Math.cos(w), sn = Math.sin(w);
     const nvx = car.vx * c - car.vy * sn; car.vy = car.vx * sn + car.vy * c; car.vx = nvx;
@@ -3305,8 +3327,47 @@ function updateChaseCam(dt) {
   const k = 1 - Math.exp(-dt * (flying ? 22 : 9)); chaseCam.x += (tx - chaseCam.x) * k; chaseCam.y += (ty - chaseCam.y) * k;
   let d = th - chaseCam.h; d = Math.atan2(Math.sin(d), Math.cos(d)); chaseCam.h += d * Math.min(1, dt * 2.5);
 }
+function drawSlideHint() {
+  const st = steerNow(), k = Math.min(1.2, s);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = Math.min(cssW - 20, 240 * k), h = 26 * k, x = cssW / 2 - w / 2, y = cssH - 26 * k - h / 2, cy = y + h / 2;
+  ctx.fillStyle = "rgba(20,28,36,.55)"; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(x + 14 * k, cy - 2 * k, w - 28 * k, 4 * k); ctx.fillRect(cssW / 2 - 1, y + 5 * k, 2, h - 10 * k);
+  if (steerPtrId === null && !st) { ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff"; ctx.font = `800 ${13 * k}px Figtree, sans-serif`; ctx.fillText("Finger auflegen und schieben", cssW / 2, cy); return; }
+  const kx = cssW / 2 - st * (w / 2 - 16 * k);
+  ctx.fillStyle = Math.abs(st) > 0.05 ? "#ffd23f" : "#fff"; ctx.beginPath(); ctx.arc(kx, cy, 9 * k, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#1c2833"; ctx.lineWidth = 2; ctx.stroke();
+}
+// Kurvenpfeil: zeigt früh, in welche Richtung gleich gelenkt werden muss
+let curveA = 0, curveS = 0;
+function curveWant() {
+  if (game.state !== "fly" || !course || car.loop || car.rev || rp) return 0;
+  const vy = car.vy; if (vy < 80) return 0;
+  const L = Math.max(160, Math.min(520, vy * 0.9)), proj = car.x + car.vx / vy * L, d = roadX(course, car.y + L) - proj;
+  const a = Math.abs(d) - ROAD_HALF * 0.7; if (a <= 0) return 0;
+  return Math.sign(d) * Math.min(1, a / (ROAD_HALF * 1.6));
+}
+function drawCurveHint() {
+  if (opts.curve === false) { curveA = 0; return; }
+  const w = curveWant(), dt = 1 / 60;
+  if (w) curveS = Math.sign(w);
+  curveA += ((w ? 0.35 + 0.65 * Math.abs(w) : 0) - curveA) * Math.min(1, dt * 8);
+  if (curveA < 0.04 || !curveS) return;
+  const k = Math.min(1.2, s), side = curveS, r = 26 * k, cx = side < 0 ? 16 * k + r : cssW - 16 * k - r, cy = cssH * (opts.cam === "chase" ? 0.62 : 0.42);
+  const pulse = 1 + 0.08 * Math.sin(performance.now() / 120);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.save(); ctx.globalAlpha = Math.min(1, curveA);
+  ctx.translate(cx, cy); ctx.scale(pulse * side, pulse);
+  ctx.fillStyle = "rgba(20,28,36,.55)"; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  // gebogener Pfeil nach rechts (für links gespiegelt)
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 6 * k; ctx.lineCap = "round"; ctx.beginPath();
+  ctx.moveTo(-9 * k, 13 * k); ctx.lineTo(-9 * k, 1 * k); ctx.quadraticCurveTo(-9 * k, -8 * k, 1 * k, -8 * k); ctx.lineTo(5 * k, -8 * k); ctx.stroke();
+  ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.moveTo(15 * k, -8 * k); ctx.lineTo(4 * k, -17 * k); ctx.lineTo(4 * k, 1 * k); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
 // Hinweisleiste für die Lenkung mit dem Bildschirm (in Bildschirmkoordinaten)
 function drawSteerHint() {
+  drawCurveHint();
+  if (game.state === "fly" && opts.steer === "slide") { drawSlideHint(); return; }
   if (game.state !== "fly" || opts.steer !== "hold") return;
   const st = steerNow(), k = Math.min(1.2, s);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3339,6 +3400,7 @@ function renderOpts() {
   for (const [id, key] of OPT_UI) for (const b of document.querySelectorAll("#" + id + " button")) b.setAttribute("aria-pressed", String(String(opts[key]) === b.dataset.v));
   document.getElementById("optSteerNote").textContent = opts.steer === "hold"
     ? "Während der Fahrt die linke oder rechte Hälfte des Spielfelds gedrückt halten. Pfeiltasten gehen immer."
+    : opts.steer === "slide" ? "Wie ein Lenkrad: Finger irgendwo aufs Spielfeld legen und nach links oder rechts schieben. Je weiter, desto stärker lenkt das Auto. Pfeiltasten gehen immer."
     : "Während der Fahrt erscheinen unten links und rechts zwei große Knöpfe. Pfeiltasten gehen immer.";
   document.getElementById("optCamNote").textContent = opts.cam === "top"
     ? "Die Strecke wird von oben gezeigt, wie bisher."
@@ -3751,13 +3813,15 @@ function drawTutorial() {
     ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.beginPath(); ctx.arc(x, y, 17, 0, 7); ctx.fill(); ctx.strokeStyle = "#1c2833"; ctx.lineWidth = 3; ctx.stroke();
     tutBox(["So geht’s:", "1. Aufs Spielfeld tippen und festhalten", "2. Nach unten ziehen: Gummiband spannen", "3. Loslassen, dann lenken"], 70);
   } else if (game.state === "fly" && simTime < 4) {
-    tutBox(opts.steer === "buttons" ? ["Jetzt lenken:", "Knöpfe unten links und rechts drücken"] : ["Jetzt lenken:", "linke oder rechte Seite gedrückt halten"], 70);
+    tutBox(opts.steer === "buttons" ? ["Jetzt lenken:", "Knöpfe unten links und rechts drücken"] : opts.steer === "slide" ? ["Jetzt lenken:", "Finger auflegen und zur Seite schieben"] : ["Jetzt lenken:", "linke oder rechte Seite gedrückt halten"], 70);
   }
 }
 
 // ---------- Optionen: Geisterauto & Anleitung ----------
 if (opts.ghost === undefined) { try { const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {}; opts.ghost = o.ghost !== false; } catch { opts.ghost = true; } }
-OPT_UI.push(["optGhost", "ghost"], ["optFx", "fx"], ["optTempo", "tempo"]);
+if (opts.curve === undefined) { try { const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {}; opts.curve = o.curve !== false; } catch { opts.curve = true; } }
+OPT_UI.push(["optGhost", "ghost"], ["optFx", "fx"], ["optTempo", "tempo"], ["optCurve", "curve"]);
+for (const b of document.querySelectorAll("#optCurve button")) b.addEventListener("click", () => { opts.curve = b.dataset.v === "true"; saveOpts(); renderOpts(); });
 for (const b of document.querySelectorAll("#optTempo button")) b.addEventListener("click", () => { opts.tempo = b.dataset.v; saveOpts(); renderOpts(); for (const sel of document.querySelectorAll(".tsel")) sel.value = opts.tempo; saveTempoSel(); });
 for (const b of document.querySelectorAll("#optFx button")) b.addEventListener("click", () => { opts.fx = b.dataset.v; if (opts.fx === "low") { fx = []; shake = 0; } saveOpts(); renderOpts(); });
 for (const b of document.querySelectorAll("#optGhost button")) b.addEventListener("click", () => { opts.ghost = b.dataset.v === "true"; saveOpts(); renderOpts(); });
@@ -4801,7 +4865,7 @@ function ttRelaunch() {
   for (const o of nearby(course, y)) if (o.type === "river" && Math.abs(y - o.y) < o.h / 2 + R + 4) y = o.y - o.h / 2 - R - 6;
   LB.x = roadX(course, y); LB.y = y;
   Object.assign(car, { x: LB.x, y: LB.y, vx: 0, vy: 0, spin: 0, z: 0, vz: 0, lz: 0, loop: null });
-  pull = { x: 0, y: 0 }; insideObs = new Set(); keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false;
+  pull = { x: 0, y: 0 }; insideObs = new Set(); keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0;
   game.state = "aim";
 }
 function ttFinish() {
