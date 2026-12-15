@@ -181,6 +181,15 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--acce
 .sc-info.u .scu { width: 110px; height: 147px; flex: none; font-size: 13px; }
 .sc-info.u > div { display: grid; gap: 4px; }
 .sc-hbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+.sc-buy { display: flex; gap: 6px; align-items: center; justify-content: center; box-shadow: 0 2px 0 #b97900; font-size: 14px; padding: 8px 12px; }
+.sc-buy:disabled, .sp-btns .buy:disabled, #scOpen2:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; }
+.sp-shop { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(255,200,80,.22), rgba(255,120,180,.18)); box-shadow: inset 0 0 0 2px rgba(255,170,40,.35); margin: 4px 0 8px; }
+.sp-shop h3 { margin: 0; font-size: 15px; }
+.sp-shop p { margin: 0; font-size: 13px; }
+.sp-bar { height: 10px; border-radius: 6px; background: rgba(0,0,0,.12); overflow: hidden; }
+.sp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #ffb703, #ff5fa2); }
+.sp-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.sp-btns .buy { flex: 1 1 140px; justify-content: center; display: flex; gap: 5px; align-items: center; padding: 8px 10px; font-size: 13px; box-shadow: 0 2px 0 #b97900; }
 .sc-hbtns > * { flex: 1 1 150px; }
 .sc-page .sc-empty { grid-column: 1 / -1; margin: 6px 0; text-align: center; font-weight: 700; color: rgba(0,0,0,.6); }
 .alb-prog { display: grid; gap: 3px; margin-top: 2px; font: 700 12.5px var(--body); color: var(--ink); }
@@ -461,7 +470,8 @@ label.chk.off { opacity: .45; }
 .ol-big { font-size: 46px; text-align: center; line-height: 1; margin: 0; }
 .ol-bubble { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 4; background: #fff; color: #1c2833; border-radius: 16px; padding: 8px 14px; font: 800 18px var(--body); box-shadow: 0 6px 18px rgba(0,0,0,.3); pointer-events: none; transition: opacity .4s; white-space: nowrap; }
 .smsg { font-weight: 700; color: var(--ink) !important; min-height: 1.2em; }
-.menu-card { text-align: center; gap: 12px; padding-block: 20px; }
+.menu-card { text-align: center; gap: 12px; padding-block: 20px 26px; position: relative; }
+.menu-card .game-ver { position: absolute; right: 14px; bottom: 7px; margin: 0; font: 700 11px var(--body); color: var(--muted); opacity: .8; }
 .menu-title { font-family: var(--display); font-size: clamp(30px, 6vw, 40px); line-height: .95; margin: 0; text-wrap: balance; }
 .menu-title .pre { display: block; font-size: .5em; color: var(--muted); letter-spacing: .06em; margin-bottom: 6px; }
 .menu-title .acc { color: var(--accent); -webkit-text-stroke: 1px var(--accent-ink); }
@@ -553,6 +563,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
+          <p class="game-ver" id="gameVer">v58</p>
         </div>
       </div>
 
@@ -629,6 +640,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
         <div class="card wide">
           <h2>Garage</h2>
           <p class="coins-line"><span class="coin"></span><b id="garCoins">0</b>&nbsp;Münzen</p>
+          <div class="sp-shop" id="spShop"></div>
           <div id="hornShop"></div>
           <p class="note">Das nächste Auto lässt sich erst freischalten, wenn das vorige in allen vier Kategorien voll ausgebaut ist. Jedes Auto kostet mehr als das vorige.</p>
           <div class="cars" id="garList"></div>
@@ -1054,6 +1066,7 @@ Herausfordern</button></div>
           <div class="sc-head">
             <div class="sc-stats" id="scStats"></div>
             <button class="btn" id="scOpen2" type="button">🎁 Pack öffnen</button>
+            <button class="btn buy sc-buy" id="scBuy" type="button">Pack kaufen</button>
             <p class="note" id="scDayInfo"></p>
             <div class="sc-hbtns">
               <button class="ghost" id="scDup" type="button">🔁 Doppelte zeigen</button>
@@ -1065,7 +1078,7 @@ Herausfordern</button></div>
           <h3 class="gp-h" id="scSerTitle"></h3>
           <div class="sc-page" id="scPage"></div>
           <div class="sc-info" id="scInfo" aria-live="polite"></div>
-          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Dazu gibt es jeden Tag 2 Bonus-Packs: eins, wenn du auf der Tagesstrecke 2500 m schaffst, und eins für 3500 m. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten (0,5 % pro Sticker) steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
+          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Dazu gibt es jeden Tag 2 Bonus-Packs: eins, wenn du auf der Tagesstrecke 2500 m schaffst, und eins für 3500 m. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
           <button class="btn" id="scBack" type="button">Zurück zum Menü</button>
         </div>
       </div>
@@ -1383,16 +1396,17 @@ function normExtras(g, out) {
   const dy = obj(g && g.daily), daily = /^\d{4}-\d\d-\d\d$/.test(dy.last || "") ? { last: dy.last, streak: Math.max(1, Math.min(9999, Math.floor(Number(dy.streak) || 1))) } : {};
   const cups = {}; for (const [k, v] of Object.entries(obj(g && g.cups))) if (THEMES[k]) { const n = Math.max(0, Math.min(3, Math.floor(Number(v) || 0))); if (n) cups[k] = n; }
   const sc0 = obj(g && g.sc), scA = Array.isArray(sc0.c) ? sc0.c : [], ci = (v, a, b) => Math.max(a, Math.min(b, Math.floor(Number(v) || 0)));
-  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0, u: sc0.u ? 1 : 0, b: ci(sc0.b, 0, 3),
+  const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0, u: sc0.u ? 1 : 0, b: ci(sc0.b, 0, 3), k: ci(sc0.k, 0, 2),
     o: (Array.isArray(sc0.o) ? sc0.o : []).filter(x => x && typeof x.o === "string" && /^[0-9a-z]{6,24}$/.test(x.o) && /^[a-f0-9]{32}$/.test(x.to || "") && [x.g, x.w].every(v => Number.isInteger(v) && v >= 0 && v < 100) && [x.gp, x.wp].every(v => Number.isInteger(v) && v >= -1 && v <= 3)).slice(0, 20).map(x => ({ o: x.o, to: x.to, g: x.g, gp: x.gp, w: x.w, wp: x.wp, at: Number(x.at) || Date.now() })) };
-  return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc });
+  const sp = Math.max(0, Math.min(SP_MAX, Math.floor(Number(g && g.sp) || 0)));
+  return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc, sp });
 }
 function mergeGarage(remote, local) {
   const up = {};
   for (const c of ALL_CARS) { const a = remote.up[c.id], b = local.up[c.id]; if (a || b) up[c.id] = [0, 1, 2, 3].map(i => Math.max(a ? a[i] : 0, b ? b[i] : 0)); }
   const stars = Object.assign({}, local.stars); for (const [k, v] of Object.entries(remote.stars)) stars[k] = (stars[k] || 0) | v;
   const u = (a, b) => [...new Set([...a, ...b])];
-  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
+  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
 }
 
 
@@ -1405,6 +1419,34 @@ const UPGRADES = [
 ];
 const UP_COST = [2, 4, 7, 10, 15], UP_MAX = UP_COST.length;
 function upsOf(id) { const u = garage.up[id]; return Array.isArray(u) ? u : [0, 0, 0, 0]; }
+// Turbo für alle Autos: je 5000 Münzen +0,1 % Geschwindigkeit, höchstens +20 % (200 Stufen)
+const SP_COST = 5000, SP_MAX = 200;
+function spMul() { return 1 + Math.max(0, Math.min(SP_MAX, garage.sp || 0)) * 0.001; }
+function spPct(n) { return (n / 10).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %"; }
+function buySpeed(k) {
+  const n = garage.sp || 0, step = Math.min(k, SP_MAX - n);
+  if (step <= 0 || garage.coins < step * SP_COST) return;
+  garage.coins -= step * SP_COST; garage.sp = n + step; kaching();
+  saveGarage(); updateCoinUI(); renderSpeed();
+  toast("🚀 Turbo jetzt +" + spPct(garage.sp) + " für alle Autos!");
+}
+function renderSpeed() {
+  const box = document.getElementById("spShop"); if (!box) return; box.textContent = "";
+  const n = garage.sp || 0, left = SP_MAX - n;
+  const h = document.createElement("h3"); h.textContent = "🚀 Turbo für alle Autos";
+  const p = document.createElement("p"); p.textContent = n >= SP_MAX ? "Voll ausgebaut: alle Autos sind " + spPct(n) + " schneller!" : "Alle Autos sind jetzt " + spPct(n) + " schneller. Jede Stufe bringt +0,1 %, höchstens +20 %.";
+  const bar = document.createElement("div"); bar.className = "sp-bar"; const fi = document.createElement("i"); fi.style.width = (n / SP_MAX * 100) + "%"; bar.append(fi);
+  box.append(h, p, bar);
+  if (left > 0) {
+    const row = document.createElement("div"); row.className = "sp-btns";
+    for (const k of left >= 10 ? [1, 10] : [1]) {
+      const cost = k * SP_COST, b = coinBtn("+" + spPct(k), fmtInt(cost), garage.coins >= cost, () => buySpeed(k));
+      if (b.disabled) b.title = "Noch " + fmtInt(cost - garage.coins) + " Münzen sammeln";
+      row.append(b);
+    }
+    box.append(row);
+  }
+}
 function statsOf(p) {
   const c = carOf(p), u = upsOf(c.id);
   const st = { power: c.power * (1 + 0.04 * u[0]), steer: c.steer * (1 + 0.12 * u[1]), boost: c.boost * (1 + 0.1 * u[2]), tough: c.tough * (1 - 0.1 * u[3]), roll: c.roll, hop: c.hop, wet: c.wet || 1, air: c.air || 1 };
@@ -1496,6 +1538,7 @@ function coinBtn(label, cost, enabled, onClick) {
   return b;
 }
 function renderGarage() {
+  renderSpeed();
   const list = document.getElementById("garList"); list.textContent = "";
   for (const c of ALL_CARS) {
     const row = document.createElement("div"); row.className = "carrow";
@@ -2372,7 +2415,7 @@ function step(dt) {
     const loss = 1 - 0.03 * Math.abs(st) * dt; car.vx *= loss; car.vy *= loss;
   }
   if (!air) hillStep(dt, onRoad, cm);
-  car.x += car.vx * dt; car.y += car.vy * dt;
+  const spm = spMul(); car.x += car.vx * dt * spm; car.y += car.vy * dt * spm;
   if (air || car.vz > 0) {
     car.vz -= GRAV * gravMul() * (car.vz < 0 ? statsOf(curPlayer()).air : 1) * dt; car.z = Math.max(0, car.z + car.vz * dt);
     if (car.z === 0) { car.vz = 0; car.vx *= 0.97; car.vy *= 0.97; thud(220, 60); shake = Math.min(8, shake + 3); }
@@ -2553,7 +2596,7 @@ function exportCode() {
   if (ADMIN.on) return "Im Admin-Modus kann kein Spielstand übertragen werden.";
   const g = garage, up = {};
   for (const k in g.up) up[k] = g.up[k].join("");
-  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt }));
+  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0 }));
   return "TGF1-" + body + "-" + sum32(body);
 }
 function importCode(txt) {
@@ -2563,7 +2606,7 @@ function importCode(txt) {
     const d = JSON.parse(unb64u8(m[1])), up = {};
     for (const k in d.u || {}) up[k] = String(d.u[k]).split("").map(Number);
     const tr = Array.isArray(d.tr) ? d.tr.map(unpackTrack).filter(Boolean) : null;
-    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec });
+    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp });
     if (ng) importTracks = tr;
     return ng;
   } catch { return null; }
@@ -7465,10 +7508,12 @@ function gpWorldOk(w) { return w.levels.every(l => THEMES[l] && levelOpen(l)); }
 function gpWorlds() { return WORLDS.filter(w => worldOwned(w)); }
 function gpRand(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function gpTraj(D, rnd) {
-  const T = Math.min(75, 5 + D / 45), n = Math.ceil(T * 20) + 1, P = [];
+  // Fahrverlauf wie ein echtes Auto: kurzer Schwung, dann fast gleichmäßig, am Ende auslaufen.
+  // Jeder Gegner hat einen etwas anderen Stil (ex: Blitzstarter oder Spätzünder). Die Endweite D bleibt gleich.
+  const T = Math.min(110, 22 + D / 45), n = Math.ceil(T * 20) + 1, P = [], ex = 1.06 + rnd() * 0.26;
   let nextHop = 1 + rnd() * 3, hopT = -9, hopH = 30;
   for (let i = 0; i < n; i++) {
-    const t = i / 20, u = Math.min(1, t / T), sv = 1 - Math.pow(1 - u, 1.6);
+    const t = i / 20, u = Math.min(1, t / T), sv = 1 - Math.pow(1 - u, ex);
     if (t > nextHop && u < 0.85) { hopT = t; hopH = 22 + rnd() * 30; nextHop = t + 1.5 + rnd() * 5; }
     const k = (t - hopT) / 0.9, z = k >= 0 && k < 1 ? hopH * 4 * k * (1 - k) * (1 - u * 0.7) : 0;
     P.push([Math.round(ANCHOR.y + D * UNITS_PER_M * sv), Math.round(z)]);
@@ -7855,7 +7900,7 @@ function scMerge(a, b) {
   o.c = Array.from({ length: 100 }, (_, i) => { const x = ca[i] || 0, y = cb[i] || 0; if (SCS[i].k !== "p") return Math.max(x, y); let v = 0; for (let k = 0; k < 4; k++) v |= Math.max(scPartN(x, k), scPartN(y, k)) << (2 * k); return v; });
   const oa = a.o || [], ob = b.o || []; o.o = [...oa, ...ob.filter(x => !oa.some(y => y.o === x.o))].slice(0, 20);
   o.p = Math.max(a.p || 0, b.p || 0); o.m = Math.max(a.m || 0, b.m || 0); o.r = (a.r || 0) | (b.r || 0); o.f = Math.max(a.f || 0, b.f || 0); o.u = a.u || b.u ? 1 : 0;
-  const da = a.d || "", db = b.d || ""; o.d = da > db ? da : db; o.n = da === db ? Math.max(a.n || 0, b.n || 0) : (da > db ? a.n : b.n) || 0; o.b = da === db ? (a.b || 0) | (b.b || 0) : (da > db ? a.b : b.b) || 0;
+  const da = a.d || "", db = b.d || ""; o.d = da > db ? da : db; o.n = da === db ? Math.max(a.n || 0, b.n || 0) : (da > db ? a.n : b.n) || 0; o.b = da === db ? (a.b || 0) | (b.b || 0) : (da > db ? a.b : b.b) || 0; o.k = da === db ? Math.max(a.k || 0, b.k || 0) : (da > db ? a.k : b.k) || 0;
   return o;
 }
 // Neuer Sticker: zählt hoch (höchstens 3), sonst Münzen
@@ -7973,7 +8018,11 @@ function scRender() {
   const kc = k => SCS.filter(x => x.k === k && scHas(x.i)).length;
   for (const t of ["🎴 " + scTotal() + " / 100", "🧩 " + kc("p") + "/20", "✨ " + kc("g") + "/20", "🖤 " + kc("b") + "/10"]) { const sp = document.createElement("span"); sp.textContent = t; st.append(sp); }
   const ob = document.getElementById("scOpen2"); ob.disabled = !S.p; ob.textContent = S.p ? "🎁 Pack öffnen (" + S.p + " da)" : "🎁 Kein Pack zum Öffnen";
-  const today = S.d === dayKey(0) ? S.n : 0;
+  const today = S.d === dayKey(0) ? S.n : 0, bl = scBuyLeft(), bb = document.getElementById("scBuy");
+  bb.textContent = ""; const bc = document.createElement("span"); bc.className = "coin";
+  if (bl > 0) bb.append(bc); bb.append(document.createTextNode(bl > 0 ? fmtInt(SC_BUY_COST) + " · Pack kaufen (heute noch " + bl + ")" : "Heute schon 2 Packs gekauft – morgen wieder"));
+  bb.disabled = bl <= 0 || garage.coins < SC_BUY_COST;
+  bb.title = bl > 0 && garage.coins < SC_BUY_COST ? "Noch " + fmtInt(SC_BUY_COST - garage.coins) + " Münzen sammeln" : "";
   document.getElementById("scDayInfo").textContent = "Heute gefunden: " + today + " von " + SC_DAY_MAX + " Packs." + (today >= SC_DAY_MAX ? " Morgen gibt es neue Packs!" : "") + " Bonus auf der Tagesstrecke: " + SC_BONUS.map((m, i) => ((S.d === dayKey(0) ? S.b : 0) & (1 << i) ? "✓ " : "○ ") + fmtInt(m) + " m").join(" · ");
   scUltRow();
   const dups = scDupList(), dupN = dups.reduce((a, x) => a + x.n - 1, 0), db = document.getElementById("scDup");
@@ -8003,7 +8052,7 @@ function scRender() {
   const inf = document.getElementById("scInfo"); inf.textContent = ""; inf.classList.toggle("u", scSelI === 999);
   if (scSelI === 999) {
     const has = !!S.u, b = document.createElement("b"), sp = document.createElement("span"), sm = document.createElement("small");
-    b.textContent = "#999 " + (has ? "🌟 Crazy Gummibandflitzer" : "???"); sp.textContent = "Ultimate-Sticker · Seltenheit: ultra selten (0,5 %)";
+    b.textContent = "#999 " + (has ? "🌟 Crazy Gummibandflitzer" : "???"); sp.textContent = "Ultimate-Sticker · Seltenheit: ultra selten";
     sm.textContent = has ? "Dein größter Schatz! Es gibt ihn nur einmal, er kann nicht getauscht werden." : "Fehlt noch. Mit viel Glück steckt er in einem Pack.";
     const tx = document.createElement("div"); tx.append(b, sp, sm); inf.append(scUltFace({ tag: "div" }), tx); return;
   }
@@ -8085,7 +8134,16 @@ function scResBtn() { const b = document.getElementById("scOpen"), p = scG().p; 
 // ---------- Packs auf der Strecke ----------
 let scRun = null;
 function scEligible() { return game.mode === "far" && !game.testDrive && !!course && !course.custom && !isCustom(game.level) && !!THEMES[course.lv]; }
-function scDayS() { const S = scG(), k = dayKey(0); if (S.d !== k) { S.d = k; S.n = 0; S.b = 0; } return S; }
+function scDayS() { const S = scG(), k = dayKey(0); if (S.d !== k) { S.d = k; S.n = 0; S.b = 0; S.k = 0; } return S; }
+// Bis zu 2 Packs pro Tag für je 3000 Münzen kaufen
+const SC_BUY_MAX = 2, SC_BUY_COST = 3000;
+function scBuyLeft() { const S = scG(); return SC_BUY_MAX - (S.d === dayKey(0) ? S.k || 0 : 0); }
+function scBuy() {
+  if (scBuyLeft() <= 0 || garage.coins < SC_BUY_COST) return;
+  const S = scDayS(); S.k = (S.k || 0) + 1; S.p = Math.min(99, S.p + 1); garage.coins -= SC_BUY_COST; kaching();
+  saveGarage(); updateCoinUI(); scBadge(); scResBtn(); scRender(); toast("🎁 Sticker-Pack gekauft!");
+}
+document.getElementById("scBuy").addEventListener("click", scBuy);
 const SC_BONUS = [2500, 3500];
 function scTarget() { return 900 + Math.random() * 1200; }
 function scLaunch() {
