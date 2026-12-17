@@ -35,13 +35,12 @@
 [hidden] { display: none !important; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 18px 28px; }
-.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 16px; }
+.wrap { max-width: 800px; margin: 0 auto; display: grid; gap: 16px; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
 h1 { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 5vw, 42px); line-height: 1; margin: 0; letter-spacing: .5px; }
 h1 span { color: var(--accent); -webkit-text-stroke: 1px var(--accent-ink); }
 .tag { color: var(--muted); margin: 0; }
-.game { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
-@media (max-width: 820px) { .game { grid-template-columns: minmax(0, 1fr); } }
+.game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 
 .stage { position: relative; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 4px #b98a4a, 0 10px 30px rgba(0,0,0,.18); background: #5f9f4c; touch-action: none; user-select: none; -webkit-user-select: none; }
 canvas { display: block; width: 100%; cursor: grab; }
@@ -558,6 +557,10 @@ label.chk.off { opacity: .45; }
 .tile:hover { border-color: var(--accent); }
 .tile .sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 .tile.has-new::after { content: "neu"; position: absolute; top: -7px; right: -3px; background: #e0402f; color: #fff; font: 800 10px var(--body); padding: 2px 6px; border-radius: 8px; }
+.mopts { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 10px; }
+#ovHelp .help { font-size: 14.5px; gap: 7px; }
+.res-board { display: grid; gap: 6px; min-width: 0; }
+.res-board table { font-size: 13.5px; }
 .mopt { justify-self: center; background: none; border: 0; color: var(--muted); font: 700 15px var(--body); padding: 4px 12px; cursor: pointer; }
 .tile:focus-visible, .pcard:focus-visible, .mopt:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ogrp { margin: 6px 0 -6px; padding-top: 10px; border-top: 1px solid var(--line); font: 800 13px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
@@ -623,9 +626,9 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
               <button class="tile" data-ic="🎬" id="menuKino" type="button">Kino</button>
             </div></div>
           </div>
-          <button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button>
+          <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v68</p>
+          <p class="game-ver" id="gameVer">v69</p>
         </div>
       </div>
 
@@ -1024,6 +1027,31 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
         </div>
       </div>
 
+      <div class="overlay" id="ovHelp" hidden>
+        <div class="card">
+          <h2>❓ So geht’s</h2>
+          <p class="ogrp">🚀 Schießen und Lenken</p>
+          <ul class="help">
+          <li>Irgendwo aufs Feld drücken, nach <b>unten</b> ziehen, loslassen.</li>
+          <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
+          <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
+        </ul>
+          <p class="ogrp">🛣️ Auf der Strecke</p>
+          <ul class="help">
+          <li>Bäume, Häuser und Pfützen halten dich nicht auf, bremsen aber kräftig, solange du drüber fährst. Pylonen fliegen weg.</li>
+          <li>Holzschanzen geben Tempo und lassen dich springen: In der Luft bremst nichts und du fliegst über alle Hindernisse.</li>
+          <li>Orange Loopings beschleunigen kräftig, aber nur mit genug Tempo. Wer zu langsam ist, fällt raus und verliert viel Schwung.</li>
+          <li>Vulkane und Flüsse mit Wasserfall bremsen stark. Über den Fluss führt eine Brücke auf der Straße, oder du springst drüber.</li>
+          <li>Alle 15 m liegt eine Münze: meist eine goldene 1er, manchmal eine silberne 3er oder rote 5er und ganz selten eine lila 30er. Damit verbesserst du dein Auto in der Werkstatt (Geschwindigkeit, Lenkung, Beschleunigung, Robustheit). Ist es in allen vier voll ausgebaut, kannst du das nächste von 30 Fahrzeugen freischalten.</li>
+          <li>Im Menü unter Welten wählst du die Strecke: Welt 1 mit Wiese, Stadt und Wüste, Welt 2 mit Vulkanen und Dinos, Welt 3 mit Schule und Quatschmonstern.</li>
+          <li>Rote Kanister auf der Straße füllen den Schwung wieder auf. Jeder weitere Kanister im selben Schuss gibt etwas weniger.</li>
+          <li>Tastatur beim Zielen: <kbd>←</kbd><kbd>→</kbd> Richtung, <kbd>↑</kbd><kbd>↓</kbd> Spannung, <kbd>Leertaste</kbd> los.</li>
+        </ul>
+          <button class="ghost" id="helpTut" type="button">🎓 Anleitung beim nächsten Schuss nochmal zeigen</button>
+          <button class="btn" id="helpBack" type="button">Zurück zum Menü</button>
+        </div>
+      </div>
+
       <div class="overlay" id="ovFb" hidden>
         <div class="card">
           <h2>💬 Feedback</h2>
@@ -1097,6 +1125,7 @@ Herausfordern</button></div>
           <p class="record" id="olRes" hidden></p>
           <div class="ol-em" id="olEmRes" hidden></div>
           <p class="note" id="rpMsg" hidden></p>
+          <div class="res-board" id="resBoard" hidden><p class="ogrp">📋 Zwischenstand</p><div style="overflow-x:auto"><table id="board"></table></div></div>
           <button class="btn" id="next" type="button">Weiter</button>
         </div>
       </div>
@@ -1248,35 +1277,11 @@ Herausfordern</button></div>
       </div>
     </div>
 
-    <aside>
-      <section class="panel">
-        <h3>Anzeigetafel</h3>
-        <div style="overflow-x:auto"><table id="board"></table></div>
-      </section>
+    <aside hidden>
       <section class="panel">
         <h3>Highscore · bester Schuss</h3>
         <ol class="hs" id="hs"></ol>
         <p class="note" id="hsNote">Lädt …</p>
-      </section>
-      <section class="panel">
-        <h3>So geht’s</h3>
-        <ul class="help">
-          <li>Irgendwo aufs Feld drücken, nach <b>unten</b> ziehen, loslassen.</li>
-          <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
-          <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
-        </ul>
-        <details class="more"><summary>Mehr anzeigen</summary>
-        <ul class="help">
-          <li>Bäume, Häuser und Pfützen halten dich nicht auf, bremsen aber kräftig, solange du drüber fährst. Pylonen fliegen weg.</li>
-          <li>Holzschanzen geben Tempo und lassen dich springen: In der Luft bremst nichts und du fliegst über alle Hindernisse.</li>
-          <li>Orange Loopings beschleunigen kräftig, aber nur mit genug Tempo. Wer zu langsam ist, fällt raus und verliert viel Schwung.</li>
-          <li>Vulkane und Flüsse mit Wasserfall bremsen stark. Über den Fluss führt eine Brücke auf der Straße, oder du springst drüber.</li>
-          <li>Alle 15 m liegt eine Münze: meist eine goldene 1er, manchmal eine silberne 3er oder rote 5er und ganz selten eine lila 30er. Damit verbesserst du dein Auto in der Werkstatt (Geschwindigkeit, Lenkung, Beschleunigung, Robustheit). Ist es in allen vier voll ausgebaut, kannst du das nächste von 30 Fahrzeugen freischalten.</li>
-          <li>Im Menü unter Welten wählst du die Strecke: Welt 1 mit Wiese, Stadt und Wüste, Welt 2 mit Vulkanen und Dinos, Welt 3 mit Schule und Quatschmonstern.</li>
-          <li>Rote Kanister auf der Straße füllen den Schwung wieder auf. Jeder weitere Kanister im selben Schuss gibt etwas weniger.</li>
-          <li>Tastatur beim Zielen: <kbd>←</kbd><kbd>→</kbd> Richtung, <kbd>↑</kbd><kbd>↓</kbd> Spannung, <kbd>Leertaste</kbd> los.</li>
-        </ul>
-        </details>
       </section>
     </aside>
   </div>
@@ -2710,8 +2715,9 @@ function nextTurn(peek) {
   if (!peek) { game.turn = t; game.round = r; }
   return { turn: t, round: r };
 }
-const OVS = ["ovFb", "ovNews", "ovTour", "ovTourD", "ovTourEnd", "ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
+const OVS = ["ovHelp", "ovFb", "ovNews", "ovTour", "ovTourD", "ovTourEnd", "ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
 function showOv(id) {
+  if (id === "ovResult") { const rb = document.getElementById("resBoard"); if (rb) rb.hidden = !!(game.gp || game.tour) || !(game.players.length > 1 || game.rounds > 1); }
   for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
   document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit";
@@ -9041,9 +9047,15 @@ document.getElementById("newsFb").addEventListener("click", () => fbOpen("ovNews
 window.addEventListener("online", () => fbFlush());
 setTimeout(fbFlush, 4000);
 
+// ---------- Anleitung ----------
+document.getElementById("menuHelp").addEventListener("click", () => { document.getElementById("helpTut").textContent = "🎓 Anleitung beim nächsten Schuss nochmal zeigen"; showOv("ovHelp"); document.getElementById("helpBack").focus({ preventScroll: true }); });
+document.getElementById("helpBack").addEventListener("click", () => goMenu());
+document.getElementById("helpTut").addEventListener("click", () => { try { localStorage.removeItem("gf-tut"); localStorage.removeItem("gf-seen"); } catch {} document.getElementById("helpTut").textContent = "✓ Kommt beim nächsten Schuss"; });
+
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 69, i: "❓", t: "Aufgeräumt", d: "Unter dem Spielfeld ist jetzt Schluss, kein Versehentlich-Runterscrollen mehr. Die Anleitung findest du im Menü unter „❓ So geht’s“. Den Zwischenstand siehst du nach jedem Schuss." },
   { v: 67, i: "💬", t: "Feedback geben", d: "Unter Optionen → Feedback kannst du Fehler melden, dir etwas wünschen und das Spiel mit Sternen bewerten. Einfach antippen, ganz ohne Tippen!" },
   { v: 65, i: "✕", t: "Schneller zurück", d: "Jedes Fenster hat oben rechts einen ✕-Knopf. Damit kommst du zurück, ohne nach unten zu scrollen. Fenster öffnen sich jetzt immer oben." },
   { v: 64, i: "🎮", t: "Neue Grundeinstellung", d: "Neu ist: Kamera „Von hinten“ und Lenkung mit zwei Knöpfen ◀ ▶. Wer selbst schon etwas eingestellt hat, behält das. Umstellen kannst du jederzeit unter Optionen." },
