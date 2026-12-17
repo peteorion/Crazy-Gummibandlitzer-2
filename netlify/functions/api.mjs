@@ -196,11 +196,14 @@ function fbErrs(a) {
 }
 const ghSafe = s => String(s).replace(/@/g, "@\u200b").replace(/<\/?[a-z][^>]*>/gi, "");
 async function gh(path, method, body) {
-  const repo = process.env.GH_REPO, tok = process.env.GH_TOKEN;
-  if (!repo || !tok || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return null;
-  const base = process.env.GH_API || "https://api.github.com";
+  const env = k => { try { return (globalThis.Netlify && Netlify.env && Netlify.env.get(k)) || process.env[k] || ""; } catch { return process.env[k] || ""; } };
+  const repo = env("GH_REPO").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/+$/, ""), tok = env("GH_TOKEN").trim();
+  if (!tok) return { ok: false, status: 0, j: { message: "GH_TOKEN fehlt in Netlify" } };
+  if (!repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return { ok: false, status: 0, j: { message: "GH_REPO fehlt oder hat falsches Format (richtig: name/repo)" } };
+  const base = env("GH_API") || "https://api.github.com";
   const r = await fetch(base + "/repos/" + repo + path, { method, headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "gummiflitzer-feedback", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
   let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) console.log("feedback github", method, path, r.status, j && j.message);
   return { ok: r.ok, status: r.status, j };
 }
 async function fbToGitHub(st, f) {
@@ -232,14 +235,25 @@ async function fbToGitHub(st, f) {
       const cnt = (known.c || 1) + 1;
       const r = await gh("/issues/" + known.n + "/comments", "POST", { body: "**Weitere Meldung (" + cnt + "×)**\n\n" + body });
       if (r && r.ok) { await st.setJSON(ck, { n: known.n, c: cnt }); return known.n; }
-      return null;
+      throw new Error(ghWhy(r));
     }
+    if (is && !is.ok && is.status === 0) throw new Error(ghWhy(is));
     if (is && is.ok && is.j && is.j.state === "closed") L.unshift("Ähnlich wie das bereits geschlossene #" + known.n + ", wieder aufgetreten.", "");
   }
   let r = await gh("/issues", "POST", { title: title.slice(0, 200), body: L.join("\n").slice(0, 60000), labels });
   if (r && !r.ok && r.status === 422) r = await gh("/issues", "POST", { title: title.slice(0, 200), body: L.join("\n").slice(0, 60000) });
   if (r && r.ok && r.j && r.j.number) { await st.setJSON(ck, { n: r.j.number, c: 1 }); return r.j.number; }
-  return null;
+  throw new Error(ghWhy(r));
+}
+function ghWhy(r) {
+  if (!r) return "keine Antwort";
+  const m = (r.j && r.j.message) || "";
+  if (r.status === 0) return m;
+  if (r.status === 401) return "401: Token ungültig oder abgelaufen (" + m + ")";
+  if (r.status === 403) return "403: Token hat keine Rechte für Issues (" + m + ")";
+  if (r.status === 404) return "404: Repo nicht gefunden oder Token hat keinen Zugriff darauf (" + m + ")";
+  if (r.status === 410) return "410: Issues sind im Repo ausgeschaltet";
+  return r.status + ": " + m;
 }
 async function fbHandle(b) {
   const id = String(b.id || "");
@@ -263,10 +277,11 @@ async function fbHandle(b) {
   if (x.tx && f.k !== "crash") f.tx = fbStr(String(x.tx), 1500).trim();
   const key = "fb/" + new Date(now).toISOString().slice(0, 10) + "/" + now + "-" + randomInt(1e6);
   await st.setJSON(key, f);
-  let issue = null;
-  if (gd.n <= FB_DAY_ALL) { try { issue = await fbToGitHub(st, f); } catch {} }
+  let issue = null, why = "";
+  if (gd.n <= FB_DAY_ALL) { try { issue = await fbToGitHub(st, f); } catch (e) { why = String(e && e.message || e).slice(0, 300); console.log("feedback github fehlgeschlagen:", why); } }
+  else why = "Tageslimit erreicht";
   if (issue) { f.gh = issue; await st.setJSON(key, f); }
-  return ok({ ok: 1 });
+  return ok({ ok: 1, gh: issue ? "Issue #" + issue : "nicht an GitHub: " + why });
 }
 
 export default async (req) => {

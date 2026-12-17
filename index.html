@@ -625,7 +625,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v67</p>
+          <p class="game-ver" id="gameVer">v68</p>
         </div>
       </div>
 
@@ -8908,7 +8908,7 @@ const FB_AREA = [["🎮", "Steuerung"], ["🛣️", "Strecken & Welten"], ["🚗
 const FB_BUG = [["💥", "Spiel hängt oder stürzt ab"], ["👆", "Ein Knopf geht nicht"], ["🚗", "Auto bleibt stecken oder fährt komisch"], ["😓", "Zu schwer"], ["😴", "Zu leicht"], ["🪙", "Münzen, Sticker oder Autos fehlen"], ["🎨", "Sieht falsch aus"], ["🐌", "Ruckelt oder ist langsam"], ["🔇", "Ton stimmt nicht"], ["❓", "Etwas anderes"]];
 const FB_WISH = [["🚗", "Mehr Autos"], ["🌍", "Mehr Welten und Strecken"], ["🎲", "Neue Spielart"], ["🎁", "Mehr Belohnungen"], ["👥", "Mehr mit Freunden"], ["💪", "Schwerer"], ["🙂", "Leichter"], ["🎨", "Schönere Grafik"], ["🎵", "Mehr Musik und Töne"], ["❓", "Etwas anderes"]];
 const FB_FUN = [["🚀", "Weit schießen"], ["🔧", "Autos verbessern"], ["⭐", "Sticker sammeln"], ["🏁", "Grand Prix"], ["🏆", "Turniere"], ["👥", "Mit Freunden spielen"], ["🔨", "Strecken bauen"], ["🌍", "Neue Welten entdecken"]];
-let fb = null, fbFrom = "ovMenu", fbAdult = false, fbGate = null;
+let fb = null, fbFrom = "ovMenu", fbAdult = false, fbGate = null, fbLastGh = "";
 function fbCtx() {
   const ua = navigator.userAgent || "", touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
   const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || touchMac ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android-Handy" : "Android-Tablet") : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "?";
@@ -8923,6 +8923,8 @@ async function fbPost(p) {
   const d = frDev();
   try {
     const r = await fetch(FR_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ a: "fb", id: d.id, sk: d.sk, fb: p }) });
+    let j = null; try { j = await r.json(); } catch {}
+    fbLastGh = j ? (j.gh || j.err || "") : "Server antwortet nicht (" + r.status + ")";
     return r.ok || r.status === 429 || r.status === 400;   // 400/429: nicht nochmal schicken
   } catch { return false; }
 }
@@ -8959,6 +8961,7 @@ function fbRender() {
   if (fb.sent) {
     q(fb.sent === "ok" ? "Danke! 💛 Deine Meldung ist angekommen." : "Danke! 💛 Deine Meldung wird verschickt, sobald Internet da ist.");
     note("Damit wird das Spiel immer besser. Was sich geändert hat, siehst du nach einem Update im Fenster „Neu im Spiel“.");
+    if ((fbAdult || ADMIN.on) && fbLastGh) note("🔧 Technik (nur für Erwachsene): " + fbLastGh);
     body.append(fbBtn("💬", "Noch etwas melden", () => fbOpen(fbFrom)));
     return;
   }
@@ -9020,6 +9023,7 @@ function fbRender() {
     const p = { k: fb.k, v: newsCur(), ctx: fbCtx(), err: ERRLOG.slice(-5).map(e => Object.assign({ v: String(newsCur()) }, e)) };
     if (fb.k === "rate") { p.r = fb.r; if (fb.fun >= 0) p.fun = fb.fun; } else { p.ar = fb.ar; p.w = fb.w; }
     if ((fbAdult || ADMIN.on) && fb.tx.trim()) p.tx = fb.tx.trim().slice(0, 1500);
+    fbLastGh = FR_API ? "" : "Kein Server (Datei direkt geöffnet)";
     const okk = await fbSend(p);
     fb.sent = okk ? "ok" : "q"; fbRender();
     try { okk ? ding() : null; } catch {}
