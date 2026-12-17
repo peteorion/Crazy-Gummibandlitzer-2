@@ -292,6 +292,19 @@ td.sum { font-weight: 800; }
 .fb-gate { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .fb-gate input { width: 90px; font: 600 16px var(--body); padding: 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); }
 .fb-step { justify-self: start; border: 0; background: none; color: var(--muted); font: 600 14px var(--body); cursor: pointer; padding: 4px 0; }
+.to-nm { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.to-nm-pv { font-family: var(--display); font-size: 19px; color: var(--ink) !important; line-height: 1.2; text-wrap: balance; }
+.to-nm-sel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.to-nm-sel select { width: auto; flex: 0 1 auto; min-width: 0; margin: 0; font: 600 14px var(--body); padding: 6px 4px; border-radius: 9px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); max-width: 100%; }
+.to-nm-der { font-weight: 600; color: var(--muted); }
+.to-item small.to-inf { color: var(--muted); }
+.to-banner { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; width: 100%; border: 2px solid #e0402f; background: color-mix(in srgb, #f4c430 22%, var(--panel)); color: var(--ink); border-radius: 12px; padding: 9px 12px; cursor: pointer; font: 600 14px var(--body); line-height: 1.3; animation: toBan 1.6s ease-in-out infinite; }
+.to-banner .tb-i { font-size: 24px; }
+.to-banner b { display: block; font-size: 14.5px; }
+.to-banner small { display: block; color: var(--muted); font-size: 12.5px; }
+.to-banner .tb-go { font-weight: 800; color: #e0402f; white-space: nowrap; }
+@keyframes toBan { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,64,47,.35); } 50% { box-shadow: 0 0 0 5px rgba(224,64,47,0); } }
+@media (prefers-reduced-motion: reduce) { .to-banner { animation: none; } }
 .news { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; background: var(--bg, rgba(0,0,0,.04)); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .news .ni { font-size: 24px; line-height: 1.2; text-align: center; }
@@ -609,6 +622,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
             <button class="btn" id="menuNew" type="button">▶ Spielen</button>
             <div class="two three"><button class="ghost" id="menuDaily" type="button">📅 Tagesstrecke</button><button class="ghost" id="menuGP" type="button">🏁 Grand Prix</button><button class="ghost" id="menuTour" type="button">🏆 Turnier</button></div>
           </div>
+          <button class="to-banner" id="menuToBan" type="button" hidden></button>
           <div class="mgrp"><p>Fahren</p><div class="tiles t4">
             <button class="tile" data-ic="🌍" id="menuWorlds" type="button">Welten</button>
             <button class="tile" data-ic="🛠️" id="menuBuild" type="button">Baukasten</button>
@@ -626,9 +640,9 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
               <button class="tile" data-ic="🎬" id="menuKino" type="button">Kino</button>
             </div></div>
           </div>
-          <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button></div>
+          <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v69</p>
+          <p class="game-ver" id="gameVer">v72</p>
         </div>
       </div>
 
@@ -1158,6 +1172,18 @@ Herausfordern</button></div>
             <p class="opt-l">Klasse</p>
             <div class="seg seg3" id="toCls" role="group" aria-label="Klasse"><button type="button" data-v="0">🐢 Leicht</button><button type="button" data-v="1">🐇 Mittel</button><button type="button" data-v="2">🚀 Schwer</button></div>
             <p class="note" id="toClsInfo"></p>
+            <p class="opt-l">Name des Turniers</p>
+            <div class="to-nm">
+              <p class="to-nm-pv" id="toNmPv"></p>
+              <div class="to-nm-sel">
+                <select id="toNm0" aria-label="Symbol"></select>
+                <select id="toNm1" aria-label="Art"></select>
+                <span class="to-nm-der">der</span>
+                <select id="toNm2" aria-label="Eigenschaft"></select>
+                <select id="toNm3" aria-label="Wer"></select>
+              </div>
+              <button class="ghost" id="toNmRnd" type="button">🎲 Zufallsname</button>
+            </div>
             <p class="opt-l">Freunde einladen (<span id="toCnt"></span>)</p>
             <div id="toFr" class="to-fr"></div>
             <button class="btn" id="toCreate" type="button">Einladen</button>
@@ -1170,6 +1196,7 @@ Herausfordern</button></div>
       <div class="overlay" id="ovTourD" hidden>
         <div class="card wide">
           <h2 id="tdTitle">🏆 Turnier</h2>
+          <p class="note" id="tdSub" hidden></p>
           <p id="tdState" aria-live="polite"></p>
           <div class="btns to-acts" id="tdActs"></div>
           <div id="tdBody"></div>
@@ -7916,7 +7943,17 @@ function toLeft(ms) {
   const h = Math.floor(ms / 3600e3), m = Math.floor((ms % 3600e3) / 60e3);
   return h ? h + " Std. " + m + " Min." : m + " Min.";
 }
-function toTitle(x) { const c = GP_CLS[x.cls]; return "🏆 " + c.e + " " + c.n + " · " + x.sz + " Spieler"; }
+// Turniernamen aus festen Bausteinen (Kinderschutz: kein freier Text). Listen nur hinten erweitern!
+const TN_E = ["🏆", "🏁", "🚀", "⚡", "🔥", "⭐", "👑", "🦖", "🐯", "🌈", "❄️", "🎃", "🍭", "💎", "🌋", "🛸"];
+const TN_A = ["Großer Preis", "Pokal", "Cup", "Meisterschaft", "Turnier", "Rennen", "Liga", "Wettstreit", "Superfinale", "Rallye"];
+const TN_B = ["Wilden", "Schnellen", "Goldenen", "Verrückten", "Mutigen", "Flinken", "Coolen", "Lustigen", "Starken", "Glitzernden", "Feurigen", "Frechen", "Donnernden", "Rasenden", "Geheimen", "Fliegenden", "Eisigen", "Bunten"];
+const TN_C = ["Tiger", "Raketen", "Flitzer", "Drachen", "Dinos", "Pandas", "Blitze", "Monster", "Piraten", "Ritter", "Einhörner", "Kometen", "Haie", "Füchse", "Adler", "Gummibären", "Ninjas", "Astronauten", "Löwen", "Pinguine"];
+const TN_L = [TN_E, TN_A, TN_B, TN_C];
+function tnOk(n) { return Array.isArray(n) && n.length === 4 && n.every((k, j) => Number.isInteger(k) && k >= 0 && k < TN_L[j].length); }
+function tnRnd() { return TN_L.map(l => Math.floor(Math.random() * l.length)); }
+function toTName(x, emo) { const n = x && x.nm; if (!tnOk(n)) return ""; return (emo ? TN_E[n[0]] + " " : "") + TN_A[n[1]] + " der " + TN_B[n[2]] + " " + TN_C[n[3]]; }
+function toInfo(x) { const c = GP_CLS[x.cls]; return c.e + " " + c.n + " · " + x.sz + " Spieler"; }
+function toTitle(x) { return toTName(x, true) || "🏆 " + toInfo(x); }
 // ---- Liste und Hinweis im Menü ----
 async function tourSync(force) {
   if (!FR_API || tour.busy || (!force && Date.now() - tour.at < 20000)) return;
@@ -7924,12 +7961,34 @@ async function tourSync(force) {
   if (r.err) return;
   tour.at = Date.now(); tour.skew = (r.now || Date.now()) - Date.now();
   tour.list = Array.isArray(r.l) ? r.l : [];
-  for (const x of tour.list) if (x.act === "inv" && !tour.toasted[x.id]) { tour.toasted[x.id] = 1; if (game.state === "menu") toast("🏆 " + nickOf(x.from) + " lädt dich zu einem Turnier ein!"); }
+  for (const x of tour.list) if (x.act === "inv" && !tour.toasted[x.id]) { tour.toasted[x.id] = 1; if (game.state === "menu") toast("🏆 " + nickOf(x.from) + " lädt dich ein: " + (toTName(x) || "Turnier") + "!"); }
   tourBadge();
   if (!document.getElementById("ovTour").hidden) tourRenderList();
 }
 function tourTodo() { const tc = garage.tc || []; return tour.list.filter(x => x.act === "inv" || x.act === "play" || (x.act === "end" && !tc.includes(x.id))).length; }
-function tourBadge() { const b = document.getElementById("menuTour"), n = tourTodo(); b.classList.toggle("to-new", n > 0); b.dataset.n = n; }
+function tourBadge() { const b = document.getElementById("menuTour"), n = tourTodo(); b.classList.toggle("to-new", n > 0); b.dataset.n = n; tourBanner(); }
+// Fester Hinweis im Hauptmenü: Einladung, „Du bist dran“ oder wartende Siegerehrung
+function tourBanner() {
+  const el = document.getElementById("menuToBan"); if (!el) return;
+  const tc = garage.tc || [], L = tour.list || [];
+  const pick = L.find(x => x.act === "inv") || L.find(x => x.act === "play") || L.find(x => x.act === "end" && !tc.includes(x.id));
+  if (!pick || ADMIN.on) { el.hidden = true; el.dataset.id = ""; return; }
+  const nm = toTName(pick, true) || "🏆 Turnier", now = Date.now() + (tour.skew || 0);
+  const more = tourTodo() - 1;
+  let ic, top;
+  if (pick.act === "inv") { ic = "📨"; top = nickOf(pick.from) + " lädt dich zum Turnier ein!"; }
+  else if (pick.act === "play") { ic = "▶️"; top = "Du bist dran im Turnier! Noch " + toLeft(pick.dl - now); }
+  else { ic = "🎁"; top = "Die Siegerehrung wartet auf dich!"; }
+  el.textContent = "";
+  const i = document.createElement("span"); i.className = "tb-i"; i.textContent = ic;
+  const t = document.createElement("span"); const b = document.createElement("b"); b.textContent = top; const sm = document.createElement("small"); sm.textContent = nm + (more > 0 ? " · und " + more + " weitere" : ""); t.append(b, sm);
+  const g = document.createElement("span"); g.className = "tb-go"; g.textContent = pick.act === "inv" ? "Ansehen ›" : pick.act === "play" ? "Los ›" : "Ansehen ›";
+  el.append(i, t, g); el.dataset.id = pick.id; el.hidden = false;
+}
+document.getElementById("menuToBan").addEventListener("click", () => {
+  const id = document.getElementById("menuToBan").dataset.id; if (!id) return;
+  audio(); game.state = "menu"; tourOpenD(id);
+});
 function tourOpen() {
   audio(); game.state = "menu"; showOv("ovTour"); document.getElementById("toBack").focus({ preventScroll: true });
   const off = !FR_API; document.getElementById("toOff").hidden = !off; document.getElementById("toMain").hidden = off;
@@ -7952,7 +8011,9 @@ function tourRenderList() {
       if (x.act === "wait" && x.ph < 0) sub = "✓ Zugesagt · Start spätestens in " + toLeft(x.dl - now);
     }
     const b = frBtn("", "ghost to-item" + (x.act === "play" || x.act === "inv" ? " hot" : ""), () => tourOpenD(x.id));
-    b.append(frEl("b", null, toTitle(x)), frEl("small", null, sub)); box.append(b);
+    b.append(frEl("b", null, toTitle(x)));
+    if (toTName(x)) b.append(frEl("small", "to-inf", toInfo(x)));
+    b.append(frEl("small", null, sub)); box.append(b);
   }
 }
 function tourRenderNew() {
@@ -7960,6 +8021,9 @@ function tourRenderNew() {
   document.querySelectorAll("#toSz button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === S.sz));
   document.querySelectorAll("#toCls button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === S.cls));
   document.getElementById("toClsInfo").textContent = toCapTxt(S.cls) + " Computer-Spieler fahren wie im Grand Prix " + GP_CLS[S.cls].n + ".";
+  if (!tnOk(S.nm)) S.nm = tnRnd();
+  TN_L.forEach((l, j) => { const se = document.getElementById("toNm" + j); if (se.options.length !== l.length) { se.textContent = ""; l.forEach((t, k) => { const o = document.createElement("option"); o.value = k; o.textContent = t; se.append(o); }); } se.value = S.nm[j]; });
+  document.getElementById("toNmPv").textContent = toTName({ nm: S.nm }, true);
   const fl = (fr && fr.list || []).filter(x => x.st === "ok"), box = document.getElementById("toFr"); box.textContent = "";
   S.fr = S.fr.filter(id => fl.some(x => x.id === id)).slice(0, S.sz - 1);
   document.getElementById("toCnt").textContent = S.fr.length + " von höchstens " + (S.sz - 1);
@@ -7976,18 +8040,20 @@ function tourRenderNew() {
 }
 document.querySelectorAll("#toSz button").forEach(b => b.addEventListener("click", () => { tour.sel.sz = +b.dataset.v; try { localStorage.setItem("gf-tsel", JSON.stringify(tour.sel)); } catch {} tourRenderNew(); }));
 document.querySelectorAll("#toCls button").forEach(b => b.addEventListener("click", () => { tour.sel.cls = +b.dataset.v; try { localStorage.setItem("gf-tsel", JSON.stringify(tour.sel)); } catch {} tourRenderNew(); }));
+for (let j = 0; j < 4; j++) document.getElementById("toNm" + j).addEventListener("change", e => { tour.sel.nm[j] = +e.target.value; document.getElementById("toNmPv").textContent = toTName({ nm: tour.sel.nm }, true); });
+document.getElementById("toNmRnd").addEventListener("click", () => { tour.sel.nm = tnRnd(); tourRenderNew(); });
 document.getElementById("toCreate").addEventListener("click", async () => {
   const S = tour.sel, m = document.getElementById("toMsg"); if (!S.fr.length) return;
   m.textContent = "Lade ein …";
-  const r = await frCall("tnew", { sz: S.sz, cls: S.cls, fr: S.fr });
+  const r = await frCall("tnew", { sz: S.sz, cls: S.cls, fr: S.fr, nm: S.nm });
   if (r.err) { m.textContent = r.err === "off" ? "Keine Verbindung zum Server." : r.err; return; }
-  m.textContent = "Einladungen verschickt!"; S.fr = []; tourRenderNew(); await tourSync(true); tourOpenD(r.t);
+  m.textContent = "Einladungen verschickt!"; S.fr = []; S.nm = tnRnd(); tourRenderNew(); await tourSync(true); tourOpenD(r.t);
 });
 document.getElementById("menuTour").addEventListener("click", tourOpen);
 document.getElementById("toBack").addEventListener("click", goMenu);
 // ---- Turnier-Ansicht ----
 async function tourOpenD(id, keep) {
-  if (!keep) { tour.v = null; document.getElementById("tdBody").textContent = ""; document.getElementById("tdActs").textContent = ""; document.getElementById("tdState").textContent = "Lade …"; document.getElementById("tdTitle").textContent = "🏆 Turnier"; }
+  if (!keep) { tour.v = null; document.getElementById("tdSub").hidden = true; document.getElementById("tdBody").textContent = ""; document.getElementById("tdActs").textContent = ""; document.getElementById("tdState").textContent = "Lade …"; document.getElementById("tdTitle").textContent = "🏆 Turnier"; }
   showOv("ovTourD"); document.getElementById("tdBack").focus({ preventScroll: true });
   const v = await frCall("tget", { t: id });
   if (document.getElementById("ovTourD").hidden) return;
@@ -8010,6 +8076,7 @@ function toCarSel(v) {
 function tourRenderD(v) {
   const ph = toPhases(v), cur = toCur(v), now = (v.now || Date.now()) + (Date.now() - tour.vat);
   document.getElementById("tdTitle").textContent = toTitle(v);
+  const sub = document.getElementById("tdSub"); sub.hidden = !toTName(v); sub.textContent = toInfo(v);
   const st = document.getElementById("tdState"), acts = document.getElementById("tdActs"), body = document.getElementById("tdBody");
   acts.textContent = ""; body.textContent = "";
   if (!v.start) {
@@ -8154,7 +8221,7 @@ async function tourGameEnd() {
 function tourCeremony(v) {
   const top = v.rank.slice(0, 4), myPl = v.rank.indexOf(v.me), cl = GP_CLS[v.cls];
   const st = top.map(s => ({ n: toName(v, s), me: s === v.me, look: toLook(v, s) }));
-  document.getElementById("teTitle").textContent = "Siegerehrung · " + toTitle(v).slice(2);
+  document.getElementById("teTitle").textContent = "Siegerehrung · " + (toTName(v) || toInfo(v));
   document.getElementById("teMsg").textContent = myPl === 0 ? "🏆 Du hast das Turnier gewonnen!" : myPl < 3 ? "Super, Platz " + (myPl + 1) + " auf dem Treppchen!" : "Platz " + (myPl + 1) + ". Beim nächsten Turnier klappt es mit dem Treppchen!";
   const lab = v.sz === 8 ? ["Turniersieger", "Finale", "Spiel um Platz 3", "Spiel um Platz 3", "Vorrunde", "Vorrunde", "Vorrunde", "Vorrunde"] : ["Turniersieger", "Finale", "Spiel um Platz 3", "Spiel um Platz 3"];
   gpTable(document.getElementById("teTab"), v.rank.map((s, j) => ({ n: toName(v, s), me: s === v.me, look: toLook(v, s), lab: lab[j] })), [r => r.lab]);
@@ -9043,6 +9110,7 @@ document.getElementById("fbBack").addEventListener("click", () => {
   else goMenu();
 });
 document.getElementById("optFb").addEventListener("click", () => fbOpen("ovOpts"));
+document.getElementById("menuFb").addEventListener("click", () => fbOpen("ovMenu"));
 document.getElementById("newsFb").addEventListener("click", () => fbOpen("ovNews"));
 window.addEventListener("online", () => fbFlush());
 setTimeout(fbFlush, 4000);
@@ -9055,8 +9123,10 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 72, i: "📨", t: "Turnier-Hinweis im Menü", d: "Wirst du zu einem Turnier eingeladen oder bist dran, steht das jetzt groß im Hauptmenü. Einfach antippen und los!" },
+  { v: 71, i: "🏷️", t: "Turniernamen", d: "Gib deinem Turnier einen eigenen Namen! Bau ihn aus Bausteinen zusammen, zum Beispiel „🐯 Großer Preis der Wilden Tiger“, oder lass dir mit 🎲 einen Zufallsnamen geben." },
   { v: 69, i: "❓", t: "Aufgeräumt", d: "Unter dem Spielfeld ist jetzt Schluss, kein Versehentlich-Runterscrollen mehr. Die Anleitung findest du im Menü unter „❓ So geht’s“. Den Zwischenstand siehst du nach jedem Schuss." },
-  { v: 67, i: "💬", t: "Feedback geben", d: "Unter Optionen → Feedback kannst du Fehler melden, dir etwas wünschen und das Spiel mit Sternen bewerten. Einfach antippen, ganz ohne Tippen!" },
+  { v: 67, i: "💬", t: "Feedback geben", d: "Mit „💬 Feedback“ unten im Menü kannst du Fehler melden, dir etwas wünschen und das Spiel mit Sternen bewerten. Einfach antippen, ganz ohne Tippen!" },
   { v: 65, i: "✕", t: "Schneller zurück", d: "Jedes Fenster hat oben rechts einen ✕-Knopf. Damit kommst du zurück, ohne nach unten zu scrollen. Fenster öffnen sich jetzt immer oben." },
   { v: 64, i: "🎮", t: "Neue Grundeinstellung", d: "Neu ist: Kamera „Von hinten“ und Lenkung mit zwei Knöpfen ◀ ▶. Wer selbst schon etwas eingestellt hat, behält das. Umstellen kannst du jederzeit unter Optionen." },
   { v: 62, i: "🏆", t: "Turniere mit Freunden", d: "Im Menü unter „🏆 Turnier“ lädst du Freunde zu einem Turnier mit 4 oder 8 Plätzen ein. Freie Plätze fahren Computerfahrer. Erst die Vorrunde mit Gesamttabelle auf 3 Strecken, dann Halbfinale und Finale. Für jede Runde hast du einen Tag Zeit. Wer gewinnt, bekommt ein Sticker-Pack!" },

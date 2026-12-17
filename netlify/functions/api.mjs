@@ -49,6 +49,7 @@ function clean(t, d) {
 
 // ---------- Turniere mit Freunden: Vorrunde in einer Gesamttabelle, (Halbfinale), Finale; jede Runde hat 24 Stunden Zeit ----------
 // Gespeichert werden nur Geräte-Nummern, Weiten und Fahrtverläufe (für das Geisterauto). Keine Namen, keine Texte.
+const T_NM = [16, 10, 18, 20];   // Anzahl der Namensbausteine im Spiel (Emoji, Art, Eigenschaft, Wer), nur Nummern werden gespeichert
 const T_SIZES = [4, 8], T_M = [530, 1650, 2850], T_MAXACT = 6, T_KEEP = 14 * DAY, T_SHOTS = 3;
 const T_LVS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].flatMap(w => [1, 2, 3].map(l => w + "-" + l));
 const TID_RE = /^[0-9a-z]{8,24}$/;
@@ -156,7 +157,7 @@ async function tView(st, t, R, id) {
   for (const s of t.hu || [0, ...t.sl.map((d, s) => (s && d ? s : -1)).filter(s => s > 0)]) if (t.sl[s]) { const d = await st.get("dev/" + t.sl[s], { type: "json" }); codes[s] = { id: t.sl[s], code: d ? d.code : "?" }; }
   const res = R.map(ph => { const o = {}; for (const [s, r] of Object.entries(ph)) o[s] = { s: r.s, e: r.e && r.e.length ? r.e : undefined, cpu: r.cpu, p: r.p || undefined, c: r.c }; return o; });
   const ko = R.map((_, i) => tMatches(t, i, R));
-  return { id: t.id, by: t.sl[0], sz: t.sz, cls: t.cls, at: t.at, start: t.start || null, ph: t.ph || [], end: t.end || null, del: t.del || 0, hu: t.hu || null, cn: t.cn || null, g: t.g || null, tr: t.tr, acc: t.acc || null,
+  return { id: t.id, by: t.sl[0], sz: t.sz, cls: t.cls, nm: t.nm || null, at: t.at, start: t.start || null, ph: t.ph || [], end: t.end || null, del: t.del || 0, hu: t.hu || null, cn: t.cn || null, g: t.g || null, tr: t.tr, acc: t.acc || null,
     me: t.sl.indexOf(id), pl: codes, res, ko, rank: tRank(t, R), now: tNow() };
 }
 
@@ -432,7 +433,8 @@ export default async (req) => {
       while (lv.length < 5) { const l = T_LVS[randomInt(T_LVS.length)]; if (!lv.includes(l)) lv.push(l); }
       const tr = lv.map(l => ({ lv: l, sd: randomInt(1, 1000000) })), sl = [id, ...fl];
       while (sl.length < sz) sl.push(null);
-      const t = { id: tid, sz, cls, at: now, sl, tr: sz === 8 ? [tr.slice(0, 3), [tr[3]], [tr[4]]] : [tr.slice(0, 3), [tr[3]]], ph: [] };
+      const nm = Array.isArray(b.nm) && b.nm.length === 4 && b.nm.every((k, j) => Number.isInteger(k) && k >= 0 && k < T_NM[j]) ? b.nm : undefined;
+      const t = { id: tid, sz, cls, nm, at: now, sl, tr: sz === 8 ? [tr.slice(0, 3), [tr[3]], [tr[4]]] : [tr.slice(0, 3), [tr[3]]], ph: [] };
       await st.setJSON("t/" + tid, t);
       for (const d of sl) if (d) await st.setJSON("ti/" + d + "/" + tid, { at: now });
       return ok({ t: tid });
@@ -450,7 +452,7 @@ export default async (req) => {
         else if (t.end) act = "end";
         else { const i = tCur(t), need = tNeed(t, i, A.R); act = !need.includes(me) ? "out" : tDone(t, i, A.R[i][me]) ? "wait" : "play"; }
         const i = tCur(t);
-        out.push({ id: tid, sz: t.sz, cls: t.cls, at: t.at, act, ph: i, dl: !t.start ? t.at + DAY : t.end ? 0 : t.ph[i] + DAY, end: t.end || 0, rank: t.end ? tRank(t, A.R).indexOf(me) : -1, by: me === 0, from: t.sl[0] });
+        out.push({ id: tid, sz: t.sz, cls: t.cls, nm: t.nm || null, at: t.at, act, ph: i, dl: !t.start ? t.at + DAY : t.end ? 0 : t.ph[i] + DAY, end: t.end || 0, rank: t.end ? tRank(t, A.R).indexOf(me) : -1, by: me === 0, from: t.sl[0] });
       }
       out.sort((a, b) => b.at - a.at);
       return ok({ l: out.slice(0, 12), now });
