@@ -83,7 +83,43 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--acce
 .gp-tab td:nth-child(n+3) { text-align: right; white-space: nowrap; }
 .gp-tab tr.me td { font-weight: 800; color: var(--accent); }
 .gp-tab .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
-#gpCv { width: 100%; height: auto; display: block; border-radius: 12px; background: #8fd0ff; }
+#gpCv, #teCv { width: 100%; height: auto; display: block; border-radius: 12px; background: #8fd0ff; }
+.menu-card .btns .two.three { grid-template-columns: repeat(3, 1fr); }
+.menu-card .btns .two.three button { padding-inline: 4px; }
+#menuTour { position: relative; }
+#menuTour.to-new::after { content: attr(data-n); position: absolute; top: -7px; right: -3px; background: #e0402f; color: #fff; font: 800 11px var(--body); padding: 2px 7px; border-radius: 9px; }
+.to-list { display: grid; gap: 6px; margin: 8px 0 4px; }
+.to-item { display: grid; gap: 2px; text-align: left; padding: 10px 12px; }
+.to-item b { font-size: 15px; }
+.to-item small { color: var(--muted); font-weight: 600; }
+.to-item.hot { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,170,40,.35); }
+.to-item.hot small { color: var(--ink); }
+.to-fr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.to-fr-b { flex: 0 1 auto; padding: 7px 12px; }
+.to-fr-b[aria-pressed="true"] { background: var(--accent); color: #1c2833; border-color: var(--accent); }
+.to-acts { margin: 8px 0; }
+.to-car { display: block; }
+.to-match { display: grid; gap: 3px; padding: 8px 10px; margin: 6px 0; border-radius: 12px; background: rgba(128,128,128,.1); }
+.to-match small { color: var(--muted); font-weight: 700; }
+.to-mrow { display: flex; justify-content: space-between; gap: 8px; font-variant-numeric: tabular-nums; }
+.to-mrow.win { font-weight: 800; }
+.to-mrow.me { color: var(--accent); }
+.to-mrow .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.to-gh { margin: 8px 0 2px; font-weight: 800; }
+.to-grp { font-size: 14px; }
+.to-grp tr.cut td { border-bottom: 2px dashed var(--accent); }
+.to-grp td:nth-child(2) { text-align: left; width: 99%; }
+.to-grp td:first-child, .to-grp td:nth-child(n+3) { white-space: nowrap; }
+.to-grp tr.hd td { font-size: 12px; color: var(--muted); font-weight: 700; }
+#ovTourD .card > *, #ovTour .card > * { min-width: 0; }
+#ovTourD .card { overflow-wrap: anywhere; }
+#tdBody { min-width: 0; overflow-x: auto; }
+.to-acts .btn { white-space: normal; line-height: 1.25; }
+.to-grp td { padding: 4px 3px; }
+.to-grp td:nth-child(2) { max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.to-mrow > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.to-mrow > span:last-child { white-space: nowrap; }
+#teTab td:nth-child(2) { text-align: left; }
 #gpRes { margin: 6px 0 0; }
 .gp-rew p { margin: 4px 0; font-weight: 700; }
 .gp-rew p.secret { color: var(--accent); }
@@ -241,6 +277,30 @@ td.sum { font-weight: 800; }
 .carrow .buy { padding: 8px 10px; font-size: 13px; box-shadow: 0 2px 0 #b97900; display: flex; gap: 5px; align-items: center; white-space: nowrap; }
 .carrow .buy:disabled { background: var(--line); color: var(--muted); box-shadow: none; cursor: not-allowed; }
 .card.wide { width: min(470px, 100%); }
+.fb-body { display: grid; gap: 12px; min-width: 0; }
+.fb-q { font-weight: 700; color: var(--ink) !important; font-size: 17px; }
+.fb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fb-grid .ghost { text-align: left; padding: 10px 12px; font-size: 14px; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
+.fb-big { display: grid; gap: 10px; }
+.fb-big .ghost { text-align: left; padding: 14px 16px; font-size: 16px; }
+.fb-big .ghost small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.fb-stars { display: flex; justify-content: center; gap: 6px; }
+.fb-stars button { font-size: 34px; background: none; border: 0; cursor: pointer; padding: 2px; filter: grayscale(1); opacity: .45; }
+.fb-stars button.on { filter: none; opacity: 1; }
+.fb-sum { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-sum span { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13px; }
+.fb-body textarea { width: 100%; min-height: 110px; font: 15px var(--body); border-radius: 10px; border: 2px solid var(--line); padding: 8px; box-sizing: border-box; background: var(--panel); color: var(--ink); }
+.fb-gate { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.fb-gate input { width: 90px; font: 600 16px var(--body); padding: 8px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); }
+.fb-step { justify-self: start; border: 0; background: none; color: var(--muted); font: 600 14px var(--body); cursor: pointer; padding: 4px 0; }
+.news { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; background: var(--bg, rgba(0,0,0,.04)); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.news .ni { font-size: 24px; line-height: 1.2; text-align: center; }
+.news b { display: block; margin-bottom: 2px; }
+.news span.nt { color: var(--muted); font-size: 14px; line-height: 1.4; }
+.x-close { position: sticky; top: -12px; z-index: 5; justify-self: end; width: 40px; height: 40px; margin: -10px -10px -64px 0; border-radius: 50%; border: 0; background: var(--ink); color: var(--panel); font-size: 20px; font-weight: 700; line-height: 1; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.35); display: grid; place-items: center; padding: 0; }
+.x-close:active { transform: scale(.92); }
+.x-close + * { padding-right: 40px; }
 .carrow.locked canvas { filter: saturate(.35) brightness(.9); }
 .carrow .lv { color: var(--accent-ink); font-weight: 600; }
 :root[data-theme="dark"] .carrow .lv { color: var(--accent); }
@@ -544,7 +604,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <button class="pcard" type="button" data-back="ovMenu"><span class="pc-pv"></span><span class="pc-t"><small>Es fährt</small><b>–</b><span>–</span></span><span class="pc-e">ändern ✎</span></button>
           <div class="btns">
             <button class="btn" id="menuNew" type="button">▶ Spielen</button>
-            <div class="two"><button class="ghost" id="menuDaily" type="button">📅 Tagesstrecke</button><button class="ghost" id="menuGP" type="button">🏁 Grand Prix</button></div>
+            <div class="two three"><button class="ghost" id="menuDaily" type="button">📅 Tagesstrecke</button><button class="ghost" id="menuGP" type="button">🏁 Grand Prix</button><button class="ghost" id="menuTour" type="button">🏆 Turnier</button></div>
           </div>
           <div class="mgrp"><p>Fahren</p><div class="tiles t4">
             <button class="tile" data-ic="🌍" id="menuWorlds" type="button">Welten</button>
@@ -565,7 +625,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v60</p>
+          <p class="game-ver" id="gameVer">v67</p>
         </div>
       </div>
 
@@ -757,6 +817,8 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <p class="ogrp">💾 Daten & Hilfe</p>
           <button class="ghost" id="menuDevices" type="button">📱 Meine Geräte</button>
           <button class="ghost" id="menuSave" type="button">Spielstand per Code übertragen</button>
+          <button class="ghost" id="optFb" type="button">💬 Feedback: Fehler melden, Wünsche, Bewertung</button>
+          <button class="ghost" id="optNews" type="button">🎉 Neuigkeiten anzeigen</button>
           <button class="ghost" id="optTut" type="button">Anleitung wieder zeigen</button>
           <div id="admBox" class="adm-box" hidden>
             <p class="ogrp">🛠️ Admin</p>
@@ -862,7 +924,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
               <button class="ghost" id="frAdd" type="button">Anfrage schicken</button>
               <p class="note" id="frMsg"></p>
               <p class="note">Hier kann niemand eigene Texte schreiben. Ihr schickt euch nur Herausforderungen, Ergebnisse und fertige Sprüche. Den Spitznamen siehst nur du, er verlässt dieses Gerät nie.</p>
-              <details class="more"><summary>Datenschutz</summary><p class="note">Gespeichert werden auf dem Server nur: eine zufällige Geräte-Nummer, der Freundescode, wer mit wem befreundet ist, und die verschickten Spieldaten (Strecke, Weite, Auto, Geisterauto-Fahrt, Spruch). Keine Namen, keine E-Mail, kein Standort. Nachrichten werden nach dem Abholen gelöscht, spätestens nach 30 Tagen.</p></details>
+              <details class="more"><summary>Datenschutz</summary><p class="note">Gespeichert werden auf dem Server nur: eine zufällige Geräte-Nummer, der Freundescode, wer mit wem befreundet ist, und die verschickten Spieldaten (Strecke, Weite, Auto, Geisterauto-Fahrt, Spruch) und bei Turnieren, wer mitspielt, und die Weiten. Mitspieler, die nicht deine Freunde sind, siehst du nur mit ihrem Freundescode. Keine Namen, keine E-Mail, kein Standort. Nachrichten werden nach dem Abholen gelöscht, spätestens nach 30 Tagen.</p></details>
             </div>
           </div>
           <button class="btn" id="frBack" type="button">Zurück zum Menü</button>
@@ -962,6 +1024,24 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
         </div>
       </div>
 
+      <div class="overlay" id="ovFb" hidden>
+        <div class="card">
+          <h2>💬 Feedback</h2>
+          <div id="fbBody" class="fb-body"></div>
+          <button class="btn" id="fbBack" type="button">Zurück zum Menü</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovNews" hidden>
+        <div class="card">
+          <h2>🎉 Neu im Spiel</h2>
+          <p class="note" id="newsSub"></p>
+          <ul class="news" id="newsList"></ul>
+          <button class="ghost" id="newsFb" type="button">💬 Fehler melden oder etwas wünschen</button>
+          <button class="btn" id="newsBack" type="button">Zurück zum Menü</button>
+        </div>
+      </div>
+
       <div class="overlay" id="ovConfirm" hidden>
         <div class="card">
           <h2>Zurück ins Menü?</h2>
@@ -1032,6 +1112,52 @@ Herausfordern</button></div>
           <div class="btns" style="margin-top:10px">
             <button class="btn" id="gpGo" type="button">Los geht's!</button>
             <button class="ghost" id="gpBack" type="button">Zurück</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovTour" hidden>
+        <div class="card wide">
+          <h2>🏆 Turniere mit Freunden</h2>
+          <p class="note" id="toOff" hidden>Turniere gibt es nur in der App-Version, die von eurer eigenen Internetadresse geöffnet wird (zum Beispiel bei Netlify).</p>
+          <div id="toMain">
+            <p class="note">Bis zu 8 Spieler, freie Plätze fahren Computer-Spieler. Vorrunde mit 3 Strecken in einer gemeinsamen Tabelle, dann Halbfinale und Finale. Ihr müsst nicht gleichzeitig spielen: Jede Runde hat einen Tag Zeit. Dem Sieger winkt ein Sticker-Pack!</p>
+            <div id="toList" class="to-list"></div>
+            <h3 class="gp-h">➕ Neues Turnier</h3>
+            <p class="opt-l">Größe</p>
+            <div class="seg" id="toSz" role="group" aria-label="Größe"><button type="button" data-v="4">4 Spieler · 2 Tage</button><button type="button" data-v="8">8 Spieler · 3 Tage</button></div>
+            <p class="opt-l">Klasse</p>
+            <div class="seg seg3" id="toCls" role="group" aria-label="Klasse"><button type="button" data-v="0">🐢 Leicht</button><button type="button" data-v="1">🐇 Mittel</button><button type="button" data-v="2">🚀 Schwer</button></div>
+            <p class="note" id="toClsInfo"></p>
+            <p class="opt-l">Freunde einladen (<span id="toCnt"></span>)</p>
+            <div id="toFr" class="to-fr"></div>
+            <button class="btn" id="toCreate" type="button">Einladen</button>
+            <p class="note" id="toMsg" aria-live="polite"></p>
+          </div>
+          <button class="ghost" id="toBack" type="button">Zurück zum Menü</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovTourD" hidden>
+        <div class="card wide">
+          <h2 id="tdTitle">🏆 Turnier</h2>
+          <p id="tdState" aria-live="polite"></p>
+          <div class="btns to-acts" id="tdActs"></div>
+          <div id="tdBody"></div>
+          <button class="ghost" id="tdBack" type="button">Zurück zu den Turnieren</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="ovTourEnd" hidden>
+        <div class="card">
+          <h2 id="teTitle">Siegerehrung</h2>
+          <canvas id="teCv" width="360" height="200"></canvas>
+          <p class="record" id="teMsg"></p>
+          <table class="gp-tab" id="teTab"></table>
+          <div id="teRew" class="gp-rew"></div>
+          <div class="btns" style="margin-top:12px">
+            <button class="btn" id="teBack" type="button">Zum Turnier</button>
+            <button class="ghost" id="teMenu" type="button">Hauptmenü</button>
           </div>
         </div>
       </div>
@@ -1136,7 +1262,7 @@ Herausfordern</button></div>
         <h3>So geht’s</h3>
         <ul class="help">
           <li>Irgendwo aufs Feld drücken, nach <b>unten</b> ziehen, loslassen.</li>
-          <li>Während der Fahrt lenken: linke oder rechte Hälfte des Felds gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Lenken kostet ein wenig Tempo.</li>
+          <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
           <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
         </ul>
         <details class="more"><summary>Mehr anzeigen</summary>
@@ -1159,6 +1285,18 @@ Herausfordern</button></div>
 <script>
 (() => {
 "use strict";
+// ---------- Fehlerprotokoll für Feedback und automatische Absturzberichte ----------
+var ERRLOG = [], errHook = null;
+(function () {
+  const push = (m, src, l, c, stk) => {
+    m = String(m || "").slice(0, 300); if (!m || /^Script error\.?$/i.test(m)) return;
+    const e = { m, s: String(src || "").split("/").pop().split("?")[0].slice(0, 120), l: l | 0, c: c | 0, st: String(stk || "").split("\n").slice(0, 8).join("\n").slice(0, 1500), t: Date.now() };
+    ERRLOG.push(e); if (ERRLOG.length > 8) ERRLOG.shift();
+    if (errHook) try { errHook(e); } catch {}
+  };
+  window.addEventListener("error", ev => { if (ev && ev.message) push(ev.message, ev.filename, ev.lineno, ev.colno, ev.error && ev.error.stack); });
+  window.addEventListener("unhandledrejection", ev => { const r = ev && ev.reason; push("Promise: " + (r && r.message || r), "", 0, 0, r && r.stack); });
+})();
 // ---------- Admin-Modus: alles frei, aber nichts wird gespeichert ----------
 var ADMIN = { on: false };
 const isAdminName = n => String(n || "").trim().toLowerCase() === "admin";
@@ -1407,14 +1545,15 @@ function normExtras(g, out) {
   const sc = { c: Array.from({ length: 100 }, (_, i) => ci(scA[i], 0, 255)), p: ci(sc0.p, 0, 99), d: /^\d{4}-\d\d-\d\d$/.test(sc0.d || "") ? sc0.d : "", n: ci(sc0.n, 0, 4), m: Math.max(0, Math.min(1e5, Number(sc0.m) || 0)), t: Math.max(0, Math.min(5000, Number(sc0.t) || 0)), r: ci(sc0.r, 0, 1023), f: sc0.f ? 1 : 0, u: sc0.u ? 1 : 0, b: ci(sc0.b, 0, 3), k: ci(sc0.k, 0, 2),
     o: (Array.isArray(sc0.o) ? sc0.o : []).filter(x => x && typeof x.o === "string" && /^[0-9a-z]{6,24}$/.test(x.o) && /^[a-f0-9]{32}$/.test(x.to || "") && [x.g, x.w].every(v => Number.isInteger(v) && v >= 0 && v < 100) && [x.gp, x.wp].every(v => Number.isInteger(v) && v >= -1 && v <= 3)).slice(0, 20).map(x => ({ o: x.o, to: x.to, g: x.g, gp: x.gp, w: x.w, wp: x.wp, at: Number(x.at) || Date.now() })) };
   const sp = Math.max(0, Math.min(SP_MAX, Math.floor(Number(g && g.sp) || 0)));
-  return Object.assign(out, { stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc, sp });
+  const tc = arr(g && g.tc, v => typeof v === "string" && /^[0-9a-z]{8,24}$/.test(v)).slice(0, 40);
+  return Object.assign(out, { tc, stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc, sp });
 }
 function mergeGarage(remote, local) {
   const up = {};
   for (const c of ALL_CARS) { const a = remote.up[c.id], b = local.up[c.id]; if (a || b) up[c.id] = [0, 1, 2, 3].map(i => Math.max(a ? a[i] : 0, b ? b[i] : 0)); }
   const stars = Object.assign({}, local.stars); for (const [k, v] of Object.entries(remote.stars)) stars[k] = (stars[k] || 0) | v;
   const u = (a, b) => [...new Set([...a, ...b])];
-  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
+  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
 }
 
 
@@ -1488,6 +1627,7 @@ function normGarage(g) {
   return normExtras(g, { v: GARAGE_V, coins, owned: [...new Set(owned)], up, worlds: [...new Set(worlds)], levels: [...new Set(levels)] });
 }
 let garage = normGarage(null), garageDoc = null, saveChain = Promise.resolve();
+const NEWS_OLD = (() => { try { return !!(localStorage.getItem("gf-garage") || localStorage.getItem("gf-hs") || localStorage.getItem("gf-tut")); } catch { return false; } })();
 try { garage = normGarage(JSON.parse(localStorage.getItem("gf-garage") || "null")); } catch {}
 function saveGarage() {
   if (ADMIN.on) return;
@@ -1582,7 +1722,7 @@ function renderGarage() {
   renderHorns();
 }
 let tuneId = null;
-function openTune(id) { tuneId = id; renderTune(); showOv("ovTune"); document.getElementById("tuneBack").focus(); }
+function openTune(id) { tuneId = id; renderTune(); showOv("ovTune"); document.getElementById("tuneBack").focus({ preventScroll: true }); }
 function renderTune() {
   const c = dress(carById(tuneId)), u = upsOf(c.id);
   const pv = document.getElementById("tunePv"); pv.textContent = ""; pv.append(carPreview(c, 30, 40));
@@ -2064,7 +2204,7 @@ function startTurn() {
 
 // ---------- Audio ----------
 // ---------- Optionen ----------
-const OPT_DEF = { steer: "hold", cam: "top", music: true, sfx: true, fx: "full", tempo: "1" };
+const OPT_DEF = { steer: "buttons", cam: "chase", music: true, sfx: true, fx: "full", tempo: "1" };
 const opts = { ...OPT_DEF };
 try {
   const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {};
@@ -2373,7 +2513,7 @@ function tryLaunch() {
   car.vx = -pull.x / len * sp; car.vy = -pull.y / len * sp;
   car.x = LB.x + pull.x; car.y = LB.y + pull.y;
   pull = { x: 0, y: 0 };
-  game.state = "fly"; progY = car.y; progT = simTime; rcStart(); scLaunch();
+  game.state = "fly"; progY = car.y; progT = simTime; rcStart(); scLaunch(); tourPre();
   if (game.mode === "time") { tt.started = true; tt.shots++; }
   twang(p);
 }
@@ -2462,7 +2602,7 @@ function step(dt) {
       if (!usedFx.has(o.id) && car.vy > 0 && Math.hypot(car.x - o.x, car.y - o.y) < 16) {
         usedFx.add(o.id);
         if (v >= LOOP_MIN) {
-          car.loop = { cx: o.x + o.s * o.r, cy: o.y, r: o.r, s: o.s, t: 0, dur: Math.max(0.55, Math.min(1.0, 320 / v)), v, dx: car.vx / v, dy: car.vy / v };
+          car.loop = { cx: o.x + o.s * o.r, cy: o.y, r: o.r, s: o.s, t: 0, dur: Math.max(0.28, Math.min(0.5, 160 / v)), v, dx: car.vx / v, dy: car.vy / v };
           car.x = o.x; car.y = o.y;
           pops.push({ x: o.x + o.s * o.r, y: o.y, t: 0, text: "Looping! + Tempo" }); whoosh();
           return;
@@ -2553,15 +2693,15 @@ function finishShot() {
   for (const g of got) { const li = document.createElement("li"); li.textContent = "★ " + g.text + (g.reward ? " · +" + g.reward + " Münzen" : ""); if (g.secret) li.className = "secret"; ml.append(li); }
   ml.hidden = !got.length;
   if (got.length) { updateCoinUI(); setTimeout(starSound, 650); }
-  cupShot(park ? 0 : d, ex); duelShot(park ? 0 : d, ex); onlineShot(d, ex); gpShot(d); scFinish(park ? 0 : d, ex);
+  cupShot(park ? 0 : d, ex); duelShot(park ? 0 : d, ex); onlineShot(d, ex); tourShot(d, ex); gpShot(d); scFinish(park ? 0 : d, ex);
   if (rcFinish(d)) ex.textContent += " · 🎬 Neue Kino-Szene!";
   albumShot({ d: game.mode === "time" ? 0 : d, park: park ? dev : null, rec: isRecord }, ml);
   if (!tutDone()) setTut();
   markHint();
   saveGarage();
   const nxt = nextTurn(true);
-  document.getElementById("next").textContent = game.gp ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "Zum Rennergebnis") : game.testDrive ? "Zurück zum Baukasten" : game.online ? (nxt ? "Weiter zu Runde " + (nxt.round + 1) : "Zum Endstand") : nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
-  setTimeout(() => { if (game.state === "done") { showOv("ovResult"); document.getElementById("next").focus(); } }, 550);
+  document.getElementById("next").textContent = game.tour ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "🏆 Zum Turnier") : game.gp ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "Zum Rennergebnis") : game.testDrive ? "Zurück zum Baukasten" : game.online ? (nxt ? "Weiter zu Runde " + (nxt.round + 1) : "Zum Endstand") : nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
+  setTimeout(() => { if (game.state === "done") { showOv("ovResult"); document.getElementById("next").focus({ preventScroll: true }); } }, 550);
 }
 function nextTurn(peek) {
   let t = game.online ? game.players.length : game.turn + 1, r = game.round;
@@ -2570,16 +2710,25 @@ function nextTurn(peek) {
   if (!peek) { game.turn = t; game.round = r; }
   return { turn: t, round: r };
 }
-const OVS = ["ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
+const OVS = ["ovFb", "ovNews", "ovTour", "ovTourD", "ovTourEnd", "ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
 function showOv(id) {
-  for (const o of OVS) document.getElementById(o).hidden = o !== id;
+  for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
   document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit";
   document.getElementById("edTop").hidden = document.getElementById("edTools").hidden = !(game.state === "edit" && !id);
   if (game.state === "menu" || game.state === "setup") setMusic("menu");
 }
+// ✕-Knopf oben rechts in jedem Fenster mit Zurück-Knopf (bleibt beim Scrollen sichtbar)
+for (const card of document.querySelectorAll(".overlay .card")) {
+  const back = [...card.querySelectorAll('button[id$="Back"]')].find(b => /^(Zurück|Abbrechen)/.test(b.textContent.trim()));
+  if (!back) continue;
+  const x = document.createElement("button");
+  x.type = "button"; x.className = "x-close"; x.textContent = "✕"; x.setAttribute("aria-label", back.textContent.trim());
+  x.addEventListener("click", () => back.click());
+  card.prepend(x);
+}
 function visibleOv() { return OVS.find(o => !document.getElementById(o).hidden) || null; }
-function goMenu() { game.gp = null; gpStopAnim(); scRun = null; albumToast(); scBadge(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus(); }
+function goMenu() { game.gp = null; game.tour = null; setTimeout(() => tourSync(), 300); gpStopAnim(); scRun = null; albumToast(); scBadge(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus({ preventScroll: true }); }
 let paused = null;
 function askMenu() {
   if (game.state === "edit") { edDone(); return; }
@@ -2587,7 +2736,7 @@ function askMenu() {
   if (game.state === "paused") return;
   paused = { state: game.state, ov: visibleOv() };
   dragging = false; keyL = keyR = false; ptrSteer = 0;
-  game.state = "paused"; showOv("ovConfirm"); document.getElementById("confirmStay").focus();
+  game.state = "paused"; showOv("ovConfirm"); document.getElementById("confirmStay").focus({ preventScroll: true });
 }
 document.getElementById("hudMenu").addEventListener("click", askMenu);
 window.addEventListener("keydown", e => { if (e.key === "Escape") { if (game.state === "paused") document.getElementById("confirmStay").click(); else askMenu(); } });
@@ -2596,24 +2745,24 @@ document.getElementById("confirmStay").addEventListener("click", () => {
   const p = paused; paused = null; if (!p) return;
   game.state = p.state;
   showOv(p.state === "done" ? "ovResult" : p.ov === "ovConfirm" ? null : p.ov);
-  if (p.state === "done") document.getElementById("next").focus(); else cv.focus({ preventScroll: true });
+  if (p.state === "done") document.getElementById("next").focus({ preventScroll: true }); else cv.focus({ preventScroll: true });
   last = performance.now();
 });
-document.getElementById("menuNew").addEventListener("click", () => { audio(); game.state = "setup"; showOv("ovSetup"); n1.focus(); });
-document.getElementById("menuWorlds").addEventListener("click", () => { renderWorlds(); showOv("ovWorlds"); document.getElementById("worldsBack").focus(); });
+document.getElementById("menuNew").addEventListener("click", () => { audio(); game.state = "setup"; showOv("ovSetup"); n1.focus({ preventScroll: true }); });
+document.getElementById("menuWorlds").addEventListener("click", () => { renderWorlds(); showOv("ovWorlds"); document.getElementById("worldsBack").focus({ preventScroll: true }); });
 document.getElementById("worldsBack").addEventListener("click", goMenu);
 document.getElementById("lvlSel").addEventListener("change", e => setLevel(e.target.value));
-document.getElementById("menuGarage").addEventListener("click", () => { renderGarage(); updateCoinUI(); showOv("ovGarage"); document.getElementById("garBack").focus(); });
+document.getElementById("menuGarage").addEventListener("click", () => { renderGarage(); updateCoinUI(); showOv("ovGarage"); document.getElementById("garBack").focus({ preventScroll: true }); });
 document.getElementById("garBack").addEventListener("click", goMenu);
-document.getElementById("tuneBack").addEventListener("click", () => { tuneId = null; renderGarage(); showOv("ovGarage"); document.getElementById("garBack").focus(); });
-document.getElementById("menuScores").addEventListener("click", () => { showOv("ovScores"); document.getElementById("scoresBack").focus(); });
+document.getElementById("tuneBack").addEventListener("click", () => { tuneId = null; renderGarage(); showOv("ovGarage"); document.getElementById("garBack").focus({ preventScroll: true }); });
+document.getElementById("menuScores").addEventListener("click", () => { showOv("ovScores"); document.getElementById("scoresBack").focus({ preventScroll: true }); });
 document.getElementById("scoresBack").addEventListener("click", goMenu);
 function sum32(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
 function exportCode() {
   if (ADMIN.on) return "Im Admin-Modus kann kein Spielstand übertragen werden.";
   const g = garage, up = {};
   for (const k in g.up) up[k] = g.up[k].join("");
-  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0 }));
+  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0, tc: g.tc || [] }));
   return "TGF1-" + body + "-" + sum32(body);
 }
 function importCode(txt) {
@@ -2623,7 +2772,7 @@ function importCode(txt) {
     const d = JSON.parse(unb64u8(m[1])), up = {};
     for (const k in d.u || {}) up[k] = String(d.u[k]).split("").map(Number);
     const tr = Array.isArray(d.tr) ? d.tr.map(unpackTrack).filter(Boolean) : null;
-    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp });
+    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp, tc: d.tc });
     if (ng) importTracks = tr;
     return ng;
   } catch { return null; }
@@ -2633,13 +2782,13 @@ document.getElementById("menuSave").addEventListener("click", () => {
   document.getElementById("saveOut").value = exportCode();
   document.getElementById("saveIn").value = ""; saveMsg.textContent = ""; pendingImport = null;
   document.getElementById("saveLoad").textContent = "Code laden";
-  showOv("ovSave"); document.getElementById("saveCopy").focus();
+  showOv("ovSave"); document.getElementById("saveCopy").focus({ preventScroll: true });
 });
 document.getElementById("saveCopy").addEventListener("click", async () => {
   const ta = document.getElementById("saveOut"); let ok = false;
   try { await navigator.clipboard.writeText(ta.value); ok = true; } catch {}
-  if (!ok) { try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch {} }
-  if (!ok) { ta.focus(); ta.select(); }
+  if (!ok) { try { ta.focus({ preventScroll: true }); ta.select(); ok = document.execCommand("copy"); } catch {} }
+  if (!ok) { ta.focus({ preventScroll: true }); ta.select(); }
   saveMsg.textContent = ok ? "Code kopiert. Jetzt auf dem anderen Gerät einfügen." : "Code ist markiert. Bitte selbst kopieren.";
 });
 let pendingImport = null;
@@ -2671,6 +2820,7 @@ document.getElementById("next").addEventListener("click", () => {
 function total(p) { return p.shots.reduce((a, b) => a + (b || 0), 0); }
 function finishGame() {
   if (game.gp) { gpRaceEnd(); return; }
+  if (game.tour) { tourGameEnd(); return; }
   game.state = "final"; fanfare();
   const ranked = [...game.players].sort((a, b) => game.mode === "time" ? total(a) - total(b) : total(b) - total(a));
   const ol = document.getElementById("finRank"); ol.textContent = "";
@@ -2688,7 +2838,7 @@ function finishGame() {
   if (game.daily) dailyFinal(ranked);
   if (ADMIN.on) document.getElementById("finNote").textContent = "🛠️ Admin-Modus: Highscores und Fortschritt werden nicht gespeichert.";
   showOv("ovFinal");
-  document.getElementById("again").focus(); onlineFinal(); chalFinal();
+  document.getElementById("again").focus({ preventScroll: true }); onlineFinal(); chalFinal();
 }
 function newGame() {
   game.players.forEach(p => { p.shots = []; p.dist = []; });
@@ -3407,7 +3557,7 @@ for (const [id, key] of OPT_UI) for (const b of document.querySelectorAll("#" + 
   if (key === "music") { audio(); music.id = undefined; setMusic(); }
   if (key === "sfx" && v) { audio(); blip(); }
 });
-document.getElementById("menuOpts").addEventListener("click", () => { renderOpts(); admRender(); showOv("ovOpts"); document.getElementById("optBack").focus(); });
+document.getElementById("menuOpts").addEventListener("click", () => { renderOpts(); admRender(); showOv("ovOpts"); document.getElementById("optBack").focus({ preventScroll: true }); });
 document.getElementById("optBack").addEventListener("click", goMenu);
 
 // ======================= Erweiterungen =======================
@@ -3579,6 +3729,7 @@ const GHOST_LOOK = { id: "ghost", body: "#ffffff" };
 function loadGhost() {
   ghostData = null;
   if (game.gp) return;
+  if (game.tour) { ghostData = game.tour.ghost; return; }
   if (game.online) { ghostData = onlineGhost(); return; }
   if (game.chal && game.mode === "far") { ghostData = duelGhost(); if (ghostData) return; }
   if (opts.ghost === false || game.mode !== "far") return;
@@ -3695,7 +3846,7 @@ document.getElementById("paintClear").addEventListener("click", () => pg.clearRe
 document.getElementById("paintSave").addEventListener("click", () => {
   const d = pcv.toDataURL("image/png");
   try { localStorage.setItem("gf-mycar", d); } catch {}
-  const im = new Image(); im.onload = () => { myImg = im; renderGarage(); fillCarSelects(); renderGarage(); showOv("ovGarage"); document.getElementById("garBack").focus(); }; im.src = d;
+  const im = new Image(); im.onload = () => { myImg = im; renderGarage(); fillCarSelects(); renderGarage(); showOv("ovGarage"); document.getElementById("garBack").focus({ preventScroll: true }); }; im.src = d;
   kaching();
 });
 document.getElementById("paintBack").addEventListener("click", () => { renderGarage(); showOv("ovGarage"); });
@@ -4882,7 +5033,7 @@ function ttFinish() {
   markHint(); saveGarage();
   const nxt = nextTurn(true);
   document.getElementById("next").textContent = nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
-  setTimeout(() => { if (game.state === "done") { showOv("ovResult"); document.getElementById("next").focus(); } }, 900);
+  setTimeout(() => { if (game.state === "done") { showOv("ovResult"); document.getElementById("next").focus({ preventScroll: true }); } }, 900);
 }
 function drawFinishLine(y0, y1) {
   const y = ANCHOR.y + game.ttTarget * UNITS_PER_M; if (y < y0 - 80 || y > y1 + 80) return;
@@ -4976,7 +5127,7 @@ function renderTracks() {
   const nb = document.getElementById("trkNew"); nb.disabled = myTracks.length >= TRK_MAX;
   nb.textContent = myTracks.length >= TRK_MAX ? "Platz für " + TRK_MAX + " Strecken ist voll" : "+ Neue Strecke bauen";
 }
-document.getElementById("menuBuild").addEventListener("click", () => { renderTracks(); showOv("ovBuild"); document.getElementById("buildBack").focus(); });
+document.getElementById("menuBuild").addEventListener("click", () => { renderTracks(); showOv("ovBuild"); document.getElementById("buildBack").focus({ preventScroll: true }); });
 document.getElementById("buildBack").addEventListener("click", goMenu);
 
 // Einstellungen: Name, Welt, Länge
@@ -4996,7 +5147,7 @@ function openEdSet(t) {
   document.getElementById("edPhotoMsg").textContent = "Fotografiere deinen Spielteppich, ein Bild oder den Boden im Kinderzimmer.";
   let cur = null; if (t && t.photo) { try { cur = localStorage.getItem(photoKey(t.id)); } catch {} }
   showPhotoPrev(cur);
-  game.state = t ? "edit" : "menu"; showOv("ovEdSet"); document.getElementById("edName").focus();
+  game.state = t ? "edit" : "menu"; showOv("ovEdSet"); document.getElementById("edName").focus({ preventScroll: true });
 }
 document.getElementById("trkNew").addEventListener("click", () => { if (myTracks.length < TRK_MAX) openEdSet(null); });
 document.getElementById("edSetBack").addEventListener("click", () => { if (edSetFor) { game.state = "edit"; showOv(null); } else { renderTracks(); showOv("ovBuild"); } });
@@ -5252,7 +5403,7 @@ async function openShare(t) {
   const out = document.getElementById("shareOut"), msg = document.getElementById("shareMsg");
   out.value = "Code wird erstellt …"; msg.textContent = "";
   document.getElementById("shareSend").hidden = !navigator.share;
-  showOv("ovShare"); document.getElementById("shareBack").focus();
+  showOv("ovShare"); document.getElementById("shareBack").focus({ preventScroll: true });
   const rc = trackRecord(t), w = worldOfLevel(t.lv), code = await shareCode(t), link = shareLink(code);
   document.getElementById("shareInfo").textContent = rc ? "Dein Rekord fährt als Geisterauto mit: " + (rc.n || "?") + " · " + fmt(rc.d) + " m. Wer schafft mehr?" : "Tipp: Fahr die Strecke erst selbst. Dann fährt dein Rekord als Geisterauto mit.";
   if (t.photo) document.getElementById("shareInfo").textContent += " Dein Foto bleibt auf diesem Gerät, die anderen fahren auf dem Boden der Welt.";
@@ -5266,12 +5417,12 @@ document.getElementById("shareSend").addEventListener("click", async () => {
 document.getElementById("shareCopy").addEventListener("click", async () => {
   const ta = document.getElementById("shareOut"); let ok = false;
   try { await navigator.clipboard.writeText(ta.value); ok = true; } catch {}
-  if (!ok) { try { ta.focus(); ta.select(); ok = document.execCommand("copy"); } catch {} }
-  if (!ok) { ta.focus(); ta.select(); }
+  if (!ok) { try { ta.focus({ preventScroll: true }); ta.select(); ok = document.execCommand("copy"); } catch {} }
+  if (!ok) { ta.focus({ preventScroll: true }); ta.select(); }
   document.getElementById("shareMsg").textContent = ok ? "Kopiert! Jetzt z. B. in einer Nachricht einfügen." : "Die Nachricht ist markiert. Bitte selbst kopieren.";
 });
 document.getElementById("shareBack").addEventListener("click", () => { renderTracks(); showOv("ovBuild"); });
-document.getElementById("trkLoad").addEventListener("click", () => { document.getElementById("shareIn").value = ""; document.getElementById("shareInMsg").textContent = ""; showOv("ovShareIn"); document.getElementById("shareIn").focus(); });
+document.getElementById("trkLoad").addEventListener("click", () => { document.getElementById("shareIn").value = ""; document.getElementById("shareInMsg").textContent = ""; showOv("ovShareIn"); document.getElementById("shareIn").focus({ preventScroll: true }); });
 document.getElementById("shareInBack").addEventListener("click", () => { renderTracks(); showOv("ovBuild"); });
 async function loadShared(txt) {
   const r = await readShareCode(txt); if (r.err) return r;
@@ -5496,7 +5647,7 @@ function renderDaily() {
   }
   const mb = document.getElementById("menuDaily"); mb.textContent = "📅 Tagesstrecke" + (done ? " ✓" : streak > 1 ? " 🔥" + streak : "");
 }
-document.getElementById("menuDaily").addEventListener("click", () => { renderDaily(); showOv("ovDaily"); document.getElementById("dStart").focus(); });
+document.getElementById("menuDaily").addEventListener("click", () => { renderDaily(); showOv("ovDaily"); document.getElementById("dStart").focus({ preventScroll: true }); });
 document.getElementById("dBack").addEventListener("click", () => { if (dailyUnsub) { try { dailyUnsub(); } catch {} dailyUnsub = null; } goMenu(); });
 document.getElementById("dStart").addEventListener("click", () => {
   const name = (document.getElementById("dName").value.trim() || "Spieler 1").slice(0, 16), carId = document.getElementById("dCar").value || "cabrio";
@@ -5695,7 +5846,7 @@ document.getElementById("ecSave").addEventListener("click", () => {
     try { localStorage.setItem("gf-echt-img", JSON.stringify(r)); } catch { toast("Das Foto passt nicht mehr in den Speicher. Lösche ein Streckenfoto oder eine Strecke."); }
     applyEcht(r);
   }
-  kaching(); renderGarage(); fillCarSelects(); showOv("ovGarage"); document.getElementById("garBack").focus();
+  kaching(); renderGarage(); fillCarSelects(); showOv("ovGarage"); document.getElementById("garBack").focus({ preventScroll: true });
 });
 document.getElementById("ecBack").addEventListener("click", () => { renderGarage(); showOv("ovGarage"); });
 loadEcht();
@@ -5976,7 +6127,7 @@ function openAlbum() {
   try { albSeed(); } catch {}
   albumCheck(null);
   const al = garage.alb; albPg = al.nw.length ? Math.floor((Math.min(...al.nw) - 1) / 10) : albPg; albSel = null;
-  renderAlbum(); showOv("ovAlbum"); document.getElementById("albBack").focus();
+  renderAlbum(); showOv("ovAlbum"); document.getElementById("albBack").focus({ preventScroll: true });
 }
 function renderAlbum() {
   const al = garage.alb, P = ALB_PAGES[albPg], n0 = albPg * 10, got = [...Array(10)].filter((_, k) => al.s.includes(n0 + k + 1)).length;
@@ -6362,11 +6513,11 @@ function rpStop() {
   opts.cam = R.save.cam;
   if (R.menu) {
     const M = R.menu; Object.assign(game, M.game); ghostData = M.ghostData; course = M.course; resetCar(); game.state = "menu";
-    showOv("ovKino"); renderKino(); setMusic("menu"); document.getElementById("kinoBack").focus(); return;
+    showOv("ovKino"); renderKino(); setMusic("menu"); document.getElementById("kinoBack").focus({ preventScroll: true }); return;
   }
   picked = R.save.picked; coinsGot = R.save.coinsGot; usedFx = R.save.usedFx; pwGot = R.save.pwGot; pops = R.save.pops; trail = R.save.trail;
   Object.assign(car, R.save.car); simTime = R.save.simTime; worldT = R.save.worldT; camY = R.save.camY;
-  showOv("ovResult"); document.getElementById("rpPlay").focus();
+  showOv("ovResult"); document.getElementById("rpPlay").focus({ preventScroll: true });
 }
 // Video: das Spielfeld (mit Musik und Tönen) wird während der Wiederholung mitgefilmt
 function rpRecStart() {
@@ -6436,7 +6587,7 @@ function renderKino() {
     row.append(info, play, del); box.append(row);
   });
 }
-document.getElementById("menuKino").addEventListener("click", () => { document.getElementById("kinoMsg").textContent = ""; document.getElementById("kinoSave").hidden = !rpVideo; renderKino(); showOv("ovKino"); document.getElementById("kinoBack").focus(); });
+document.getElementById("menuKino").addEventListener("click", () => { document.getElementById("kinoMsg").textContent = ""; document.getElementById("kinoSave").hidden = !rpVideo; renderKino(); showOv("ovKino"); document.getElementById("kinoBack").focus({ preventScroll: true }); });
 document.getElementById("kinoBack").addEventListener("click", goMenu);
 
 // ---------- Weihnachts-Sticker: nur wer am 24.12. die Tagesstrecke schafft ----------
@@ -6628,7 +6779,7 @@ function renderDuel() {
     act.append(go, sh, del); card.append(t, sm, ol, act); box.append(card);
   });
 }
-function openDuel() { duFillWho(); document.getElementById("duBox").hidden = true; document.getElementById("duInMsg").textContent = ""; renderDuel(); showOv("ovDuel"); document.getElementById("duBack").focus(); }
+function openDuel() { duFillWho(); document.getElementById("duBox").hidden = true; document.getElementById("duInMsg").textContent = ""; renderDuel(); showOv("ovDuel"); document.getElementById("duBack").focus({ preventScroll: true }); }
 function duPlay(bd) {
   const name = (n1.value.trim() || "Spieler 1").slice(0, 16), carId = whoCar();
   n1.value = name; try { const sv = JSON.parse(localStorage.getItem("gf-names") || "null") || [name, n2.value, mode, carId, "cabrio"]; sv[0] = name; sv[3] = carId; localStorage.setItem("gf-names", JSON.stringify(sv)); } catch {}
@@ -6653,7 +6804,7 @@ document.getElementById("duSend").addEventListener("click", async () => {
 });
 document.getElementById("duCopy").addEventListener("click", async () => {
   const ta = document.getElementById("duOut"), ok = await duCopy(ta.value);
-  if (!ok) { ta.focus(); ta.select(); }
+  if (!ok) { ta.focus({ preventScroll: true }); ta.select(); }
   document.getElementById("duMsg").textContent = ok ? "Kopiert! Jetzt in einer Nachricht einfügen." : "Die Nachricht ist markiert. Bitte selbst kopieren.";
 });
 document.getElementById("duLoad").addEventListener("click", async () => {
@@ -6696,7 +6847,7 @@ function openWho(back) {
   const sel = document.getElementById("wCar"); sel.textContent = "";
   for (const c of ALL_CARS) if (garage.owned.includes(c.id)) { const o = document.createElement("option"); o.value = c.id; const lv = upsOf(c.id).reduce((a, x) => a + x, 0); o.textContent = c.name + (lv ? " (+" + lv + ")" : ""); sel.append(o); }
   sel.value = whoCar(); whoTempo = document.getElementById("t1").value || "1"; whoSeg(); whoPv();
-  showOv("ovWho"); document.getElementById("wName").focus();
+  showOv("ovWho"); document.getElementById("wName").focus({ preventScroll: true });
 }
 for (const el of document.querySelectorAll(".pcard")) el.addEventListener("click", () => openWho(el.dataset.back));
 document.getElementById("wCar").addEventListener("change", whoPv);
@@ -6707,9 +6858,9 @@ document.getElementById("wDone").addEventListener("click", () => {
   document.getElementById("t1").value = whoTempo; saveTempoSel();
   try { localStorage.setItem("gf-names", JSON.stringify([name, n2.value, mode, carId, savedCars[1] || "cabrio"])); } catch {}
   renderWho();
-  if (whoBack === "ovDaily") { renderDaily(); showOv("ovDaily"); document.getElementById("dStart").focus(); }
-  else if (whoBack === "ovDuel") { duFillWho(); renderDuel(); showOv("ovDuel"); document.getElementById("duBack").focus(); }
-  else { showOv("ovMenu"); document.getElementById("menuNew").focus(); }
+  if (whoBack === "ovDaily") { renderDaily(); showOv("ovDaily"); document.getElementById("dStart").focus({ preventScroll: true }); }
+  else if (whoBack === "ovDuel") { duFillWho(); renderDuel(); showOv("ovDuel"); document.getElementById("duBack").focus({ preventScroll: true }); }
+  else { showOv("ovMenu"); document.getElementById("menuNew").focus({ preventScroll: true }); }
 });
 fillCarSelects(); renderWho();
 
@@ -6773,6 +6924,7 @@ async function frSync() {
   if (acks.length) frCall("ack", { ks: acks });
   scUpload(false);
   frBadge(); frRender(); dvRender();
+  tourSync(); if (!document.getElementById("ovTour").hidden) tourRenderNew();
 }
 function frBadge() {
   const n = frInbox().filter(x => x.t !== "save" && !x.s).length + fr.list.filter(x => x.st === "in").length + (fr.inv || []).length;
@@ -6820,7 +6972,7 @@ function frRender() {
     const row = frRow("Freundescode " + f.code, "Möchte mit dir befreundet sein. Wer ist das? Gib einen Spitznamen ein.", "new");
     const inp = frEl("input"); inp.type = "text"; inp.maxLength = 16; inp.placeholder = "Spitzname, z. B. Opa"; inp.setAttribute("aria-label", "Spitzname"); inp.value = frJ("gf-nicks", {})[f.id] || "";
     const acts = frEl("div", "fr-acts");
-    acts.append(frBtn("✓ Annehmen", "btn", async () => { if (!inp.value.trim()) { inp.focus(); inp.placeholder = "Bitte erst einen Spitznamen"; return; } setNick(f.id, inp.value); const r = await frCall("acc", { to: f.id }); frMsg(r.err || "Ihr seid jetzt Freunde!"); frSync(); }),
+    acts.append(frBtn("✓ Annehmen", "btn", async () => { if (!inp.value.trim()) { inp.focus({ preventScroll: true }); inp.placeholder = "Bitte erst einen Spitznamen"; return; } setNick(f.id, inp.value); const r = await frCall("acc", { to: f.id }); frMsg(r.err || "Ihr seid jetzt Freunde!"); frSync(); }),
       frBtn("Ablehnen", "ghost", async () => { await frCall("rm", { to: f.id }); frSync(); }),
       frSure("Blockieren", async () => { await frCall("blk", { to: f.id }); frSync(); }));
     row.append(inp, acts); rq.append(row);
@@ -6854,7 +7006,7 @@ function frRender() {
     } else if (op === "nick") {
       const inp = frEl("input"); inp.type = "text"; inp.maxLength = 16; inp.value = frJ("gf-nicks", {})[f.id] || ""; inp.placeholder = "Spitzname"; inp.setAttribute("aria-label", "Spitzname");
       row.append(inp, frBtn("Speichern", "ghost", () => { setNick(f.id, inp.value); fr.open = null; frRender(); }));
-      setTimeout(() => inp.focus(), 0);
+      setTimeout(() => inp.focus({ preventScroll: true }), 0);
     } else if (op === "rm") {
       const pk = frEl("div", "fr-acts");
       pk.append(frSure("Freund entfernen", async () => { await frCall("rm", { to: f.id }); fr.open = null; frSync(); }), frSure("Blockieren", async () => { await frCall("blk", { to: f.id }); fr.open = null; frSync(); }));
@@ -6863,7 +7015,7 @@ function frRender() {
     fl.append(row);
   }
 }
-function openFriends() { fr.open = null; frMsg(""); frRender(); showOv("ovFriends"); document.getElementById("frBack").focus(); frSync().then(() => { frInboxSave(frInbox().map(x => Object.assign(x, { s: 1 }))); frBadge(); }); }
+function openFriends() { fr.open = null; frMsg(""); frRender(); showOv("ovFriends"); document.getElementById("frBack").focus({ preventScroll: true }); frSync().then(() => { frInboxSave(frInbox().map(x => Object.assign(x, { s: 1 }))); frBadge(); }); }
 document.getElementById("menuFriends").addEventListener("click", openFriends);
 document.getElementById("frBack").addEventListener("click", goMenu);
 document.getElementById("frCopy").addEventListener("click", async () => { const ok = fr.code && await duCopy(fr.code); frMsg(ok ? "Freundescode kopiert." : "Bitte den Code abschreiben: " + (fr.code || "")); });
@@ -6871,7 +7023,7 @@ document.getElementById("frAddCode").addEventListener("input", e => { const v = 
 document.getElementById("frAdd").addEventListener("click", async () => {
   const code = document.getElementById("frAddCode").value.trim().toUpperCase(), nick = document.getElementById("frAddNick").value.trim();
   if (!code) { frMsg("Bitte den Freundescode eintragen."); return; }
-  if (!nick) { frMsg("Bitte einen Spitznamen eintragen, damit du weißt, wer das ist."); document.getElementById("frAddNick").focus(); return; }
+  if (!nick) { frMsg("Bitte einen Spitznamen eintragen, damit du weißt, wer das ist."); document.getElementById("frAddNick").focus({ preventScroll: true }); return; }
   frMsg("Schicke Anfrage …");
   const r = await frCall("req", { code });
   if (r.err) { frMsg(r.err === "off" ? "" : r.err); return; }
@@ -6910,7 +7062,7 @@ function dvRender() {
     row.append(acts); dl.append(row);
   }
 }
-function openDevices() { dvMsg(""); document.getElementById("dvNum").hidden = true; dvRender(); showOv("ovDevices"); document.getElementById("dvBack").focus(); frSync(); }
+function openDevices() { dvMsg(""); document.getElementById("dvNum").hidden = true; dvRender(); showOv("ovDevices"); document.getElementById("dvBack").focus({ preventScroll: true }); frSync(); }
 document.getElementById("menuDevices").addEventListener("click", openDevices);
 document.getElementById("dvBack").addEventListener("click", () => { if (dvTimer) { clearInterval(dvTimer); dvTimer = null; } document.getElementById("menuOpts").click(); });
 document.getElementById("dvShow").addEventListener("click", async () => {
@@ -6964,7 +7116,7 @@ function olShow(icon, title, text, btns, emotes) {
   document.getElementById("olIcon").textContent = icon; document.getElementById("olTitle").textContent = title; document.getElementById("olText").textContent = text;
   const bx = document.getElementById("olBtns"); bx.textContent = ""; for (const b of btns || []) bx.append(b);
   const em = document.getElementById("olEmWait"); if (emotes) olEmRow(em); else em.hidden = true;
-  showOv("ovOnline"); const f = bx.querySelector("button"); if (f) f.focus();
+  showOv("ovOnline"); const f = bx.querySelector("button"); if (f) f.focus({ preventScroll: true });
 }
 function olStop() { if (olTimer) { clearInterval(olTimer); olTimer = null; } }
 async function olInvite(fid, lv, rounds) {
@@ -7071,7 +7223,7 @@ function onlineFinal() {
   const o = game.online; if (!o) return;
   o.done = true; olStop(); frCall("mquit", { m: o.m, done: 1 });
   document.getElementById("again").hidden = true; document.getElementById("setup").hidden = true;
-  const re = document.getElementById("olRe"); re.hidden = !frFriend(o.opp, "ok"); re.focus();
+  const re = document.getElementById("olRe"); re.hidden = !frFriend(o.opp, "ok"); re.focus({ preventScroll: true });
   re.onclick = () => { const p = { fid: o.opp, lv: o.lv, rounds: o.rounds }; onlineEnd(); game.state = "menu"; olInvite(p.fid, p.lv, p.rounds); };
   if (o.gone) document.getElementById("finNote").textContent += " " + o.nick + " hat das Rennen nicht zu Ende gefahren.";
   olChip();
@@ -7126,7 +7278,7 @@ function sendPick(ctx) {
     row.append(b); box.append(row);
   }
   const all = document.getElementById("sdAll"); all.disabled = false; all.hidden = fl.length < 2;
-  showOv("ovSend"); const first = box.querySelector("button"); if (first) first.focus();
+  showOv("ovSend"); const first = box.querySelector("button"); if (first) first.focus({ preventScroll: true });
 }
 document.getElementById("sdAll").addEventListener("click", async () => {
   if (!sdCtx) return; const all = document.getElementById("sdAll"), m = document.getElementById("sdMsg"); all.disabled = true; m.textContent = "Wird geschickt …";
@@ -7652,7 +7804,7 @@ function gpRaceEnd() {
   gpTable(document.getElementById("gpSTab"), gpStand(), [r => r.pts + " Pkt."]);
   const nx = document.getElementById("gpNext");
   nx.textContent = fin ? "🏆 Zur Siegerehrung" : G.ri + 1 === G.races.length - 1 ? "Weiter zum Finale (doppelte Punkte)" : "Weiter: Rennen " + (G.ri + 2) + " · " + THEMES[G.races[G.ri + 1]].name;
-  showOv("ovGPRace"); nx.focus();
+  showOv("ovGPRace"); nx.focus({ preventScroll: true });
 }
 function gpStartRace() {
   const G = game.gp;
@@ -7694,7 +7846,7 @@ function gpRender() {
   for (const cr of ALL_CARS) if (garage.owned.includes(cr.id)) { const o = document.createElement("option"); o.value = cr.id; const lv = upsOf(cr.id).reduce((a, x) => a + x, 0); o.textContent = cr.name + (lv ? " (+" + lv + ")" : ""); sel.append(o); }
   if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
 }
-function gpOpen() { audio(); game.gp = null; game.state = "setup"; gpRender(); showOv("ovGP"); document.getElementById("gpGo").focus(); }
+function gpOpen() { audio(); game.gp = null; game.state = "setup"; gpRender(); showOv("ovGP"); document.getElementById("gpGo").focus({ preventScroll: true }); }
 document.getElementById("menuGP").addEventListener("click", gpOpen);
 document.querySelectorAll("#gpCls button").forEach(b => b.addEventListener("click", () => { gpSel.c = +b.dataset.c; gpRender(); }));
 document.getElementById("gpBack").addEventListener("click", goMenu);
@@ -7708,6 +7860,319 @@ document.getElementById("gpNext").addEventListener("click", () => {
   if (G.ri >= G.races.length - 1) { if (!filmStart(gpCeremony)) gpCeremony(); return; }
   G.ri++; gpStartRace();
 });
+// ---------- Turnier mit Freunden ----------
+// Vorrunde in einer Gesamttabelle (3 Strecken, je 3 Schüsse), bei 8 Spielern Halbfinale (1.–4., 2.–3.), dann Finale und Spiel um Platz 3.
+// Jede Runde hat einen Tag Zeit. Fehlende Plätze fahren Computer-Spieler.
+const TO_CPU = [
+  [["Brumm-Berta", "bus"], ["Kurven-Kalle", "kaefer"], ["Polli Blaulicht", "polizei"], ["Taxi-Tine", "taxi"], ["Pick-Paule", "pickup"], ["Lösch-Lina", "feuerwehr"], ["Monster-Moritz", "monster"]],
+  [["Turbo-Toni", "renner"], ["Matsch-Mia", "jeep"], ["Eis-Emil", "eiswagen"], ["Bagger-Bodo", "bagger"], ["Tatü-Tara", "kranken"], ["Limo-Leo", "limo"], ["Kart-Karla", "kart"]],
+  [["Flitzi Funke", "sport"], ["Drag-Dora", "dragster"], ["Schwebe-Sami", "hover"], ["Raketen-Rudi", "rakete"], ["Gold-Gusti", "gold"], ["Ufo-Uschi", "ufo"], ["Flieger-Finn", "flugzeug"]]
+];
+const TO_CAP = [10, 20, 999], TO_SHOTS = 3, TO_PTS = [4, 3, 2, 1];
+const TO_PHN = { grp: "Vorrunde", semi: "Halbfinale", fin: "Finale" };
+const tour = { list: [], at: 0, busy: false, v: null, sel: { sz: 8, cls: 0, fr: [] }, timer: null, toasted: {} };
+try { const v = JSON.parse(localStorage.getItem("gf-tsel") || "null"); if (v && typeof v === "object") { if ([4, 8].includes(v.sz)) tour.sel.sz = v.sz; if ([0, 1, 2].includes(v.cls)) tour.sel.cls = v.cls; } } catch {}
+function toPhases(v) { return v.sz === 8 ? ["grp", "semi", "fin"] : ["grp", "fin"]; }
+function toCarOk(id, cls) { const i = CARS.findIndex(c => c.id === id); return i < 0 || i < TO_CAP[cls]; }
+function toCapTxt(cls) { return cls === 2 ? "Alle Autos sind erlaubt." : "Erlaubt sind Autos bis zum " + CARS[TO_CAP[cls] - 1].name + "."; }
+function toMyName() { return (n1.value.trim() || "Spieler 1").slice(0, 16); }
+function toName(v, s) {
+  if (s === v.me) return toMyName();
+  const p = v.pl && v.pl[s]; if (p) return frFriend(p.id) ? nickOf(p.id) : p.code;
+  const c = TO_CPU[v.cls][(v.cn && v.cn[s]) || 0]; return "🤖 " + c[0];
+}
+function toLook(v, s) {
+  if (v.cn && v.cn[s] != null && !(v.hu || []).includes(s)) return carById(TO_CPU[v.cls][v.cn[s]][1]);
+  let c = null; for (const ph of v.res || []) if (ph[s] && ph[s].c) c = ph[s].c;
+  return carById(c || "cabrio");
+}
+function toBest(a) { return Math.max(0, ...(a || []).map(x => x || 0)); }
+function toR(v, i, s) { return (v.res[i] && v.res[i][s]) || { s: [] }; }
+// gleiche Wertung wie auf dem Server
+function toGroupStand(v, slots) {
+  const rows = slots.map(s => ({ s, pts: 0, sum: 0, b: [] }));
+  for (let k = 0; k < 3; k++) {
+    const bs = rows.map(r => toBest(toR(v, 0, r.s).s[k]));
+    rows.forEach((r, j) => { const better = bs.filter(x => x > bs[j]).length; r.pts += bs[j] > 0 ? slots.length - better : 0; r.sum = Math.round((r.sum + bs[j]) * 10) / 10; r.b[k] = bs[j]; });
+  }
+  return rows.sort((a, b) => b.pts - a.pts || b.sum - a.sum || slots.indexOf(a.s) - slots.indexOf(b.s));
+}
+function toDuel(v, i, a, b) {
+  const sa = [...(toR(v, i, a).s[0] || [])].sort((x, y) => y - x), sb = [...(toR(v, i, b).s[0] || [])].sort((x, y) => y - x);
+  for (let j = 0; j < TO_SHOTS; j++) { const x = sa[j] || 0, y = sb[j] || 0; if (x !== y) return x > y ? a : b; }
+  return a;
+}
+function toCur(v) { return v.end || !v.start ? -1 : v.ph.length - 1; }
+function toNeed(v, i) { return toPhases(v)[i] === "grp" ? (v.hu || []) : ((v.ko && v.ko[i]) || []).flat().filter(s => (v.hu || []).includes(s)); }
+function toDoneMe(v, i) { const r = toR(v, i, v.me), n = toPhases(v)[i] === "grp" ? 3 : 1; return r.s.length >= n && r.s.slice(0, n).every(a => a && a.length >= TO_SHOTS) && !r.p; }
+function toLeft(ms) {
+  if (ms <= 0) return "gleich";
+  const h = Math.floor(ms / 3600e3), m = Math.floor((ms % 3600e3) / 60e3);
+  return h ? h + " Std. " + m + " Min." : m + " Min.";
+}
+function toTitle(x) { const c = GP_CLS[x.cls]; return "🏆 " + c.e + " " + c.n + " · " + x.sz + " Spieler"; }
+// ---- Liste und Hinweis im Menü ----
+async function tourSync(force) {
+  if (!FR_API || tour.busy || (!force && Date.now() - tour.at < 20000)) return;
+  tour.busy = true; const r = await frCall("tl"); tour.busy = false;
+  if (r.err) return;
+  tour.at = Date.now(); tour.skew = (r.now || Date.now()) - Date.now();
+  tour.list = Array.isArray(r.l) ? r.l : [];
+  for (const x of tour.list) if (x.act === "inv" && !tour.toasted[x.id]) { tour.toasted[x.id] = 1; if (game.state === "menu") toast("🏆 " + nickOf(x.from) + " lädt dich zu einem Turnier ein!"); }
+  tourBadge();
+  if (!document.getElementById("ovTour").hidden) tourRenderList();
+}
+function tourTodo() { const tc = garage.tc || []; return tour.list.filter(x => x.act === "inv" || x.act === "play" || (x.act === "end" && !tc.includes(x.id))).length; }
+function tourBadge() { const b = document.getElementById("menuTour"), n = tourTodo(); b.classList.toggle("to-new", n > 0); b.dataset.n = n; }
+function tourOpen() {
+  audio(); game.state = "menu"; showOv("ovTour"); document.getElementById("toBack").focus({ preventScroll: true });
+  const off = !FR_API; document.getElementById("toOff").hidden = !off; document.getElementById("toMain").hidden = off;
+  if (off) return;
+  tourRenderNew(); tourRenderList(); tourSync(true);
+  if (!fr.loaded) frSync();
+}
+function tourRenderList() {
+  const box = document.getElementById("toList"); box.textContent = "";
+  if (!tour.list.length) { box.append(frEl("p", "note", tour.at ? "Noch kein Turnier. Unten kannst du eins starten!" : "Lade …")); return; }
+  const now = Date.now() + (tour.skew || 0), tc = garage.tc || [];
+  for (const x of tour.list) {
+    let sub = "";
+    if (x.act === "inv") sub = "📨 Einladung von " + nickOf(x.from) + " · antworten!";
+    else if (x.act === "wait0") sub = "⏳ Warte auf Zusagen · Start spätestens in " + toLeft(x.dl - now);
+    else if (x.act === "end") sub = (x.rank >= 0 ? (["🥇 Sieger!", "🥈 Platz 2", "🥉 Platz 3"][x.rank] || "Platz " + (x.rank + 1)) : "Beendet") + (tc.includes(x.id) ? "" : " · 🎁 Siegerehrung ansehen!");
+    else {
+      const ph = TO_PHN[(x.sz === 8 ? ["grp", "semi", "fin"] : ["grp", "fin"])[x.ph]] || "Turnier";
+      sub = ph + (x.act === "play" ? " · ▶ Du bist dran! Noch " + toLeft(x.dl - now) : x.act === "out" ? " · du bist ausgeschieden, schau zu" : " · warte auf die anderen (höchstens " + toLeft(x.dl - now) + ")");
+      if (x.act === "wait" && x.ph < 0) sub = "✓ Zugesagt · Start spätestens in " + toLeft(x.dl - now);
+    }
+    const b = frBtn("", "ghost to-item" + (x.act === "play" || x.act === "inv" ? " hot" : ""), () => tourOpenD(x.id));
+    b.append(frEl("b", null, toTitle(x)), frEl("small", null, sub)); box.append(b);
+  }
+}
+function tourRenderNew() {
+  const S = tour.sel;
+  document.querySelectorAll("#toSz button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === S.sz));
+  document.querySelectorAll("#toCls button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === S.cls));
+  document.getElementById("toClsInfo").textContent = toCapTxt(S.cls) + " Computer-Spieler fahren wie im Grand Prix " + GP_CLS[S.cls].n + ".";
+  const fl = (fr && fr.list || []).filter(x => x.st === "ok"), box = document.getElementById("toFr"); box.textContent = "";
+  S.fr = S.fr.filter(id => fl.some(x => x.id === id)).slice(0, S.sz - 1);
+  document.getElementById("toCnt").textContent = S.fr.length + " von höchstens " + (S.sz - 1);
+  if (!fl.length) box.append(frEl("p", "note", fr && fr.loaded ? "Du hast noch keine Freunde. Füge sie unter „👫 Freunde“ mit ihrem Freundescode hinzu." : "Lade Freunde …"));
+  for (const f of fl) {
+    const on = S.fr.includes(f.id), b = frBtn((on ? "✓ " : "") + nickOf(f.id), "ghost to-fr-b", () => {
+      if (on) S.fr = S.fr.filter(x => x !== f.id); else if (S.fr.length < S.sz - 1) S.fr.push(f.id); else { document.getElementById("toMsg").textContent = "Bei " + S.sz + " Spielern kannst du höchstens " + (S.sz - 1) + " Freunde einladen."; return; }
+      document.getElementById("toMsg").textContent = ""; tourRenderNew();
+    });
+    b.setAttribute("aria-pressed", on); box.append(b);
+  }
+  const go = document.getElementById("toCreate"); go.disabled = !S.fr.length;
+  go.textContent = S.fr.length ? "📨 " + S.fr.length + (S.fr.length === 1 ? " Freund" : " Freunde") + " einladen" + (S.sz - 1 - S.fr.length ? " (+" + (S.sz - 1 - S.fr.length) + " Computer)" : "") : "Erst Freunde auswählen";
+}
+document.querySelectorAll("#toSz button").forEach(b => b.addEventListener("click", () => { tour.sel.sz = +b.dataset.v; try { localStorage.setItem("gf-tsel", JSON.stringify(tour.sel)); } catch {} tourRenderNew(); }));
+document.querySelectorAll("#toCls button").forEach(b => b.addEventListener("click", () => { tour.sel.cls = +b.dataset.v; try { localStorage.setItem("gf-tsel", JSON.stringify(tour.sel)); } catch {} tourRenderNew(); }));
+document.getElementById("toCreate").addEventListener("click", async () => {
+  const S = tour.sel, m = document.getElementById("toMsg"); if (!S.fr.length) return;
+  m.textContent = "Lade ein …";
+  const r = await frCall("tnew", { sz: S.sz, cls: S.cls, fr: S.fr });
+  if (r.err) { m.textContent = r.err === "off" ? "Keine Verbindung zum Server." : r.err; return; }
+  m.textContent = "Einladungen verschickt!"; S.fr = []; tourRenderNew(); await tourSync(true); tourOpenD(r.t);
+});
+document.getElementById("menuTour").addEventListener("click", tourOpen);
+document.getElementById("toBack").addEventListener("click", goMenu);
+// ---- Turnier-Ansicht ----
+async function tourOpenD(id, keep) {
+  if (!keep) { tour.v = null; document.getElementById("tdBody").textContent = ""; document.getElementById("tdActs").textContent = ""; document.getElementById("tdState").textContent = "Lade …"; document.getElementById("tdTitle").textContent = "🏆 Turnier"; }
+  showOv("ovTourD"); document.getElementById("tdBack").focus({ preventScroll: true });
+  const v = await frCall("tget", { t: id });
+  if (document.getElementById("ovTourD").hidden) return;
+  if (v.err) { document.getElementById("tdState").textContent = v.err === "off" ? "Keine Verbindung zum Server." : v.err; return; }
+  tour.v = v; tour.vat = Date.now();
+  // abgebrochener Schuss (App zu, während das Auto fuhr) zählt als 0 m
+  const i = toCur(v), r = i >= 0 ? toR(v, i, v.me) : null;
+  if (r && Array.isArray(r.p) && !game.tour) { await frCall("tshot", { t: id, i, k: r.p[0], r: r.p[1], d: 0 }); return tourOpenD(id, true); }
+  tourRenderD(v);
+  if (v.end && !(garage.tc || []).includes(v.id)) tourCeremony(v);
+  clearInterval(tour.timer); tour.timer = setInterval(() => { if (document.getElementById("ovTourD").hidden || !tour.v) { clearInterval(tour.timer); return; } tourOpenD(tour.v.id, true); }, 25000);
+}
+function toCarSel(v) {
+  const sel = frEl("select"); sel.id = "tdCar";
+  const keep = whoCar();
+  for (const cr of ALL_CARS) if (garage.owned.includes(cr.id) && toCarOk(cr.id, v.cls)) { const o = frEl("option", null, cr.name + (upsOf(cr.id).some(x => x) ? " (+" + upsOf(cr.id).reduce((a, x) => a + x, 0) + ")" : "")); o.value = cr.id; sel.append(o); }
+  if ([...sel.options].some(o => o.value === keep)) sel.value = keep; else if (sel.options.length) sel.value = sel.options[sel.options.length - 1].value;
+  return sel;
+}
+function tourRenderD(v) {
+  const ph = toPhases(v), cur = toCur(v), now = (v.now || Date.now()) + (Date.now() - tour.vat);
+  document.getElementById("tdTitle").textContent = toTitle(v);
+  const st = document.getElementById("tdState"), acts = document.getElementById("tdActs"), body = document.getElementById("tdBody");
+  acts.textContent = ""; body.textContent = "";
+  if (!v.start) {
+    const left = toLeft(v.at + 86400e3 - now);
+    if (v.me === 0) {
+      st.textContent = "Warte auf Zusagen. Spätestens in " + left + " geht es los. Wer bis dahin nicht zugesagt hat, wird durch Computer-Spieler ersetzt.";
+      acts.append(frBtn("▶ Jetzt starten", "btn", async () => { st.textContent = "Starte …"; const r = await frCall("tgo", { t: v.id }); if (r.err) { st.textContent = r.err; return; } tourSync(true); tourOpenD(v.id, true); }),
+        frSure("Turnier absagen", async () => { await frCall("tdel", { t: v.id }); await tourSync(true); tourOpen(); }));
+    } else if (!v.acc || v.acc[v.me] !== 1) {
+      st.textContent = nickOf(v.by) + " lädt dich zu diesem Turnier ein. " + toCapTxt(v.cls) + " Jede Runde hat einen Tag Zeit.";
+      acts.append(frBtn("✓ Mitmachen", "btn", async () => { const r = await frCall("tans", { t: v.id, v: 1 }); if (r.err) { st.textContent = r.err; return; } tourSync(true); tourOpenD(v.id, true); }),
+        frBtn("Nein danke", "ghost", async () => { await frCall("tans", { t: v.id, v: 0 }); await tourSync(true); tourOpen(); }));
+    } else st.textContent = "Du bist dabei! Es geht los, sobald alle geantwortet haben, spätestens in " + left;
+    body.append(frEl("h3", "gp-h", "Eingeladen"));
+    const tb = frEl("table", "gp-tab");
+    v.sl_n = v.sz;
+    for (let s = 0; s < v.sz; s++) {
+      if (!v.pl[s]) continue;
+      const tr = tb.insertRow(); if (s === v.me) tr.className = "me";
+      tr.insertCell().textContent = toName(v, s);
+      tr.insertCell().textContent = s === 0 ? "lädt ein" : v.acc && v.acc[s] === 1 ? "✓ dabei" : v.acc && v.acc[s] === 0 ? "✗ abgesagt" : "⏳ antwortet noch";
+    }
+    body.append(tb, frEl("p", "note", "Freie Plätze fahren Computer-Spieler (" + GP_CLS[v.cls].e + " " + GP_CLS[v.cls].n + "). " + toCapTxt(v.cls)));
+    return;
+  }
+  // Was muss ich tun?
+  if (cur >= 0) {
+    const need = toNeed(v, cur).includes(v.me), dl = v.ph[cur] + 86400e3, phn = TO_PHN[ph[cur]];
+    if (need && !toDoneMe(v, cur)) {
+      const r = toR(v, cur, v.me), n = ph[cur] === "grp" ? 3 : 1;
+      let k = 0; while (k < n - 1 && r.s[k] && r.s[k].length >= TO_SHOTS) k++;
+      const done = (r.s[k] || []).length, tr = v.tr[cur][k];
+      let what = ph[cur] === "grp" ? "Strecke " + (k + 1) + " von 3" : phn;
+      if (ph[cur] !== "grp") { const m = v.ko[cur].find(x => x.includes(v.me)), o = m[0] === v.me ? m[1] : m[0]; what += (cur === ph.length - 1 && v.ko[cur].indexOf(m) === 1 ? " (Spiel um Platz 3)" : "") + " gegen " + toName(v, o); }
+      st.textContent = "Du bist dran: " + what + ". Noch " + toLeft(dl - now) + " Zeit. Jeder Schuss zählt, der weiteste gewinnt.";
+      const lab = frEl("label", "note to-car", "Dein Auto "); const sel = toCarSel(v); lab.append(sel);
+      if (!sel.options.length) { acts.append(frEl("p", "note", "Du hast kein Auto für diese Klasse.")); }
+      else acts.append(lab, frBtn("▶ " + (done ? "Weiterfahren: Schuss " + (done + 1) + " von 3" : "Losfahren: 3 Schüsse") + " · " + levelLabel(tr.lv), "btn", () => tourPlay(v, cur, k, sel.value)));
+    } else if (need) st.textContent = "Du bist mit dieser Runde fertig. Die nächste Runde beginnt, sobald alle gefahren sind, spätestens in " + toLeft(dl - now) + ".";
+    else st.textContent = phn + " läuft" + ((v.hu || []).includes(v.me) && cur > 0 ? ". Du bist leider ausgeschieden, kannst aber zuschauen." : ".") + " Spätestens in " + toLeft(dl - now) + " geht es weiter.";
+  } else if (v.end) {
+    const pl = v.rank.indexOf(v.me);
+    st.textContent = "Das Turnier ist vorbei. " + (pl === 0 ? "🏆 Du hast gewonnen!" : "Du bist " + (pl + 1) + ". geworden.");
+    acts.append(frBtn("🏆 Siegerehrung ansehen", "btn", () => tourCeremony(v)));
+  }
+  // Endstand
+  if (v.end) {
+    body.append(frEl("h3", "gp-h", "Endstand"));
+    const tb = frEl("table", "gp-tab");
+    v.rank.forEach((s, j) => { const tr = tb.insertRow(); if (s === v.me) tr.className = "me"; tr.insertCell().textContent = (["🥇", "🥈", "🥉"][j] || (j + 1) + "."); tr.insertCell().textContent = toName(v, s); });
+    body.append(tb);
+  }
+  // K.-o.-Runden (neueste zuerst)
+  for (let i = ph.length - 1; i >= 1; i--) {
+    if (!v.ph[i]) continue;
+    const closed = i < cur || cur < 0, ms = v.ko[i] || [];
+    body.append(frEl("h3", "gp-h", TO_PHN[ph[i]] + " · " + levelLabel(v.tr[i][0].lv)));
+    ms.forEach((m, j) => {
+      const box = frEl("div", "to-match"), w = closed ? toDuel(v, i, m[0], m[1]) : -1;
+      if (ph[i] === "fin") box.append(frEl("small", null, j === 0 ? "🏆 Finale" : "🥉 Spiel um Platz 3"));
+      for (const s of m) {
+        const r = toR(v, i, s), a = r.s[0] || [], row = frEl("div", "to-mrow" + (s === w ? " win" : "") + (s === v.me ? " me" : ""));
+        const dot = frEl("span", "dot"); dot.style.background = toLook(v, s).body || "#999";
+        const nm = frEl("span", null); nm.append(dot, document.createTextNode(toName(v, s) + (s === w ? " ✓" : "")));
+        row.append(nm, frEl("span", null, a.length ? fmt(toBest(a)) + " m" + (a.length < TO_SHOTS && !closed ? " (" + a.length + "/3)" : "") + (r.e ? " 🤖" : "") : closed ? "–" : "fährt noch"));
+        box.append(row);
+      }
+      body.append(box);
+    });
+  }
+  // Vorrunde
+  const one = v.g.length === 1, nq = v.sz === 8 ? 4 : 2;
+  body.append(frEl("h3", "gp-h", one && v.sz === 8 ? "Vorrunde · Gesamttabelle" : "Vorrunde"));
+  body.append(frEl("p", "note", "Strecken: " + v.tr[0].map((t, k) => (k + 1) + ". " + levelLabel(t.lv)).join(" · ") + ". Pro Strecke zählt der weiteste von 3 Schüssen. Punkte je Strecke: " + (one && v.sz === 8 ? "8 für den Weitesten bis 1 für den Letzten" : "4, 3, 2, 1") + ". Weiten in Metern, * = Ersatzfahrer." + (v.sz === 8 ? (one ? " Die besten 4 kommen ins Halbfinale: 1. gegen 4. und 2. gegen 3." : " Die ersten zwei jeder Gruppe kommen ins Halbfinale.") : " Platz 1 und 2 fahren das Finale, Platz 3 und 4 um Platz 3.")));
+  v.g.forEach((gs, gi) => {
+    if (v.g.length > 1) body.append(frEl("p", "to-gh", "Gruppe " + "AB"[gi]));
+    const tb = frEl("table", "gp-tab to-grp"), hd = tb.insertRow(); hd.className = "hd";
+    for (const h of ["", "Spieler", "S1", "S2", "S3", "Pkt."]) hd.insertCell().textContent = h;
+    toGroupStand(v, gs).forEach((row, j) => {
+      const tr = tb.insertRow(); tr.className = (row.s === v.me ? "me" : "") + (one && j === nq - 1 ? " cut" : "");
+      tr.insertCell().textContent = (j + 1) + ".";
+      const c1 = tr.insertCell(), dot = frEl("span", "dot"); dot.style.background = toLook(v, row.s).body || "#999"; c1.append(dot, document.createTextNode(toName(v, row.s)));
+      const r = toR(v, 0, row.s);
+      for (let k = 0; k < 3; k++) { const a = r.s[k] || []; tr.insertCell().textContent = a.length ? Math.round(toBest(a)) + (r.e && r.e[k] ? "*" : "") : "–"; }
+      tr.insertCell().textContent = row.pts;
+    });
+    body.append(tb);
+  });
+}
+document.getElementById("tdBack").addEventListener("click", () => { clearInterval(tour.timer); tourOpen(); });
+// ---- Fahren ----
+function tourPlay(v, i, k, car) {
+  const tr = v.tr[i][k], r = toR(v, i, v.me), done = (r.s[k] || []).slice();
+  if (!toCarOk(car, v.cls) || !garage.owned.includes(car)) car = "cabrio";
+  clearInterval(tour.timer);
+  game.players = [{ name: toMyName(), color: PCOL[0], shots: done.slice(), dist: [], car, tempo: +document.getElementById("t1").value || 1 }];
+  game.rounds = TO_SHOTS; game.mode = "far"; game.level = tr.lv; game.daily = null; game.testDrive = false; game.chal = null; game.online = null; game.gp = null;
+  game.tour = { id: v.id, v, i, k, sd: tr.sd, car, ghost: null, send: Promise.resolve() };
+  game.round = Math.min(TO_SHOTS - 1, done.length); game.turn = 0; game.seed = tr.sd;
+  audio(); chalStart(); showOv(null); startTurn();
+  toast("🏆 " + (toPhases(v)[i] === "grp" ? "Vorrunde · Strecke " + (k + 1) + " von 3" : TO_PHN[toPhases(v)[i]]) + " · Schuss " + (game.round + 1) + " von 3");
+  tourGhostLoad(game.tour);
+}
+// Geisterauto: in der Vorrunde der Beste auf dieser Strecke, im K.-o. der Gegner
+async function tourGhostLoad(T) {
+  const v = T.v, ph = toPhases(v)[T.i];
+  let s = -1;
+  if (ph === "grp") { let best = 0; for (const o of v.g.find(g => g.includes(v.me)) || []) { if (o === v.me) continue; const b = toBest(toR(v, 0, o).s[T.k]); if (b > best) { best = b; s = o; } } }
+  else { const m = (v.ko[T.i] || []).find(x => x.includes(v.me)); if (m) s = m[0] === v.me ? m[1] : m[0]; }
+  if (s < 0) return;
+  const d = toBest(toR(v, T.i, s).s[T.k]), nm = toName(v, s); if (!(d > 0)) return;
+  let g = null;
+  if ((v.hu || []).includes(s) && !toR(v, T.i, s).e) {
+    const r = await frCall("tgh", { t: v.id, i: T.i, s, k: T.k });
+    if (r && r.y) { const p = duGhostDec(r); if (p) g = { d: r.d, p, n: nm, lbl: nm + " · " + fmt(r.d) + " m" }; }
+  } else g = { d, p: gpTraj(d, gpRand(v.id.length * 977 + s * 131 + T.k)), n: nm, lbl: nm + " · " + fmt(d) + " m" };
+  if (!g || game.tour !== T) return;
+  T.ghost = g; if (game.state === "aim") ghostData = g;
+}
+function tourPre() {
+  const T = game.tour; if (!T) return;
+  const r = game.round;
+  T.send = T.send.then(() => frCall("tshot", { t: T.id, i: T.i, k: T.k, r, pre: 1, c: T.car }));
+}
+function tourShot(d, ex) {
+  const T = game.tour; if (!T) return;
+  document.getElementById("duShare").hidden = true;
+  const r = game.round, enc = ghostRec.length >= 5 ? duGhostEnc(ghostRec) : { y: "", z: "" };
+  const send = async k => { const res = await frCall("tshot", { t: T.id, i: T.i, k: T.k, r, d, y: enc.y, z: enc.z, c: T.car }); if (res.err && res.err !== "off" && /vorbei|nicht mit|ungültig/.test(res.err)) { toast("🏆 " + res.err); return; } if (res.err && k < 6) { await new Promise(rs => setTimeout(rs, 2000)); return send(k + 1); } if (res.v) T.v = res.v; };
+  T.send = T.send.then(() => send(0));
+  if (ex) ex.textContent += " · 🏆 Turnier: Schuss " + (r + 1) + " von 3 gezählt";
+}
+async function tourGameEnd() {
+  const T = game.tour; game.state = "final";
+  const me = game.players[0], best = toBest(me.shots);
+  if (best > 0 && !isCustom(game.level)) saveScore({ name: me.name, car: me.car, meters: best });
+  showOv("ovTourD"); document.getElementById("tdState").textContent = "Speichere …";
+  await T.send; game.tour = null; tour.at = 0; tourSync(true);
+  tourOpenD(T.id, true);
+}
+// ---- Siegerehrung ----
+function tourCeremony(v) {
+  const top = v.rank.slice(0, 4), myPl = v.rank.indexOf(v.me), cl = GP_CLS[v.cls];
+  const st = top.map(s => ({ n: toName(v, s), me: s === v.me, look: toLook(v, s) }));
+  document.getElementById("teTitle").textContent = "Siegerehrung · " + toTitle(v).slice(2);
+  document.getElementById("teMsg").textContent = myPl === 0 ? "🏆 Du hast das Turnier gewonnen!" : myPl < 3 ? "Super, Platz " + (myPl + 1) + " auf dem Treppchen!" : "Platz " + (myPl + 1) + ". Beim nächsten Turnier klappt es mit dem Treppchen!";
+  const lab = v.sz === 8 ? ["Turniersieger", "Finale", "Spiel um Platz 3", "Spiel um Platz 3", "Vorrunde", "Vorrunde", "Vorrunde", "Vorrunde"] : ["Turniersieger", "Finale", "Spiel um Platz 3", "Spiel um Platz 3"];
+  gpTable(document.getElementById("teTab"), v.rank.map((s, j) => ({ n: toName(v, s), me: s === v.me, look: toLook(v, s), lab: lab[j] })), [r => r.lab]);
+  const rew = document.getElementById("teRew"); rew.textContent = "";
+  const add = (t, c) => { const p = frEl("p", c, t); rew.append(p); };
+  const tc = garage.tc || (garage.tc = []);
+  if (!tc.includes(v.id)) {
+    tc.unshift(v.id); garage.tc = tc.slice(0, 40);
+    const coins = Math.round(cl.c * 2 * ([1, 0.5, 0.3, 0.15][myPl] || 0.1));
+    garage.coins += coins; add("+" + coins + " Münzen für Platz " + (myPl + 1));
+    if (myPl === 0) {
+      const S = scG(); S.p = Math.min(99, S.p + 1); add("🎁 Ein Sticker-Pack für den Turniersieg!", "secret");
+      const c = garage.alb.c; c.tw = (c.tw || 0) + 1; add("🏆 Turniersiege bisher: " + c.tw, "secret");
+      scBadge();
+    }
+    saveGarage(); updateCoinUI(); tourBadge();
+  } else add("Die Preise hast du schon bekommen.");
+  showOv("ovTourEnd"); document.getElementById("teBack").focus({ preventScroll: true });
+  if (myPl < 3) fanfare(); else jingle(false);
+  gpStartAnim(st, "teCv");
+}
+document.getElementById("teBack").addEventListener("click", () => { gpStopAnim(); if (tour.v) tourOpenD(tour.v.id, true); else tourOpen(); });
+document.getElementById("teMenu").addEventListener("click", goMenu);
+
 // Siegerehrung
 let gpAnim = null;
 function gpStopAnim() { if (gpAnim) { cancelAnimationFrame(gpAnim.raf); gpAnim = null; } }
@@ -7735,13 +8200,13 @@ function gpCeremony() {
   saveGarage(); updateCoinUI();
   document.getElementById("gpFilm").hidden = !(G.clips && G.clips.length);
   document.getElementById("gpSave").hidden = !rpVideo; document.getElementById("gpMsg").hidden = true;
-  showOv("ovGPEnd"); document.getElementById("gpAgain").focus();
+  showOv("ovGPEnd"); document.getElementById("gpAgain").focus({ preventScroll: true });
   if (myPl < 3) fanfare(); else jingle(false);
   G.st = st; gpStartAnim(st);
 }
-function gpStartAnim(st) {
+function gpStartAnim(st, cid) {
   gpStopAnim();
-  const cvs = document.getElementById("gpCv"), g = cvs.getContext("2d"), Wc = 360, Hc = 200, dp = Math.min(2, window.devicePixelRatio || 1);
+  const cvs = document.getElementById(cid || "gpCv"), g = cvs.getContext("2d"), Wc = 360, Hc = 200, dp = Math.min(2, window.devicePixelRatio || 1);
   cvs.width = Wc * dp; cvs.height = Hc * dp;
   const spots = [{ x: 180, top: 100 }, { x: 95, top: 128 }, { x: 265, top: 146 }, { x: 322, top: 178 }];
   const conf = [], cols = ["#e0402f", "#ffd23f", "#2c6cd6", "#2f9e44", "#ff7ac0", "#ffffff"];
@@ -7775,7 +8240,7 @@ function gpStartAnim(st) {
     if (t > 3.0) { g.font = "40px serif"; g.textAlign = "center"; g.fillText("🏆", spots[0].x + 62, 70 + Math.sin(t * 3) * 4); }
     if (t > 2.9 && conf.length < 160) for (let i = 0; i < 4; i++) conf.push({ x: Math.random() * Wc, y: -10, vx: (Math.random() - 0.5) * 40, vy: 40 + Math.random() * 60, r: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] });
     for (const p of conf) { p.x += p.vx / 60; p.y += p.vy / 60; p.r += 0.15; if (p.y > Hc + 10) { p.y = -10; p.x = Math.random() * Wc; } g.fillStyle = p.c; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillRect(-3, -1.5, 6, 3); g.restore(); }
-    if (document.getElementById("ovGPEnd").hidden) { gpStopAnim(); return; }
+    if (document.getElementById("ovGPEnd").hidden && document.getElementById("ovTourEnd").hidden) { gpStopAnim(); return; }
     A.raf = requestAnimationFrame(frame);
   };
   A.raf = requestAnimationFrame(frame);
@@ -7887,7 +8352,7 @@ function filmStop() {
   const G = game.gp; if (G) G.cpu.forEach((c, j) => { c.cur = R.cpu0[j]; });
   setMusic("menu");
   if (R.after) { R.after(); return; }
-  showOv("ovGPEnd"); document.getElementById("gpAgain").focus(); gpStartAnim(R.st);
+  showOv("ovGPEnd"); document.getElementById("gpAgain").focus({ preventScroll: true }); gpStartAnim(R.st);
 }
 function filmOverlay() {
   const R = rp, w = cssW, h = cssH, bar = Math.round(h * 0.075);
@@ -8124,7 +8589,7 @@ function scRender() {
   inf.append(b, sp, sm);
 }
 let scFrom = null;
-function openColl() { audio(); scFrom = null; scSelI = null; scDupMode = false; scRender(); showOv("ovColl"); document.getElementById("scBack").focus(); }
+function openColl() { audio(); scFrom = null; scSelI = null; scDupMode = false; scRender(); showOv("ovColl"); document.getElementById("scBack").focus({ preventScroll: true }); }
 document.getElementById("menuColl").addEventListener("click", openColl);
 document.getElementById("scBack").addEventListener("click", goMenu);
 document.getElementById("scDup").addEventListener("click", () => { scDupMode = !scDupMode; scSelI = null; scRender(); });
@@ -8143,7 +8608,7 @@ function scOpenPack(from) {
   document.getElementById("pkMsg").textContent = "";
   for (const id of ["pkNext", "pkAlbum", "pkDone"]) document.getElementById(id).hidden = true;
   pack.addEventListener("click", scRip, { once: true });
-  showOv("ovPack"); pack.focus();
+  showOv("ovPack"); pack.focus({ preventScroll: true });
 }
 function scRip() {
   const S = scG(); if (S.p <= 0) return;
@@ -8177,16 +8642,16 @@ function scRip() {
       const nx = document.getElementById("pkNext"); nx.hidden = !left; nx.textContent = "🎁 Nächstes Pack öffnen (" + left + ")";
       document.getElementById("pkAlbum").hidden = scFrom === "ovColl"; document.getElementById("pkDone").hidden = false;
       document.getElementById("pkTitle").textContent = "🎁 Sticker-Pack";
-      (left ? nx : document.getElementById("pkDone")).focus();
+      (left ? nx : document.getElementById("pkDone")).focus({ preventScroll: true });
       if (out.length) setTimeout(fanfare, 200);
     }, 450 + 3 * 650);
   }, 600);
 }
 document.getElementById("pkNext").addEventListener("click", () => scOpenPack(scFrom));
-document.getElementById("pkAlbum").addEventListener("click", () => { scSelI = null; scRender(); showOv("ovColl"); scFrom = null; document.getElementById("scBack").focus(); });
+document.getElementById("pkAlbum").addEventListener("click", () => { scSelI = null; scRender(); showOv("ovColl"); scFrom = null; document.getElementById("scBack").focus({ preventScroll: true }); });
 document.getElementById("pkDone").addEventListener("click", () => {
-  if (scFrom === "ovResult" && game.state === "done") { scResBtn(); showOv("ovResult"); document.getElementById("next").focus(); return; }
-  if (scFrom === "ovColl" || game.state === "menu" || game.state === "setup") { scRender(); showOv("ovColl"); document.getElementById("scBack").focus(); return; }
+  if (scFrom === "ovResult" && game.state === "done") { scResBtn(); showOv("ovResult"); document.getElementById("next").focus({ preventScroll: true }); return; }
+  if (scFrom === "ovColl" || game.state === "menu" || game.state === "setup") { scRender(); showOv("ovColl"); document.getElementById("scBack").focus({ preventScroll: true }); return; }
   goMenu();
 });
 function scResBtn() { const b = document.getElementById("scOpen"), p = scG().p; b.hidden = !p; b.textContent = "🎁\n" + (p > 1 ? p + " Packs öffnen" : "Pack öffnen"); }
@@ -8435,6 +8900,185 @@ function frame(now) {
   if (rp) rpOverlay();
   requestAnimationFrame(frame);
 }
+
+// ---------- Feedback: Fehler melden, Wünsche, Bewertung ----------
+// Kinderschutz: Kinder wählen nur aus festen Listen. Eigener Text nur nach Eltern-Prüfung.
+// Die Meldung geht nur an den Entwickler (Server und GitHub-Issues), nie an andere Spieler.
+const FB_AREA = [["🎮", "Steuerung"], ["🛣️", "Strecken & Welten"], ["🚗", "Autos & Garage"], ["🏁", "Grand Prix"], ["🏆", "Turnier"], ["👥", "Freunde & Online"], ["⭐", "Sticker & Album"], ["🔨", "Strecken bauen"], ["📱", "Anzeige & Knöpfe"], ["❓", "Etwas anderes"]];
+const FB_BUG = [["💥", "Spiel hängt oder stürzt ab"], ["👆", "Ein Knopf geht nicht"], ["🚗", "Auto bleibt stecken oder fährt komisch"], ["😓", "Zu schwer"], ["😴", "Zu leicht"], ["🪙", "Münzen, Sticker oder Autos fehlen"], ["🎨", "Sieht falsch aus"], ["🐌", "Ruckelt oder ist langsam"], ["🔇", "Ton stimmt nicht"], ["❓", "Etwas anderes"]];
+const FB_WISH = [["🚗", "Mehr Autos"], ["🌍", "Mehr Welten und Strecken"], ["🎲", "Neue Spielart"], ["🎁", "Mehr Belohnungen"], ["👥", "Mehr mit Freunden"], ["💪", "Schwerer"], ["🙂", "Leichter"], ["🎨", "Schönere Grafik"], ["🎵", "Mehr Musik und Töne"], ["❓", "Etwas anderes"]];
+const FB_FUN = [["🚀", "Weit schießen"], ["🔧", "Autos verbessern"], ["⭐", "Sticker sammeln"], ["🏁", "Grand Prix"], ["🏆", "Turniere"], ["👥", "Mit Freunden spielen"], ["🔨", "Strecken bauen"], ["🌍", "Neue Welten entdecken"]];
+let fb = null, fbFrom = "ovMenu", fbAdult = false, fbGate = null;
+function fbCtx() {
+  const ua = navigator.userAgent || "", touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || touchMac ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android-Handy" : "Android-Tablet") : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "?";
+  const br = /SamsungBrowser/.test(ua) ? "Samsung" : /Edg\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "?";
+  let pwa = false; try { pwa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch {}
+  const c = { v: newsCur(), os, br, pwa, w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1, steer: opts.steer, cam: opts.cam, fx: opts.fx, tempo: String(opts.tempo), curve: opts.curve !== false, state: game.state, mode: game.mode || "", lv: curLevel };
+  try { c.car = savedCars[0]; c.cars = garage.owned.length; c.worlds = garage.worlds.length; c.coins = garage.coins; c.gp = !!game.gp; c.tour = !!game.tour; c.admin = ADMIN.on; c.lang = navigator.language || ""; } catch {}
+  return c;
+}
+async function fbPost(p) {
+  if (!FR_API) return false;
+  const d = frDev();
+  try {
+    const r = await fetch(FR_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ a: "fb", id: d.id, sk: d.sk, fb: p }) });
+    return r.ok || r.status === 429 || r.status === 400;   // 400/429: nicht nochmal schicken
+  } catch { return false; }
+}
+function fbQGet() { try { const a = JSON.parse(localStorage.getItem("gf-fbq") || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } }
+function fbQSet(a) { try { localStorage.setItem("gf-fbq", JSON.stringify(a.slice(-10))); } catch {} }
+async function fbSend(p) {
+  if (await fbPost(p)) return true;
+  const q = fbQGet(); q.push(p); fbQSet(q); return false;
+}
+let fbFlushing = false;
+async function fbFlush() {
+  if (fbFlushing || !FR_API || !navigator.onLine) return; fbFlushing = true;
+  try { let q = fbQGet(); while (q.length) { if (!(await fbPost(q[0]))) break; q.shift(); fbQSet(q); } } finally { fbFlushing = false; }
+}
+// Automatische Absturzberichte: nur technische Angaben, je Fehler einmal pro Sitzung, höchstens 3 pro Sitzung
+const fbCrashSent = new Set();
+errHook = e => {
+  const k = e.m + "|" + e.l; if (fbCrashSent.has(k) || fbCrashSent.size >= 3) return; fbCrashSent.add(k);
+  setTimeout(() => { try { fbSend({ k: "crash", v: newsCur(), ctx: fbCtx(), err: [Object.assign({ v: String(newsCur()) }, e)] }); } catch {} }, 1500);
+};
+for (const e of ERRLOG) errHook(e);
+function fbBtn(icon, text, fn, cls) { const b = document.createElement("button"); b.type = "button"; b.className = cls || "ghost"; b.textContent = icon + " " + text; b.addEventListener("click", fn); return b; }
+function fbOpen(from) {
+  fbFrom = from || "ovMenu"; fb = { k: null, ar: -1, w: -1, r: 0, fun: -1, tx: "", step: 0, sent: false };
+  const bk = document.getElementById("fbBack"); bk.textContent = fbFrom === "ovOpts" ? "Zurück zu den Optionen" : fbFrom === "ovNews" ? "Zurück" : "Zurück zum Menü";
+  fbRender(); showOv("ovFb");
+}
+function fbRender() {
+  const body = document.getElementById("fbBody"); body.textContent = "";
+  const q = t => { const p = document.createElement("p"); p.className = "fb-q"; p.textContent = t; body.append(p); };
+  const note = t => { const p = document.createElement("p"); p.className = "note"; p.textContent = t; body.append(p); };
+  const stepBack = to => { const b = document.createElement("button"); b.type = "button"; b.className = "fb-step"; b.textContent = "‹ Schritt zurück"; b.addEventListener("click", () => { Object.assign(fb, to); fbRender(); }); body.append(b); };
+  const grid = (list, pick) => { const g = document.createElement("div"); g.className = "fb-grid"; list.forEach(([i, t], k) => g.append(fbBtn(i, t, () => pick(k)))); body.append(g); };
+  if (fb.sent) {
+    q(fb.sent === "ok" ? "Danke! 💛 Deine Meldung ist angekommen." : "Danke! 💛 Deine Meldung wird verschickt, sobald Internet da ist.");
+    note("Damit wird das Spiel immer besser. Was sich geändert hat, siehst du nach einem Update im Fenster „Neu im Spiel“.");
+    body.append(fbBtn("💬", "Noch etwas melden", () => fbOpen(fbFrom)));
+    return;
+  }
+  if (!fb.k) {
+    q("Was möchtest du uns sagen?");
+    const w = document.createElement("div"); w.className = "fb-big";
+    const big = (icon, t, sub, k) => { const b = fbBtn(icon, t, () => { fb.k = k; fbRender(); }); const sm = document.createElement("small"); sm.textContent = sub; b.append(sm); w.append(b); };
+    big("🐞", "Etwas geht nicht", "Ein Fehler oder etwas funktioniert komisch", "bug");
+    big("💡", "Ich wünsche mir …", "Eine Idee, was es noch geben soll", "wish");
+    big("⭐", "So gefällt mir das Spiel", "Gib Sterne", "rate");
+    body.append(w);
+    note("Mitgeschickt werden nur Spielversion, Gerätetyp und Einstellungen, damit Fehler gefunden werden können. Kein Name, keine Freunde.");
+    return;
+  }
+  if (fb.k === "rate") {
+    if (!fb.r) {
+      q("Wie viele Sterne gibst du dem Spiel?");
+      const st = document.createElement("div"); st.className = "fb-stars";
+      for (let i = 1; i <= 5; i++) { const b = document.createElement("button"); b.type = "button"; b.textContent = "⭐"; b.setAttribute("aria-label", i + " Sterne"); b.addEventListener("pointerenter", () => [...st.children].forEach((x, j) => x.classList.toggle("on", j < i))); b.addEventListener("click", () => { fb.r = i; fbRender(); }); st.append(b); }
+      st.addEventListener("pointerleave", () => [...st.children].forEach(x => x.classList.remove("on")));
+      body.append(st); stepBack({ k: null }); return;
+    }
+    if (fb.fun < 0 && !fb.funSkip) {
+      q("Was macht dir am meisten Spaß?");
+      grid(FB_FUN, k => { fb.fun = k; fbRender(); });
+      body.append(fbBtn("⏭️", "Überspringen", () => { fb.funSkip = true; fbRender(); }));
+      stepBack({ r: 0 }); return;
+    }
+  } else {
+    if (fb.ar < 0) { q(fb.k === "bug" ? "Wo ist der Fehler?" : "Wofür ist dein Wunsch?"); grid(FB_AREA, k => { fb.ar = k; fbRender(); }); stepBack({ k: null }); return; }
+    if (fb.w < 0) { q(fb.k === "bug" ? "Was ist passiert?" : "Was wünschst du dir?"); grid(fb.k === "bug" ? FB_BUG : FB_WISH, k => { fb.w = k; fbRender(); }); stepBack({ ar: -1 }); return; }
+  }
+  // Zusammenfassung
+  q("Stimmt das so?");
+  const sum = document.createElement("div"); sum.className = "fb-sum";
+  const chip = t => { const s = document.createElement("span"); s.textContent = t; sum.append(s); };
+  if (fb.k === "rate") { chip("⭐".repeat(fb.r)); if (fb.fun >= 0) chip(FB_FUN[fb.fun].join(" ")); }
+  else { chip(fb.k === "bug" ? "🐞 Fehler" : "💡 Wunsch"); chip(FB_AREA[fb.ar].join(" ")); chip((fb.k === "bug" ? FB_BUG : FB_WISH)[fb.w].join(" ")); }
+  body.append(sum);
+  // Erwachsene: eigener Text
+  if (fbAdult || ADMIN.on) {
+    const l = document.createElement("label"); l.className = "note"; l.textContent = "👪 Text für Erwachsene (optional, geht nur an den Entwickler)";
+    const ta = document.createElement("textarea"); ta.id = "fbTx"; ta.maxLength = 1500; ta.value = fb.tx; ta.placeholder = fb.k === "bug" ? "Was genau ist passiert? Was hast du davor gemacht?" : fb.k === "wish" ? "Beschreibe die Idee möglichst genau." : "Was gefällt gut, was weniger?";
+    ta.addEventListener("input", () => { fb.tx = ta.value; });
+    body.append(l, ta);
+  } else if (fbGate) {
+    const p = document.createElement("p"); p.className = "note"; p.textContent = "Eltern-Prüfung: Wie viel ist " + fbGate.a + " × " + fbGate.b + "?";
+    const row = document.createElement("div"); row.className = "fb-gate";
+    const inp = document.createElement("input"); inp.type = "text"; inp.inputMode = "numeric"; inp.autocomplete = "off"; inp.setAttribute("aria-label", "Ergebnis");
+    const msg = document.createElement("span"); msg.className = "note";
+    const chk = () => { if (parseInt(inp.value, 10) === fbGate.a * fbGate.b) { fbAdult = true; fbGate = null; fbRender(); const t = document.getElementById("fbTx"); if (t) t.focus({ preventScroll: true }); } else { msg.textContent = "Leider falsch."; fbGate = { a: 12 + Math.floor(Math.random() * 28), b: 11 + Math.floor(Math.random() * 9) }; setTimeout(fbRender, 900); } };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") chk(); });
+    row.append(inp, fbBtn("✔", "Prüfen", chk), msg); body.append(p, row);
+  } else {
+    body.append(fbBtn("👪", "Für Erwachsene: eigenen Text dazuschreiben", () => { fbGate = { a: 12 + Math.floor(Math.random() * 28), b: 11 + Math.floor(Math.random() * 9) }; fbRender(); }));
+  }
+  const send = fbBtn("📨", "Abschicken", async () => {
+    send.disabled = true; send.textContent = "📨 Wird geschickt …";
+    const p = { k: fb.k, v: newsCur(), ctx: fbCtx(), err: ERRLOG.slice(-5).map(e => Object.assign({ v: String(newsCur()) }, e)) };
+    if (fb.k === "rate") { p.r = fb.r; if (fb.fun >= 0) p.fun = fb.fun; } else { p.ar = fb.ar; p.w = fb.w; }
+    if ((fbAdult || ADMIN.on) && fb.tx.trim()) p.tx = fb.tx.trim().slice(0, 1500);
+    const okk = await fbSend(p);
+    fb.sent = okk ? "ok" : "q"; fbRender();
+    try { okk ? ding() : null; } catch {}
+  }, "btn");
+  body.append(send);
+  stepBack(fb.k === "rate" ? (fb.fun >= 0 || fb.funSkip ? { fun: -1, funSkip: false } : { r: 0 }) : { w: -1 });
+}
+document.getElementById("fbBack").addEventListener("click", () => {
+  if (fbFrom === "ovOpts") { showOv("ovOpts"); document.getElementById("optFb").focus({ preventScroll: true }); }
+  else if (fbFrom === "ovNews") { showOv("ovNews"); }
+  else goMenu();
+});
+document.getElementById("optFb").addEventListener("click", () => fbOpen("ovOpts"));
+document.getElementById("newsFb").addEventListener("click", () => fbOpen("ovNews"));
+window.addEventListener("online", () => fbFlush());
+setTimeout(fbFlush, 4000);
+
+// ---------- Neuigkeiten (einmalig beim Start) ----------
+// Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
+const NEWS = [
+  { v: 67, i: "💬", t: "Feedback geben", d: "Unter Optionen → Feedback kannst du Fehler melden, dir etwas wünschen und das Spiel mit Sternen bewerten. Einfach antippen, ganz ohne Tippen!" },
+  { v: 65, i: "✕", t: "Schneller zurück", d: "Jedes Fenster hat oben rechts einen ✕-Knopf. Damit kommst du zurück, ohne nach unten zu scrollen. Fenster öffnen sich jetzt immer oben." },
+  { v: 64, i: "🎮", t: "Neue Grundeinstellung", d: "Neu ist: Kamera „Von hinten“ und Lenkung mit zwei Knöpfen ◀ ▶. Wer selbst schon etwas eingestellt hat, behält das. Umstellen kannst du jederzeit unter Optionen." },
+  { v: 62, i: "🏆", t: "Turniere mit Freunden", d: "Im Menü unter „🏆 Turnier“ lädst du Freunde zu einem Turnier mit 4 oder 8 Plätzen ein. Freie Plätze fahren Computerfahrer. Erst die Vorrunde mit Gesamttabelle auf 3 Strecken, dann Halbfinale und Finale. Für jede Runde hast du einen Tag Zeit. Wer gewinnt, bekommt ein Sticker-Pack!" },
+  { v: 61, i: "🌀", t: "Schnellere Loopings", d: "Loopings gehen jetzt schneller. Du verlierst darin weniger Zeit und kommst insgesamt weiter." },
+  { v: 66, i: "🎉", t: "Neuigkeiten-Fenster", d: "Nach einem Update siehst du hier einmal, was neu ist. Später findest du es wieder unter Optionen → Neuigkeiten anzeigen." },
+];
+const NEWS_BASE = 60; // letzte Live-Version vor Einführung des Fensters
+function newsCur() { return parseInt((document.getElementById("gameVer").textContent || "").replace(/\D/g, ""), 10) || 0; }
+function newsSeenGet() { try { const v = parseInt(localStorage.getItem("gf-news") || sessionStorage.getItem("gf-news") || "", 10); if (v) return v; } catch {} return NEWS_OLD ? NEWS_BASE : newsCur(); }
+function newsSeenSet(v) { try { localStorage.setItem("gf-news", String(v)); } catch {} try { sessionStorage.setItem("gf-news", String(v)); } catch {} }
+let newsFrom = "ovMenu";
+function newsShow(list, from) {
+  newsFrom = from;
+  const ul = document.getElementById("newsList"); ul.textContent = "";
+  for (const n of list) {
+    const li = document.createElement("li");
+    const ic = document.createElement("span"); ic.className = "ni"; ic.textContent = n.i;
+    const tx = document.createElement("div"); const b = document.createElement("b"); b.textContent = n.t; const d = document.createElement("span"); d.className = "nt"; d.textContent = n.d; tx.append(b, d);
+    li.append(ic, tx); ul.append(li);
+  }
+  document.getElementById("newsSub").textContent = from === "ovOpts" ? "Das Neueste aus den letzten Updates · Version v" + newsCur() : "Seit deinem letzten Besuch hat sich etwas getan · Version v" + newsCur();
+  const bk = document.getElementById("newsBack");
+  bk.textContent = from === "ovOpts" ? "Zurück zu den Optionen" : "Alles klar, los geht's!";
+  bk.className = "btn";
+  showOv("ovNews"); bk.focus({ preventScroll: true });
+}
+function newsMaybe() {
+  const cur = newsCur(), seen = newsSeenGet();
+  if (seen >= cur) { if (cur) newsSeenSet(cur); return; }
+  const list = NEWS.filter(n => n.v > seen && n.v <= cur);
+  if (!list.length) { newsSeenSet(cur); return; }
+  if (game.state !== "menu" || visibleOv() !== "ovMenu") { setTimeout(newsMaybe, 1500); return; }
+  newsSeenSet(cur);
+  newsShow(list, "ovMenu");
+}
+document.getElementById("newsBack").addEventListener("click", () => { if (newsFrom === "ovOpts") { showOv("ovOpts"); document.getElementById("optNews").focus({ preventScroll: true }); } else goMenu(); });
+document.getElementById("optNews").addEventListener("click", () => newsShow(NEWS.filter(n => n.v <= newsCur()), "ovOpts"));
+setTimeout(newsMaybe, 700);
 course = makeCourse(1, levelOpen(curLevel) ? curLevel : "1-1");
 resize(); renderBoard(); renderGarage(); fillCarSelects(); renderWorlds(); fillLevelSelect(); updateCoinUI(); showOv("ovMenu"); initGarage(); requestAnimationFrame(frame);
 })();

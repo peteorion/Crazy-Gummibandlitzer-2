@@ -1,7 +1,10 @@
 // Crazy Gummibandflitzer: Freunde & Meine Geräte
 // Netlify Function (läuft unter /api) mit Netlify Blobs als Speicher.
+// Turniere: Gruppenphase, Halbfinale und Finale über mehrere Tage (nur Weiten und Fahrtverläufe).
 // Kinderschutz: Es gibt keine Freitext-Nachrichten. Der Server nimmt nur fest
 // vorgegebene Nachrichtenarten an und prüft jedes Feld. Namen werden nie übertragen.
+// Feedback (fb): Kinder nur Auswahl, Freitext nur nach Eltern-Prüfung. Geht nur an den Entwickler
+// (Netlify Blobs und optional GitHub-Issues über GH_TOKEN/GH_REPO), nie an andere Spieler.
 import { getStore } from "@netlify/blobs";
 import { createHash, randomInt } from "node:crypto";
 
@@ -44,6 +47,119 @@ function clean(t, d) {
   return null;
 }
 
+// ---------- Turniere mit Freunden: Vorrunde in einer Gesamttabelle, (Halbfinale), Finale; jede Runde hat 24 Stunden Zeit ----------
+// Gespeichert werden nur Geräte-Nummern, Weiten und Fahrtverläufe (für das Geisterauto). Keine Namen, keine Texte.
+const T_SIZES = [4, 8], T_M = [530, 1650, 2850], T_MAXACT = 6, T_KEEP = 14 * DAY, T_SHOTS = 3;
+const T_LVS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12].flatMap(w => [1, 2, 3].map(l => w + "-" + l));
+const TID_RE = /^[0-9a-z]{8,24}$/;
+const tNow = () => Date.now() + (globalThis.__gfSkew || 0);
+const rnd = s => createHash("sha256").update(String(s)).digest().readUInt32BE(0) / 4294967296;
+const r1 = v => Math.round(v * 10) / 10;
+const tPhases = t => (t.sz === 8 ? ["grp", "semi", "fin"] : ["grp", "fin"]);
+const tCur = t => (t.end || !t.start ? -1 : t.ph.length - 1);           // laufende Phase (Index) oder -1
+const tTracks = (t, i) => (tPhases(t)[i] === "grp" ? 3 : 1);
+const tStr = (t, slot) => 0.82 + rnd(t.id + "/str/" + slot) * 0.3;
+function tCpuShot(t, i, slot, k, r, str) { return r1(T_M[t.cls] * (str || tStr(t, slot)) * (0.78 + rnd(t.id + "/" + i + "/" + slot + "/" + k + "/" + r) * 0.37)); }
+const tBest = a => Math.max(0, ...(a || []).map(x => x || 0));
+// Rangliste einer Tabelle: Punkte je Strecke (bei 8 Spielern 8 bis 1, bei 4 Spielern 4 bis 1; Gleichstand = gleiche Punkte), dann Meter, dann Setzplatz
+function tGroupStand(t, slots, res) {
+  const rows = slots.map(s => ({ s, pts: 0, sum: 0 }));
+  for (let k = 0; k < 3; k++) {
+    const bs = rows.map(r => tBest((res[r.s] && res[r.s].s[k]) || []));
+    rows.forEach((r, j) => { const better = bs.filter(x => x > bs[j]).length; r.pts += bs[j] > 0 ? slots.length - better : 0; r.sum = r1(r.sum + bs[j]); });
+  }
+  return rows.sort((a, b) => b.pts - a.pts || b.sum - a.sum || slots.indexOf(a.s) - slots.indexOf(b.s));
+}
+// Zweikampf: bester Schuss, dann zweitbester, dann Summe, dann Setzplatz (a)
+function tDuel(a, b, res) {
+  const sa = [...((res[a] && res[a].s[0]) || [])].sort((x, y) => y - x), sb = [...((res[b] && res[b].s[0]) || [])].sort((x, y) => y - x);
+  for (let j = 0; j < T_SHOTS; j++) { const x = sa[j] || 0, y = sb[j] || 0; if (x !== y) return x > y ? [a, b] : [b, a]; }
+  return [a, b];
+}
+// Paarungen einer K.-o.-Phase aus den Ergebnissen der vorigen Phasen
+function tMatches(t, i, R) {
+  const ph = tPhases(t)[i];
+  if (ph === "grp") return null;
+  if (t.sz === 4) { const g = tGroupStand(t, t.g[0], R[0]).map(r => r.s); return [[g[0], g[1]], [g[2], g[3]]]; }
+  let semi;
+  if (t.g.length === 1) { const G = tGroupStand(t, t.g[0], R[0]).map(r => r.s); semi = [[G[0], G[3]], [G[1], G[2]]]; }   // Gesamttabelle: 1.–4., 2.–3.
+  else { const A = tGroupStand(t, t.g[0], R[0]).map(r => r.s), B = tGroupStand(t, t.g[1], R[0]).map(r => r.s); semi = [[A[0], B[1]], [B[0], A[1]]]; }   // ältere Turniere mit zwei Gruppen
+  if (ph === "semi") return semi;
+  const w = semi.map(m => tDuel(m[0], m[1], R[1]));
+  return [[w[0][0], w[1][0]], [w[0][1], w[1][1]]];
+}
+function tNeed(t, i, R) {      // wer muss in Phase i fahren
+  if (tPhases(t)[i] === "grp") return t.hu.slice();
+  return tMatches(t, i, R).flat().filter(s => t.hu.includes(s));
+}
+const tDone = (t, i, r) => !!r && r.s.length === tTracks(t, i) && r.s.every(a => a.length >= T_SHOTS) && !r.p;
+// Ergebnisse einer Phase laden; Computer-Spieler und (nach Rundenende) Ersatzfahrer ergänzen
+async function tLoadRes(st, t, i, closed) {
+  const out = {}, n = tTracks(t, i);
+  for (let s = 0; s < t.sz; s++) {
+    if (t.hu.includes(s)) {
+      const v = (await st.get("tr/" + t.id + "/" + i + "/" + s, { type: "json" })) || { s: [] };
+      const r = { s: v.s.map(a => a.slice()), p: v.p || null, e: [], c: v.c };
+      if (closed) for (let k = 0; k < n; k++) {
+        const a = r.s[k] || (r.s[k] = []);
+        if (!a.length) { for (let j = 0; j < T_SHOTS; j++) a.push(tCpuShot(t, i, s, k, j, 0.85)); r.e[k] = 1; }
+        else while (a.length < T_SHOTS) a.push(0);
+        r.p = null;
+      }
+      out[s] = r;
+    } else out[s] = { s: Array.from({ length: n }, (_, k) => Array.from({ length: T_SHOTS }, (_, j) => tCpuShot(t, i, s, k, j))), cpu: 1 };
+  }
+  return out;
+}
+function tStartNow(t, acc, now) {
+  t.hu = [0, ...t.sl.map((d, s) => (s > 0 && d && acc[s] === 1 ? s : -1)).filter(s => s > 0)];
+  const order = Array.from({ length: t.sz }, (_, s) => s).sort((a, b) => rnd(t.id + "/g/" + a) - rnd(t.id + "/g/" + b));
+  t.g = [order];   // eine Gesamttabelle für alle
+  const cpus = Array.from({ length: t.sz }, (_, s) => s).filter(s => !t.hu.includes(s)), sh = Math.floor(rnd(t.id + "/cn") * 7);
+  t.cn = {}; cpus.forEach((s, j) => { t.cn[s] = (j + sh) % 7; });
+  t.start = now; t.ph = [now];
+}
+// Stand fortschreiben: Start nach 24 h oder wenn alle geantwortet haben, Phasen enden nach 24 h oder wenn alle gefahren sind
+async function tAdvance(st, t) {
+  const now = tNow(); let changed = false;
+  if (t.del) return { t, R: [] };
+  if (!t.start) {
+    const acc = {}; let open = 0;
+    for (let s = 1; s < t.sz; s++) if (t.sl[s]) { const a = await st.get("ta/" + t.id + "/" + s, { type: "json" }); acc[s] = a ? a.v : null; if (!a) open++; }
+    t.acc = acc;
+    if (open === 0 || now > t.at + DAY) { tStartNow(t, acc, now); changed = true; } else return { t, R: [] };
+  }
+  const R = [];
+  for (let i = 0; i < t.ph.length; i++) {
+    const closed = i < t.ph.length - 1 || !!t.end;
+    if (!closed) {
+      const raw = await tLoadRes(st, t, i, false), need = tNeed(t, i, R);
+      if (need.every(s => tDone(t, i, raw[s])) || now > t.ph[i] + DAY) {
+        if (i + 1 < tPhases(t).length) t.ph.push(now); else t.end = now;
+        changed = true; R.push(await tLoadRes(st, t, i, true));
+      } else R.push(raw);
+    } else R.push(await tLoadRes(st, t, i, true));
+  }
+  if (changed) await st.setJSON("t/" + t.id, t);
+  return { t, R };
+}
+function tRank(t, R) {       // Endplatzierung (Slots) nach dem Finale
+  if (!t.end) return null;
+  const f = tPhases(t).length - 1, m = tMatches(t, f, R), a = tDuel(m[0][0], m[0][1], R[f]), b = tDuel(m[1][0], m[1][1], R[f]);
+  const top = [...a, ...b];
+  if (t.sz === 8 && t.g.length === 1) return [...top, ...tGroupStand(t, t.g[0], R[0]).map(r => r.s).filter(s => !top.includes(s))];
+  if (t.sz === 8) { const rest = [...tGroupStand(t, t.g[0], R[0]).slice(2), ...tGroupStand(t, t.g[1], R[0]).slice(2)].sort((x, y) => y.pts - x.pts || y.sum - x.sum).map(r => r.s); return [...top, ...rest]; }
+  return top;
+}
+async function tView(st, t, R, id) {
+  const codes = {};
+  for (const s of t.hu || [0, ...t.sl.map((d, s) => (s && d ? s : -1)).filter(s => s > 0)]) if (t.sl[s]) { const d = await st.get("dev/" + t.sl[s], { type: "json" }); codes[s] = { id: t.sl[s], code: d ? d.code : "?" }; }
+  const res = R.map(ph => { const o = {}; for (const [s, r] of Object.entries(ph)) o[s] = { s: r.s, e: r.e && r.e.length ? r.e : undefined, cpu: r.cpu, p: r.p || undefined, c: r.c }; return o; });
+  const ko = R.map((_, i) => tMatches(t, i, R));
+  return { id: t.id, by: t.sl[0], sz: t.sz, cls: t.cls, at: t.at, start: t.start || null, ph: t.ph || [], end: t.end || null, del: t.del || 0, hu: t.hu || null, cn: t.cn || null, g: t.g || null, tr: t.tr, acc: t.acc || null,
+    me: t.sl.indexOf(id), pl: codes, res, ko, rank: tRank(t, R), now: tNow() };
+}
+
 async function newCode(st, id) {
   for (let i = 0; i < 40; i++) {
     const code = COLORS[randomInt(COLORS.length)] + "-" + ANIMALS[randomInt(ANIMALS.length)] + "-" + String(randomInt(10, 100));
@@ -52,10 +168,112 @@ async function newCode(st, id) {
   throw new Error("kein Code frei");
 }
 
+// ---------- Feedback: Fehler, Wünsche, Bewertungen, Absturzberichte ----------
+// Kinder wählen nur aus festen Listen. Freitext gibt es nur nach Eltern-Prüfung (Feld "tx").
+// Alles landet in Netlify Blobs (fb/...) und, wenn GH_TOKEN und GH_REPO gesetzt sind, als GitHub-Issue.
+const FB_KIND = { bug: "Fehler", wish: "Wunsch", rate: "Bewertung", crash: "Absturz" };
+const FB_AREA = ["Steuerung", "Strecken & Welten", "Autos & Garage", "Grand Prix", "Turnier", "Freunde & Online", "Sticker & Album", "Strecken bauen", "Anzeige & Knöpfe", "Etwas anderes"];
+const FB_BUG = ["Spiel hängt oder stürzt ab", "Ein Knopf geht nicht", "Auto bleibt stecken oder fährt komisch", "Zu schwer", "Zu leicht", "Münzen, Sticker oder Autos fehlen", "Sieht falsch aus", "Ruckelt oder ist langsam", "Ton stimmt nicht", "Etwas anderes"];
+const FB_WISH = ["Mehr Autos", "Mehr Welten und Strecken", "Neue Spielart", "Mehr Belohnungen", "Mehr mit Freunden", "Schwerer", "Leichter", "Schönere Grafik", "Mehr Musik und Töne", "Etwas anderes"];
+const FB_FUN = ["Weit schießen", "Autos verbessern", "Sticker sammeln", "Grand Prix", "Turniere", "Mit Freunden spielen", "Strecken bauen", "Neue Welten entdecken"];
+const FB_LIM = { all: 8, crash: 4 }, FB_DAY_ALL = 300;
+const fbStr = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").slice(0, n) : "";
+const fbIdx = (v, arr) => Number.isInteger(v) && v >= 0 && v < arr.length ? v : -1;
+function fbCtx(c) {
+  if (!c || typeof c !== "object") return {};
+  const o = {};
+  for (const [k, v] of Object.entries(c).slice(0, 30)) {
+    if (!/^[a-zA-Z]{1,12}$/.test(k)) continue;
+    if (typeof v === "number" && isFinite(v)) o[k] = Math.round(v * 100) / 100;
+    else if (typeof v === "string") o[k] = fbStr(v, 120);
+    else if (typeof v === "boolean") o[k] = v;
+  }
+  return o;
+}
+function fbErrs(a) {
+  if (!Array.isArray(a)) return [];
+  return a.slice(0, 5).map(e => e && typeof e === "object" ? { m: fbStr(e.m, 300), s: fbStr(e.s, 120), l: Number.isInteger(e.l) ? e.l : 0, c: Number.isInteger(e.c) ? e.c : 0, st: fbStr(e.st, 1500), v: fbStr(e.v, 8), t: typeof e.t === "number" ? e.t : 0 } : null).filter(e => e && e.m);
+}
+const ghSafe = s => String(s).replace(/@/g, "@\u200b").replace(/<\/?[a-z][^>]*>/gi, "");
+async function gh(path, method, body) {
+  const repo = process.env.GH_REPO, tok = process.env.GH_TOKEN;
+  if (!repo || !tok || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return null;
+  const base = process.env.GH_API || "https://api.github.com";
+  const r = await fetch(base + "/repos/" + repo + path, { method, headers: { Authorization: "Bearer " + tok, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "gummiflitzer-feedback", "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, j };
+}
+async function fbToGitHub(st, f) {
+  const kindName = FB_KIND[f.k];
+  let title, key, labels = ["feedback", f.k === "bug" ? "fehler" : f.k === "wish" ? "wunsch" : f.k === "rate" ? "bewertung" : "absturz"];
+  if (f.v) labels.push("v" + f.v);
+  if (f.k === "crash") { const e = f.err[0] || { m: "?" }; title = "[Absturz] " + e.m.slice(0, 90); key = "crash|" + e.m + "|" + e.s + ":" + e.l; }
+  else if (f.k === "rate") { title = "[Bewertung] Sammel-Issue für Sterne-Bewertungen"; key = "rate"; }
+  else {
+    const what = f.k === "bug" ? FB_BUG[f.w] : FB_WISH[f.w];
+    title = "[" + kindName + "] " + FB_AREA[f.ar] + " · " + what; key = f.k + "|" + f.ar + "|" + f.w;
+    labels.push("bereich: " + FB_AREA[f.ar]);
+  }
+  if (f.tx) labels.push("freitext");
+  const ck = "fbi/" + sha(key).slice(0, 32);
+  // Meldung als Markdown
+  const L = [];
+  if (f.k === "rate") L.push("**Sterne:** " + "⭐".repeat(f.r) + " (" + f.r + "/5)" + (f.fun >= 0 ? " · **Am meisten Spaß:** " + FB_FUN[f.fun] : ""));
+  else if (f.k !== "crash") L.push("**Art:** " + kindName + " · **Bereich:** " + FB_AREA[f.ar] + " · **Was:** " + (f.k === "bug" ? FB_BUG[f.w] : FB_WISH[f.w]));
+  if (f.tx) L.push("", "**Text (Erwachsene):**", ...f.tx.split("\n").map(x => "> " + ghSafe(x)));
+  L.push("", "**Version:** v" + (f.v || "?") + " · **Gerät:** `" + f.dev + "` · " + new Date(f.at).toISOString().slice(0, 16).replace("T", " ") + " UTC");
+  if (Object.keys(f.ctx).length) L.push("", "<details><summary>Technische Angaben</summary>", "", "```json", JSON.stringify(f.ctx, null, 1), "```", "</details>");
+  if (f.err.length) L.push("", "<details" + (f.k === "crash" ? " open" : "") + "><summary>Letzte Fehlermeldungen</summary>", "", "```", ...f.err.map(e => (e.v ? "[v" + e.v + "] " : "") + e.m + "  @ " + e.s + ":" + e.l + ":" + e.c + (e.st ? "\n" + e.st : "")), "```", "</details>");
+  const body = L.join("\n").slice(0, 60000);
+  const known = await st.get(ck, { type: "json" });
+  if (known && known.n) {
+    const is = await gh("/issues/" + known.n, "GET");
+    if (is && is.ok && is.j && is.j.state === "open") {
+      const cnt = (known.c || 1) + 1;
+      const r = await gh("/issues/" + known.n + "/comments", "POST", { body: "**Weitere Meldung (" + cnt + "×)**\n\n" + body });
+      if (r && r.ok) { await st.setJSON(ck, { n: known.n, c: cnt }); return known.n; }
+      return null;
+    }
+    if (is && is.ok && is.j && is.j.state === "closed") L.unshift("Ähnlich wie das bereits geschlossene #" + known.n + ", wieder aufgetreten.", "");
+  }
+  let r = await gh("/issues", "POST", { title: title.slice(0, 200), body: L.join("\n").slice(0, 60000), labels });
+  if (r && !r.ok && r.status === 422) r = await gh("/issues", "POST", { title: title.slice(0, 200), body: L.join("\n").slice(0, 60000) });
+  if (r && r.ok && r.j && r.j.number) { await st.setJSON(ck, { n: r.j.number, c: 1 }); return r.j.number; }
+  return null;
+}
+async function fbHandle(b) {
+  const id = String(b.id || "");
+  if (!/^[a-f0-9]{32}$/.test(id)) return err("Gerät unbekannt.", 401);
+  const x = b.fb && typeof b.fb === "object" ? b.fb : null;
+  if (!x || !FB_KIND[x.k]) return err("Meldung unvollständig.");
+  const st = getStore({ name: "gummiflitzer", consistency: "strong" });
+  const now = tNow(), day = Math.floor(now / DAY);
+  const rk = "fbrl/" + id; let rl = await st.get(rk, { type: "json" }); if (!rl || rl.d !== day) rl = { d: day };
+  const lk = x.k === "crash" ? "crash" : "all"; rl[lk] = (rl[lk] || 0) + 1;
+  if (rl[lk] > FB_LIM[lk]) return err("Heute sind schon genug Meldungen angekommen. Danke!", 429);
+  await st.setJSON(rk, rl);
+  const gk = "fbday/" + day; const gd = (await st.get(gk, { type: "json" })) || { n: 0 }; gd.n++; await st.setJSON(gk, gd);
+  const f = { k: x.k, at: now, dev: sha("fb/" + id).slice(0, 8), v: fbStr(String(x.v || ""), 6).replace(/\D/g, ""), ctx: fbCtx(x.ctx), err: fbErrs(x.err), ar: -1, w: -1, r: 0, fun: -1, tx: "" };
+  if (f.k === "bug" || f.k === "wish") {
+    f.ar = fbIdx(x.ar, FB_AREA); f.w = fbIdx(x.w, f.k === "bug" ? FB_BUG : FB_WISH);
+    if (f.ar < 0 || f.w < 0) return err("Meldung unvollständig.");
+  }
+  if (f.k === "rate") { f.r = Number.isInteger(x.r) && x.r >= 1 && x.r <= 5 ? x.r : 0; f.fun = fbIdx(x.fun, FB_FUN); if (!f.r) return err("Meldung unvollständig."); }
+  if (f.k === "crash" && !f.err.length) return err("Meldung unvollständig.");
+  if (x.tx && f.k !== "crash") f.tx = fbStr(String(x.tx), 1500).trim();
+  const key = "fb/" + new Date(now).toISOString().slice(0, 10) + "/" + now + "-" + randomInt(1e6);
+  await st.setJSON(key, f);
+  let issue = null;
+  if (gd.n <= FB_DAY_ALL) { try { issue = await fbToGitHub(st, f); } catch {} }
+  if (issue) { f.gh = issue; await st.setJSON(key, f); }
+  return ok({ ok: 1 });
+}
+
 export default async (req) => {
   if (req.method !== "POST") return err("Bitte POST verwenden.", 405);
   let b; try { b = await req.json(); } catch { return err("Anfrage unlesbar."); }
   if (!b || typeof b !== "object") return err("Anfrage unlesbar.");
+  if (b.a === "fb") return fbHandle(b);
   const id = String(b.id || ""), sk = String(b.sk || "");
   if (!/^[a-f0-9]{32}$/.test(id) || !/^[a-f0-9]{64}$/.test(sk)) return err("Gerät unbekannt.", 401);
   const st = getStore({ name: "gummiflitzer", consistency: "strong" });
@@ -181,6 +399,90 @@ export default async (req) => {
         const l = await st.get("sc/" + fid, { type: "json" }); if (l && Array.isArray(l.c)) out.push({ id: fid, c: l.c, at: l.at });
       }
       return ok({ l: out });
+    }
+
+    // ---------- Turniere ----------
+    case "tnew": {
+      const sz = +b.sz, cls = +b.cls, fl = Array.isArray(b.fr) ? [...new Set(b.fr.map(String))] : [];
+      if (!T_SIZES.includes(sz) || ![0, 1, 2].includes(cls) || fl.length < 1 || fl.length > sz - 1) return err("Dieses Turnier geht so nicht.");
+      for (const f of fl) {
+        if (!/^[a-f0-9]{32}$/.test(f) || f === id) return err("Dieses Turnier geht so nicht.");
+        const a = await link(id, f), c = await link(f, id);
+        if (!a || !c || a.st !== "ok" || c.st !== "ok") return err("Mit einigen bist du (noch) nicht befreundet.");
+      }
+      let act = 0;
+      for (const bl of (await st.list({ prefix: "ti/" + id + "/" })).blobs) { const x = await st.get("t/" + bl.key.split("/")[2], { type: "json" }); if (x && !x.end && !x.del) act++; }
+      if (act >= T_MAXACT) return err("Du bist schon in " + T_MAXACT + " laufenden Turnieren. Warte, bis eines fertig ist.");
+      const now = tNow(), tid = now.toString(36) + randomInt(1e9).toString(36), lv = [];
+      while (lv.length < 5) { const l = T_LVS[randomInt(T_LVS.length)]; if (!lv.includes(l)) lv.push(l); }
+      const tr = lv.map(l => ({ lv: l, sd: randomInt(1, 1000000) })), sl = [id, ...fl];
+      while (sl.length < sz) sl.push(null);
+      const t = { id: tid, sz, cls, at: now, sl, tr: sz === 8 ? [tr.slice(0, 3), [tr[3]], [tr[4]]] : [tr.slice(0, 3), [tr[3]]], ph: [] };
+      await st.setJSON("t/" + tid, t);
+      for (const d of sl) if (d) await st.setJSON("ti/" + d + "/" + tid, { at: now });
+      return ok({ t: tid });
+    }
+    case "tl": {
+      const out = [], now = tNow();
+      for (const bl of (await st.list({ prefix: "ti/" + id + "/" })).blobs) {
+        const tid = bl.key.split("/")[2]; let t = await st.get("t/" + tid, { type: "json" });
+        const me = t ? t.sl.indexOf(id) : -1;
+        if (!t || me < 0 || t.del || (t.end && now - t.end > T_KEEP)) { await st.delete(bl.key); continue; }
+        const A = await tAdvance(st, t); t = A.t;
+        let act = "wait";
+        if (!t.start) act = me === 0 ? "wait0" : (t.acc || {})[me] === 1 ? "wait" : "inv";
+        else if (!t.hu.includes(me)) { await st.delete(bl.key); continue; }
+        else if (t.end) act = "end";
+        else { const i = tCur(t), need = tNeed(t, i, A.R); act = !need.includes(me) ? "out" : tDone(t, i, A.R[i][me]) ? "wait" : "play"; }
+        const i = tCur(t);
+        out.push({ id: tid, sz: t.sz, cls: t.cls, at: t.at, act, ph: i, dl: !t.start ? t.at + DAY : t.end ? 0 : t.ph[i] + DAY, end: t.end || 0, rank: t.end ? tRank(t, A.R).indexOf(me) : -1, by: me === 0, from: t.sl[0] });
+      }
+      out.sort((a, b) => b.at - a.at);
+      return ok({ l: out.slice(0, 12), now });
+    }
+    case "tget": case "tans": case "tgo": case "tdel": case "tshot": case "tgh": {
+      const tid = String(b.t || ""); if (!TID_RE.test(tid)) return err("Turnier nicht gefunden.");
+      let t = await st.get("t/" + tid, { type: "json" }); const me = t ? t.sl.indexOf(id) : -1;
+      if (!t || me < 0 || t.del) return err("Turnier nicht gefunden.");
+      if (b.a === "tans") {
+        if (me < 1 || t.start) return err("Diese Einladung gibt es nicht mehr.");
+        const v = b.v ? 1 : 0; await st.setJSON("ta/" + tid + "/" + me, { v, at: tNow() });
+        if (!v) await st.delete("ti/" + id + "/" + tid);
+        await tAdvance(st, t); return ok({});
+      }
+      if (b.a === "tgo" || b.a === "tdel") {
+        if (me !== 0 || t.start) return err("Das Turnier läuft schon.");
+        if (b.a === "tdel") { t.del = 1; await st.setJSON("t/" + tid, t); await st.delete("ti/" + id + "/" + tid); return ok({}); }
+        t.at = tNow() - DAY - 1; await st.setJSON("t/" + tid, t);   // gilt wie „Zeit abgelaufen“: fehlende Plätze fahren Computer
+      }
+      const A = await tAdvance(st, t); t = A.t;
+      if (b.a === "tgh") {
+        const i = +b.i, s = +b.s, k = +b.k;
+        if (!Number.isInteger(i) || !Number.isInteger(s) || !Number.isInteger(k) || !t.hu || !t.hu.includes(s) || i < 0 || i >= t.ph.length) return ok({});
+        const v = await st.get("tr/" + tid + "/" + i + "/" + s, { type: "json" }), g = v && v.g && v.g[k];
+        return ok(g ? { d: g.d, y: g.y, z: g.z } : {});
+      }
+      if (b.a === "tshot") {
+        const i = tCur(t);
+        if (i < 0 || +b.i !== i || tNow() > t.ph[i] + DAY) return err("Diese Runde ist schon vorbei.");
+        if (!tNeed(t, i, A.R).includes(me)) return err("Du fährst in dieser Runde nicht mit.");
+        const key = "tr/" + tid + "/" + i + "/" + me, v = (await st.get(key, { type: "json" })) || { s: [], g: [] }, k = b.k, r = b.r;
+        if (!Number.isInteger(k) || k < 0 || k >= tTracks(t, i) || !Number.isInteger(r) || r < 0 || r >= T_SHOTS) return err("Dieser Schuss ist ungültig.");
+        for (let j = 0; j < k; j++) if (!v.s[j] || v.s[j].length < T_SHOTS) return err("Erst die vorige Strecke fertig fahren.");
+        const a = v.s[k] || (v.s[k] = []);
+        if (CAR_RE.test(String(b.c || ""))) v.c = String(b.c);
+        if (b.pre) { if (r !== a.length) return ok({ n: a.length }); a.push(0); v.p = [k, r]; await st.setJSON(key, v); return ok({ n: a.length }); }
+        const d = b.d, y = String(b.y || ""), z = String(b.z || "");
+        if (typeof d !== "number" || !(d >= 0 && d < 1e5) || (y && !SEQ_RE.test(y)) || (z && !SEQ_RE.test(z))) return err("Dieser Schuss ist ungültig.");
+        if (v.p && v.p[0] === k && v.p[1] === r) { a[r] = r1(d); v.p = null; }
+        else if (r === a.length) { a.push(r1(d)); v.p = null; }
+        else return ok({ n: a.length });
+        if (y && z && (!v.g[k] || d > v.g[k].d)) v.g[k] = { d: r1(d), y, z };
+        await st.setJSON(key, v);
+        const B = await tAdvance(st, t);
+        return ok({ n: a.length, v: await tView(st, B.t, B.R, id) });
+      }
+      return ok(await tView(st, t, A.R, id));
     }
 
     case "pairnew": {  // Kopplungszahl für die eigenen Geräte, 10 Minuten gültig
