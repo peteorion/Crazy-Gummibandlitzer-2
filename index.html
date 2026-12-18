@@ -305,6 +305,40 @@ td.sum { font-weight: 800; }
 .to-banner .tb-go { font-weight: 800; color: #e0402f; white-space: nowrap; }
 @keyframes toBan { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,64,47,.35); } 50% { box-shadow: 0 0 0 5px rgba(224,64,47,0); } }
 @media (prefers-reduced-motion: reduce) { .to-banner { animation: none; } }
+.sz-card { border-color: #2c6cd6; background: color-mix(in srgb, #9fd3f2 30%, var(--panel)); animation: none; }
+.sz-card.hot { animation: szBan 1.8s ease-in-out infinite; }
+.sz-card .tb-go { color: #2c6cd6; font-size: 22px; }
+@keyframes szBan { 0%, 100% { box-shadow: 0 0 0 0 rgba(44,108,214,.35); } 50% { box-shadow: 0 0 0 5px rgba(44,108,214,0); } }
+@media (prefers-reduced-motion: reduce) { .sz-card.hot { animation: none; } }
+.pc-t .pc-ti { display: block; font-style: normal; font-size: 12px; font-weight: 700; color: #2c6cd6; }
+.sz-body { display: grid; gap: 10px; min-width: 0; }
+.sz-day { display: grid; gap: 8px; border: 2px solid #9fd3f2; border-radius: 12px; padding: 12px; background: color-mix(in srgb, #9fd3f2 14%, var(--panel)); }
+.sz-day.cup { border-color: #f4c430; background: color-mix(in srgb, #f4c430 14%, var(--panel)); }
+.sz-dh { font-weight: 800; font-size: 17px; color: var(--ink) !important; }
+.sz-ok { font-weight: 700; color: #2f9e44 !important; }
+.sz-shots { display: flex; gap: 6px; flex-wrap: wrap; }
+.sz-shots span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 13.5px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.sz-shots span.on { color: var(--ink); font-weight: 700; background: var(--bg); }
+.sz-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sz-rank li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 9px; border: 1px solid var(--line); }
+.sz-rank li.me { border-color: #2c6cd6; background: color-mix(in srgb, #9fd3f2 20%, var(--panel)); }
+.sz-pl { font-weight: 800; text-align: center; }
+.sz-nm { min-width: 0; overflow-wrap: anywhere; }
+.sz-nm small { display: block; color: #2c6cd6; font-weight: 700; font-size: 12px; }
+.sz-pt { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sz-bar { height: 12px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.sz-bar i { display: block; height: 100%; background: linear-gradient(90deg, #9fd3f2, #2c6cd6); }
+.sz-ms { display: flex; flex-wrap: wrap; gap: 6px; }
+.sz-ms span { font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; color: var(--muted); }
+.sz-ms span.ready { border-color: #f4c430; color: var(--ink); font-weight: 700; }
+.sz-ms span.got { color: #2f9e44; font-weight: 700; }
+.sz-days { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sz-days li { display: grid; gap: 1px; font-size: 13.5px; }
+.sz-days li small { color: var(--muted); }
+.sz-days li.now b { color: #2c6cd6; }
+.sz-days li.fut { color: var(--muted); font-size: 12.5px; }
+.sz-end { display: grid; gap: 8px; border: 2px solid #f4c430; border-radius: 12px; padding: 12px; background: color-mix(in srgb, #f4c430 16%, var(--panel)); }
+#szTSel { font: 600 14px var(--body); padding: 6px; border-radius: 9px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); }
 .news { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; background: var(--bg, rgba(0,0,0,.04)); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 .news .ni { font-size: 24px; line-height: 1.2; text-align: center; }
@@ -622,6 +656,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
             <button class="btn" id="menuNew" type="button">▶ Spielen</button>
             <div class="two three"><button class="ghost" id="menuDaily" type="button">📅 Tagesstrecke</button><button class="ghost" id="menuGP" type="button">🏁 Grand Prix</button><button class="ghost" id="menuTour" type="button">🏆 Turnier</button></div>
           </div>
+          <button class="to-banner sz-card" id="menuSeason" type="button" hidden></button>
           <button class="to-banner" id="menuToBan" type="button" hidden></button>
           <div class="mgrp"><p>Fahren</p><div class="tiles t4">
             <button class="tile" data-ic="🌍" id="menuWorlds" type="button">Welten</button>
@@ -642,7 +677,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v72</p>
+          <p class="game-ver" id="gameVer">v73</p>
         </div>
       </div>
 
@@ -1041,6 +1076,15 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
         </div>
       </div>
 
+      <div class="overlay" id="ovSeason" hidden>
+        <div class="card wide">
+          <h2 id="szTitle">❄️ Saison</h2>
+          <p class="note" id="szSub"></p>
+          <div id="szBody" class="sz-body"></div>
+          <button class="btn" id="szBack" type="button">Zurück zum Menü</button>
+        </div>
+      </div>
+
       <div class="overlay" id="ovHelp" hidden>
         <div class="card">
           <h2>❓ So geht’s</h2>
@@ -1329,6 +1373,98 @@ var ERRLOG = [], errHook = null;
   window.addEventListener("error", ev => { if (ev && ev.message) push(ev.message, ev.filename, ev.lineno, ev.colno, ev.error && ev.error.stack); });
   window.addEventListener("unhandledrejection", ev => { const r = ev && ev.reason; push("Promise: " + (r && r.message || r), "", 0, 0, r && r.stack); });
 })();
+// ---------- Saison-Kalender (identisch im Spiel und auf dem Server) ----------
+// Erste Saison „Eiszeit“ läuft vom 18.12.2026 bis 31.01.2027, danach jeden Monat eine neue Saison.
+// Spieltage nach deutscher Zeit: Mo–Mi und Do–Sa (je 3 Tage), sonntags der Sonntags-Cup (doppelte Punkte).
+const SZ_DAY = 864e5;
+const SZ_THEMES = {
+  1: { k: "eis", n: "Eiszeit", e: "❄️", lv: ["4-1", "4-2", "4-3"], mech: "ice", car: "schnee", d: "Glatteis! Das Auto rutscht und reagiert beim Lenken verzögert. Schneehaufen bremsen." },
+  2: { k: "suess", n: "Zuckerfasching", e: "🎭", lv: ["7-1", "7-2", "7-3"], car: "schnee", d: "Gummibär-Trampoline und klebriger Kaugummi." },
+  3: { k: "huegel", n: "Frühlingshügel", e: "🌱", lv: ["12-1", "12-2", "12-3"], car: "schnee", d: "Bergauf langsamer, bergab schneller." },
+  4: { k: "hof", n: "Aprilwetter", e: "🌈", lv: ["9-1", "9-2", "9-3"], car: "schnee", d: "Matsch und Pfützen auf dem Bauernhof." },
+  5: { k: "all", n: "Weltraum-Mai", e: "🚀", lv: ["6-1", "6-2", "6-3"], car: "schnee", d: "Kaum Schwerkraft und Teleporter." },
+  6: { k: "meer", n: "Sommermeer", e: "🏖️", lv: ["5-1", "5-2", "5-3"], car: "schnee", d: "Strömungen schieben, Blasen heben." },
+  7: { k: "vulkan", n: "Vulkansommer", e: "🌋", lv: ["2-1", "2-2", "2-3"], car: "schnee", d: "Vulkane und Dinosaurier." },
+  8: { k: "ritter", n: "Ritterferien", e: "🐉", lv: ["8-1", "8-2", "8-3"], car: "schnee", d: "Zugbrücken und Drachenfeuer." },
+  9: { k: "schule", n: "Schulstart", e: "📚", lv: ["3-1", "3-2", "3-3"], car: "schnee", d: "Schulhof, Klassenzimmer und Monsterland." },
+  10: { k: "zimmer", n: "Herbst im Kinderzimmer", e: "🍂", lv: ["10-1", "10-2", "10-3"], car: "schnee", d: "Hier ist alles riesig!" },
+  11: { k: "spiel", n: "Spielzimmer-Cup", e: "🧸", lv: ["1-1", "1-2", "1-3"], car: "schnee", d: "Wiese, Stadt und Wüste." },
+  12: { k: "winter", n: "Winterzauber", e: "🎄", lv: ["4-1", "4-2", "4-3"], mech: "ice", car: "schnee", d: "Glatteis und Schneehaufen." },
+};
+const SZ_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" });
+function szDn(t) { const [y, m, d] = SZ_FMT.format(new Date(t)).split("-").map(Number); return Date.UTC(y, m - 1, d) / SZ_DAY; }
+function szDnOf(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / SZ_DAY; }
+function szYmd(n) { return new Date(n * SZ_DAY).toISOString().slice(0, 10); }
+function szT0(n) { for (const h of [2, 1, 0]) { const t = n * SZ_DAY - h * 36e5; if (szDn(t) === n) return t; } return n * SZ_DAY; }   // Mitternacht in Berlin
+function szHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const SZ_FIRST = "2027-01", SZ_FIRST_FROM = "2026-12-18";
+function szById(id) {
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(id) || id < SZ_FIRST) return null;
+  const y = +id.slice(0, 4), m = +id.slice(5, 7), th = SZ_THEMES[m];
+  const from = id === SZ_FIRST ? szDnOf(SZ_FIRST_FROM) : Date.UTC(y, m - 1, 1) / SZ_DAY, to = Date.UTC(y, m, 1) / SZ_DAY;
+  const days = [];
+  for (let n = from; n < to; n++) {
+    const wd = (new Date(n * SZ_DAY).getUTCDay() + 6) % 7;
+    const cup = wd === 6, st = cup ? n : wd <= 2 ? n - wd : n - wd + 3, k = szYmd(st) + (cup ? "c" : wd <= 2 ? "a" : "b");
+    const last = days[days.length - 1];
+    if (last && last.k === k) { last.b = n + 1; continue; }
+    const h = szHash(id + "/" + k);
+    days.push({ k, a: n, b: n + 1, cup, no: days.length + 1, lv: th.lv[h % th.lv.length], sd: 1 + (h % 999983) });
+  }
+  return { id, y, m, th, from, to, days, name: th.e + " " + th.n };
+}
+function szIdAt(t) { const n = szDn(t); if (n < szDnOf(SZ_FIRST_FROM)) return null; const s = szYmd(n); return s < "2027-02-01" ? SZ_FIRST : s.slice(0, 7); }
+function szPrevId(id) { if (!id || id <= SZ_FIRST) return null; let y = +id.slice(0, 4), m = +id.slice(5, 7) - 1; if (!m) { m = 12; y--; } const p = y + "-" + String(m).padStart(2, "0"); return p < SZ_FIRST ? null : p; }
+function szDayAt(S, t) { const n = szDn(t); return S.days.find(d => n >= d.a && n < d.b) || null; }
+// Punkte: Platz 25/18/15/12/10/8/6/4/2/1, +5 fürs Mitmachen, +3 für einen neuen persönlichen Saison-Rekord, Sonntags-Cup doppelte Platzpunkte.
+const SZ_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], SZ_TEIL = 5, SZ_REK = 3;
+// rows: [{ g: Gruppen-Schlüssel, d: { tagKey: beste Weite } }], now: Zeitstempel
+function szStand(S, rows, now) {
+  const nNow = szDn(now), P = {};
+  for (const r of rows) P[r.g] = { g: r.g, pts: 0, dp: {}, wins: 0, cupW: 0, best: 0, n: 0, rec: 0, place: {}, cnt: {} };
+  for (const D of S.days) {
+    if (D.a > nNow) break;
+    const L = rows.filter(r => r.d[D.k] != null).map(r => ({ g: r.g, v: r.d[D.k] })).sort((x, y) => y.v - x.v);
+    L.forEach((e, i) => {
+      const rank = L.findIndex(x => x.v === e.v), p = P[e.g];
+      let pts = SZ_TEIL + (SZ_PTS[rank] || 0) * (D.cup ? 2 : 1);
+      if (p.n > 0 && e.v > p.best) { pts += SZ_REK; p.rec++; }
+      p.best = Math.max(p.best, e.v); p.n++; p.dp[D.k] = pts; p.place[D.k] = rank + 1; p.cnt[D.k] = L.length;
+      if (rank === 0 && e.v > 0) { p.wins++; if (D.cup) p.cupW++; }
+    });
+  }
+  // Streichergebnis: der schwächste abgeschlossene normale Spieltag zählt nicht (verpasst = 0)
+  const done = S.days.filter(D => !D.cup && D.b <= nNow);
+  for (const p of Object.values(P)) {
+    let sum = 0; for (const v of Object.values(p.dp)) sum += v;
+    p.drop = 0; if (done.length >= 2) p.drop = Math.min(...done.map(D => p.dp[D.k] || 0));
+    p.pts = sum - p.drop;
+  }
+  const out = Object.values(P).filter(p => p.n > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.best - a.best);
+  out.forEach((p, i) => { p.rank = i > 0 && out[i - 1].pts === p.pts && out[i - 1].wins === p.wins && out[i - 1].best === p.best ? out[i - 1].rank : i + 1; });
+  return out;
+}
+// Titel am Saisonende
+const SZ_TITLES = { champ: "🏆 Saison-Champion", vize: "🥈 Vize-Champion", dritter: "🥉 Saison-Dritter", dauer: "💪 Dauerflitzer", weit: "🎯 Weitschuss-König", sonntag: "☀️ Sonntagsheld", auf: "🚀 Aufsteiger" };
+function szTitles(S, st) {
+  const T = {}, add = (g, k) => (T[g] = T[g] || []).push(k);
+  for (const p of st) { if (p.rank === 1) add(p.g, "champ"); else if (p.rank === 2) add(p.g, "vize"); else if (p.rank === 3) add(p.g, "dritter"); }
+  const reg = S.days.filter(D => !D.cup);
+  for (const p of st) if (reg.every(D => p.dp[D.k] != null)) add(p.g, "dauer");
+  const bw = Math.max(0, ...st.map(p => p.best)); if (bw > 0) for (const p of st) if (p.best === bw) add(p.g, "weit");
+  const cw = Math.max(0, ...st.map(p => p.cupW)); if (cw > 0) for (const p of st) if (p.cupW === cw) add(p.g, "sonntag");
+  const mid = (S.from + S.to) / 2; let bi = 0, bg = [];
+  for (const p of st) {
+    const pc = D => p.cnt[D.k] > 1 ? (p.place[D.k] - 1) / (p.cnt[D.k] - 1) : null;
+    const A = S.days.filter(D => D.b <= mid).map(pc).filter(x => x != null), B = S.days.filter(D => D.a >= mid).map(pc).filter(x => x != null);
+    if (A.length < 2 || B.length < 2) continue;
+    const imp = A.reduce((a, x) => a + x, 0) / A.length - B.reduce((a, x) => a + x, 0) / B.length;
+    if (imp > bi + 1e-9) { bi = imp; bg = [p.g]; } else if (imp > 0 && Math.abs(imp - bi) < 1e-9) bg.push(p.g);
+  }
+  for (const g of bg) add(g, "auf");
+  return T;
+}
+
 // ---------- Admin-Modus: alles frei, aber nichts wird gespeichert ----------
 var ADMIN = { on: false };
 const isAdminName = n => String(n || "").trim().toLowerCase() === "admin";
@@ -1508,6 +1644,7 @@ const EXTRA_CARS = [
   { id: "echt", name: "Echtes Auto", price: 0, body: "#ffffff", perk: "" },
   { id: "album", name: "Stickerflitzer", price: 0, body: "#ffffff", perk: "Für das volle Sticker-Album: schnell, wendig, robust und rundum beklebt.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
   { id: "glitzer", name: "Glitzerflitzer", price: 0, body: "#b06cff", perk: "Für das volle Sammelalbum: glitzert in allen Farben, schnell, wendig und robust.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
+  { id: "schnee", name: "Schneeflitzer", price: 0, body: "#9fd3f2", perk: "Das Saison-Auto der Eiszeit: rutscht elegant über Eis und Schnee. Flink, wendig und robust.", power: 1.1, steer: 1.2, roll: 0.9, tough: 0.85, boost: 1.1, hop: 1.1 },
   { id: "stern", name: "Sternflitzer", price: 0, body: "#ffd23f", sticker: "star", perk: "Geheimauto: schnell, wendig und robust.", power: 1.12, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
 ].map(c => Object.assign({ power: 1, steer: 1, roll: 1, tough: 1, hop: 1, boost: 1, wet: 1, air: 1, extra: true }, c));
 const ALL_CARS = [...EXTRA_CARS, ...CARS];
@@ -1578,14 +1715,17 @@ function normExtras(g, out) {
     o: (Array.isArray(sc0.o) ? sc0.o : []).filter(x => x && typeof x.o === "string" && /^[0-9a-z]{6,24}$/.test(x.o) && /^[a-f0-9]{32}$/.test(x.to || "") && [x.g, x.w].every(v => Number.isInteger(v) && v >= 0 && v < 100) && [x.gp, x.wp].every(v => Number.isInteger(v) && v >= -1 && v <= 3)).slice(0, 20).map(x => ({ o: x.o, to: x.to, g: x.g, gp: x.gp, w: x.w, wp: x.wp, at: Number(x.at) || Date.now() })) };
   const sp = Math.max(0, Math.min(SP_MAX, Math.floor(Number(g && g.sp) || 0)));
   const tc = arr(g && g.tc, v => typeof v === "string" && /^[0-9a-z]{8,24}$/.test(v)).slice(0, 40);
-  return Object.assign(out, { tc, stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc, sp });
+  const szc = {}; for (const [k, v] of Object.entries(obj(g && g.szc))) if (/^20\d\d-\d\d$/.test(k) && Array.isArray(v)) szc[k] = [Math.max(0, Math.min(20, Math.floor(Number(v[0]) || 0))), v[1] ? 1 : 0];
+  const szt = typeof (g && g.szt) === "string" && /^20\d\d-\d\d:[a-z]{2,10}$/.test(g.szt) ? g.szt : "";
+  return Object.assign(out, { tc, szc, szt, stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc, sp });
 }
+function szcMerge(a, b) { const o = {}; for (const x of [a || {}, b || {}]) for (const [k, v] of Object.entries(x)) { const c = o[k] || [0, 0]; o[k] = [Math.max(c[0], v[0] || 0), Math.max(c[1], v[1] || 0)]; } return o; }
 function mergeGarage(remote, local) {
   const up = {};
   for (const c of ALL_CARS) { const a = remote.up[c.id], b = local.up[c.id]; if (a || b) up[c.id] = [0, 1, 2, 3].map(i => Math.max(a ? a[i] : 0, b ? b[i] : 0)); }
   const stars = Object.assign({}, local.stars); for (const [k, v] of Object.entries(remote.stars)) stars[k] = (stars[k] || 0) | v;
   const u = (a, b) => [...new Set([...a, ...b])];
-  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
+  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), szc: szcMerge(remote.szc, local.szc), szt: remote.szt || local.szt || "", daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
 }
 
 
@@ -1600,7 +1740,7 @@ const UP_COST = [2, 4, 7, 10, 15], UP_MAX = UP_COST.length;
 function upsOf(id) { const u = garage.up[id]; return Array.isArray(u) ? u : [0, 0, 0, 0]; }
 // Turbo für alle Autos: je 5000 Münzen +0,1 % Geschwindigkeit, höchstens +20 % (200 Stufen)
 const SP_COST = 5000, SP_MAX = 200;
-function spMul() { return 1 + Math.max(0, Math.min(SP_MAX, garage.sp || 0)) * 0.001; }
+function spMul() { if (game.season) return 1; return 1 + Math.max(0, Math.min(SP_MAX, garage.sp || 0)) * 0.001; }
 function spPct(n) { return (n / 10).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + " %"; }
 function buySpeed(k) {
   const n = garage.sp || 0, step = Math.min(k, SP_MAX - n);
@@ -1627,6 +1767,7 @@ function renderSpeed() {
   }
 }
 function statsOf(p) {
+  if (game.season && p && p.car === game.season.car) { const c = carById(p.car); return { power: c.power, steer: c.steer, boost: c.boost, tough: c.tough, roll: c.roll, hop: c.hop, wet: c.wet || 1, air: c.air || 1 }; }
   const c = carOf(p), u = upsOf(c.id);
   const st = { power: c.power * (1 + 0.04 * u[0]), steer: c.steer * (1 + 0.12 * u[1]), boost: c.boost * (1 + 0.1 * u[2]), tough: c.tough * (1 - 0.1 * u[3]), roll: c.roll, hop: c.hop, wet: c.wet || 1, air: c.air || 1 };
   for (const id of Object.values(c.parts || {})) { const P = partById(id); if (P) for (const k in P.mod) st[k] *= P.mod[k]; }
@@ -2213,7 +2354,11 @@ let keyL = false, keyR = false, ptrSteer = 0, steerPtrId = null, btnL = false, b
 // Ziel-Lenkung aus Tasten, Knöpfen und Finger
 const steerIn = () => Math.max(-1, Math.min(1, (keyL || btnL ? 1 : 0) - (keyR || btnR ? 1 : 0) + ptrSteer));
 // Lenkung folgt der Eingabe sofort (sanftes Einlenken kostete Weite, darum wieder entfernt)
-function steerUpd(dt) { steerCur = steerIn(); }
+function steerUpd(dt) {
+  // Eiszeit-Saison: Glatteis, das Auto reagiert verzögert aufs Lenken
+  if (game.season && game.season.mech === "ice") steerCur += (steerIn() - steerCur) * Math.min(1, (dt || 0.016) * 4.5);
+  else steerCur = steerIn();
+}
 const steerNow = () => steerCur;
 
 function curPlayer() { return game.players[game.turn]; }
@@ -2545,7 +2690,7 @@ function tryLaunch() {
   car.vx = -pull.x / len * sp; car.vy = -pull.y / len * sp;
   car.x = LB.x + pull.x; car.y = LB.y + pull.y;
   pull = { x: 0, y: 0 };
-  game.state = "fly"; progY = car.y; progT = simTime; rcStart(); scLaunch(); tourPre();
+  game.state = "fly"; progY = car.y; progT = simTime; rcStart(); scLaunch(); tourPre(); szPre();
   if (game.mode === "time") { tt.started = true; tt.shots++; }
   twang(p);
 }
@@ -2725,14 +2870,14 @@ function finishShot() {
   for (const g of got) { const li = document.createElement("li"); li.textContent = "★ " + g.text + (g.reward ? " · +" + g.reward + " Münzen" : ""); if (g.secret) li.className = "secret"; ml.append(li); }
   ml.hidden = !got.length;
   if (got.length) { updateCoinUI(); setTimeout(starSound, 650); }
-  cupShot(park ? 0 : d, ex); duelShot(park ? 0 : d, ex); onlineShot(d, ex); tourShot(d, ex); gpShot(d); scFinish(park ? 0 : d, ex);
+  cupShot(park ? 0 : d, ex); duelShot(park ? 0 : d, ex); onlineShot(d, ex); tourShot(d, ex); szShot(d, ex); gpShot(d); scFinish(park ? 0 : d, ex);
   if (rcFinish(d)) ex.textContent += " · 🎬 Neue Kino-Szene!";
   albumShot({ d: game.mode === "time" ? 0 : d, park: park ? dev : null, rec: isRecord }, ml);
   if (!tutDone()) setTut();
   markHint();
   saveGarage();
   const nxt = nextTurn(true);
-  document.getElementById("next").textContent = game.tour ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "🏆 Zum Turnier") : game.gp ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "Zum Rennergebnis") : game.testDrive ? "Zurück zum Baukasten" : game.online ? (nxt ? "Weiter zu Runde " + (nxt.round + 1) : "Zum Endstand") : nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
+  document.getElementById("next").textContent = game.season ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : szById(game.season.s).th.e + " Zur Saison") : game.tour ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "🏆 Zum Turnier") : game.gp ? (nxt ? "Weiter: Schuss " + (nxt.round + 1) + " von " + game.rounds : "Zum Rennergebnis") : game.testDrive ? "Zurück zum Baukasten" : game.online ? (nxt ? "Weiter zu Runde " + (nxt.round + 1) : "Zum Endstand") : nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
   setTimeout(() => { if (game.state === "done") { showOv("ovResult"); document.getElementById("next").focus({ preventScroll: true }); } }, 550);
 }
 function nextTurn(peek) {
@@ -2742,9 +2887,9 @@ function nextTurn(peek) {
   if (!peek) { game.turn = t; game.round = r; }
   return { turn: t, round: r };
 }
-const OVS = ["ovHelp", "ovFb", "ovNews", "ovTour", "ovTourD", "ovTourEnd", "ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
+const OVS = ["ovSeason", "ovHelp", "ovFb", "ovNews", "ovTour", "ovTourD", "ovTourEnd", "ovColl", "ovPack", "ovGP", "ovGPRace", "ovGPEnd", "ovSend", "ovOnline", "ovFriends", "ovDevices", "ovWho", "ovDuel", "ovKino", "ovAlbum", "ovEcht", "ovRec", "ovDaily", "ovBuild", "ovShare", "ovShareIn", "ovEdSet", "ovMenu", "ovPaint", "ovOpts", "ovSave", "ovWorlds", "ovGarage", "ovTune", "ovScores", "ovConfirm", "ovSetup", "ovResult", "ovFinal"];
 function showOv(id) {
-  if (id === "ovResult") { const rb = document.getElementById("resBoard"); if (rb) rb.hidden = !!(game.gp || game.tour) || !(game.players.length > 1 || game.rounds > 1); }
+  if (id === "ovResult") { const rb = document.getElementById("resBoard"); if (rb) rb.hidden = !!(game.gp || game.tour || game.season) || !(game.players.length > 1 || game.rounds > 1); }
   for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
   document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit";
@@ -2761,7 +2906,7 @@ for (const card of document.querySelectorAll(".overlay .card")) {
   card.prepend(x);
 }
 function visibleOv() { return OVS.find(o => !document.getElementById(o).hidden) || null; }
-function goMenu() { game.gp = null; game.tour = null; setTimeout(() => tourSync(), 300); gpStopAnim(); scRun = null; albumToast(); scBadge(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus({ preventScroll: true }); }
+function goMenu() { game.gp = null; game.tour = null; game.season = null; setTimeout(() => { tourSync(); szSync(); }, 300); gpStopAnim(); scRun = null; albumToast(); scBadge(); saveGarage(); renderGarage(); updateCoinUI(); game.state = "menu"; dragging = false; pull = { x: 0, y: 0 }; keyL = keyR = false; ptrSteer = 0; onlineEnd(); showOv("ovMenu"); renderWho(); frSync(); document.getElementById("menuNew").focus({ preventScroll: true }); }
 let paused = null;
 function askMenu() {
   if (game.state === "edit") { edDone(); return; }
@@ -2795,7 +2940,7 @@ function exportCode() {
   if (ADMIN.on) return "Im Admin-Modus kann kein Spielstand übertragen werden.";
   const g = garage, up = {};
   for (const k in g.up) up[k] = g.up[k].join("");
-  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0, tc: g.tc || [] }));
+  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0, tc: g.tc || [], szc: g.szc || {}, szt: g.szt || "" }));
   return "TGF1-" + body + "-" + sum32(body);
 }
 function importCode(txt) {
@@ -2805,7 +2950,7 @@ function importCode(txt) {
     const d = JSON.parse(unb64u8(m[1])), up = {};
     for (const k in d.u || {}) up[k] = String(d.u[k]).split("").map(Number);
     const tr = Array.isArray(d.tr) ? d.tr.map(unpackTrack).filter(Boolean) : null;
-    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp, tc: d.tc });
+    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp, tc: d.tc, szc: d.szc, szt: d.szt });
     if (ng) importTracks = tr;
     return ng;
   } catch { return null; }
@@ -2854,6 +2999,7 @@ function total(p) { return p.shots.reduce((a, b) => a + (b || 0), 0); }
 function finishGame() {
   if (game.gp) { gpRaceEnd(); return; }
   if (game.tour) { tourGameEnd(); return; }
+  if (game.season) { szGameEnd(); return; }
   game.state = "final"; fanfare();
   const ranked = [...game.players].sort((a, b) => game.mode === "time" ? total(a) - total(b) : total(b) - total(a));
   const ol = document.getElementById("finRank"); ol.textContent = "";
@@ -3763,6 +3909,7 @@ function loadGhost() {
   ghostData = null;
   if (game.gp) return;
   if (game.tour) { ghostData = game.tour.ghost; return; }
+  if (game.season) { ghostData = game.season.ghost; return; }
   if (game.online) { ghostData = onlineGhost(); return; }
   if (game.chal && game.mode === "far") { ghostData = duelGhost(); if (ghostData) return; }
   if (opts.ghost === false || game.mode !== "far") return;
@@ -6867,6 +7014,9 @@ function renderWho() {
   const name = n1.value.trim() || "Spieler 1", c = dress(carById(whoCar())), tp = TEMPO_TXT[document.getElementById("t1").value] || TEMPO_TXT["1"];
   for (const el of document.querySelectorAll(".pcard")) {
     el.querySelector("b").textContent = name; el.querySelector(".pc-t span").textContent = c.name + " · " + tp;
+    let ti = el.querySelector(".pc-ti"); const tl = garage.szt ? szTLabel(garage.szt) : "";
+    if (!ti && tl) { ti = document.createElement("em"); ti.className = "pc-ti"; el.querySelector("b").after(ti); }
+    if (ti) { ti.textContent = tl; ti.hidden = !tl; }
     const pv = el.querySelector(".pc-pv"); pv.textContent = ""; pv.append(carPreview(c, 15, 20));
     el.setAttribute("aria-label", "Es fährt " + name + " mit " + c.name + ". Ändern");
   }
@@ -8988,7 +9138,7 @@ function fbCtx() {
   const br = /SamsungBrowser/.test(ua) ? "Samsung" : /Edg\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "?";
   let pwa = false; try { pwa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch {}
   const c = { v: newsCur(), os, br, pwa, w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1, steer: opts.steer, cam: opts.cam, fx: opts.fx, tempo: String(opts.tempo), curve: opts.curve !== false, state: game.state, mode: game.mode || "", lv: curLevel };
-  try { c.car = savedCars[0]; c.cars = garage.owned.length; c.worlds = garage.worlds.length; c.coins = garage.coins; c.gp = !!game.gp; c.tour = !!game.tour; c.admin = ADMIN.on; c.lang = navigator.language || ""; } catch {}
+  try { c.car = savedCars[0]; c.cars = garage.owned.length; c.worlds = garage.worlds.length; c.coins = garage.coins; c.gp = !!game.gp; c.tour = !!game.tour; c.season = game.season ? game.season.k : ""; c.admin = ADMIN.on; c.lang = navigator.language || ""; } catch {}
   return c;
 }
 async function fbPost(p) {
@@ -9115,6 +9265,240 @@ document.getElementById("newsFb").addEventListener("click", () => fbOpen("ovNews
 window.addEventListener("online", () => fbFlush());
 setTimeout(fbFlush, 4000);
 
+// ---------- Saison: Spieltage, Rangliste, Belohnungen, Titel ----------
+const SZ_MS = [[30, "c", 300], [60, "p", 1], [100, "c", 800], [150, "p", 1], [220, "c", 1500], [300, "p", 2]];   // Fortschritt: ab Punkten → Münzen (c) oder Packs (p)
+const SZ_SH = 3;
+const sz = { v: null, at: 0, busy: false, prev: null, prevChk: false, skew: 0, timer: null };
+async function szCall(a, x) { let r = await frCall(a, x); if (r.err && r.st === 401) { const g = await frCall("reg"); if (!g.err) r = await frCall(a, x); } return r; }
+function szNow() { return Date.now() + (sz.skew || 0); }
+function szMyRow(v) { return (v && v.rows.find(r => r.g === v.me)) || null; }
+function szName(v, r) {
+  if (r.g === v.me) return toMyName();
+  const nk = frJ("gf-nicks", {}); for (const id of r.ids) if (nk[id]) return nk[id];
+  return r.code || "?";
+}
+function szTLabel(t) { const [sid, k] = String(t || "").split(":"), S = szById(sid); return SZ_TITLES[k] && S ? SZ_TITLES[k] + " · " + S.th.e + " " + S.th.n : ""; }
+function szClaimed(sid) { const c = (garage.szc || {})[sid]; return Array.isArray(c) ? { m: c[0] || 0, e: c[1] || 0 } : { m: 0, e: 0 }; }
+function szSetClaimed(sid, m, e) { garage.szc = Object.assign({}, garage.szc, { [sid]: [m, e] }); }
+function szFmtD(n) { const d = new Date(n * SZ_DAY); return d.getUTCDate() + "." + (d.getUTCMonth() + 1) + "."; }
+function szDayTxt(D) { return D.b - D.a > 1 ? szFmtD(D.a) + "–" + szFmtD(D.b - 1) : szFmtD(D.a); }
+function szMyShots(v, D) { const x = v && v.my && v.my[D.k]; return x && Array.isArray(x.s) ? x.s : []; }
+async function szSync(force) {
+  if (!FR_API || ADMIN.on || sz.busy || (!force && Date.now() - sz.at < 30000)) { szMenu(); return; }
+  if (!szIdAt(Date.now())) { szMenu(); return; }
+  sz.busy = true;
+  const r = await szCall("sz");
+  if (!r.err && !r.none) {
+    sz.at = Date.now(); sz.skew = (r.now || Date.now()) - Date.now(); sz.v = r;
+    const pid = szPrevId(r.s);
+    if (pid && !szClaimed(pid).e && !sz.prevChk) { sz.prevChk = true; const p = await szCall("sz", { s: pid }); if (!p.err && p.ended && szMyRow(p)) sz.prev = p; }
+  }
+  sz.busy = false;
+  szMenu(); if (!document.getElementById("ovSeason").hidden) szRender();
+}
+// Karte im Hauptmenü
+function szMenu() {
+  const el = document.getElementById("menuSeason"); if (!el) return;
+  const sid = szIdAt(szNow()), S = sid && szById(sid);
+  if (!FR_API || ADMIN.on || !S) { el.hidden = true; return; }
+  const D = szDayAt(S, szNow()), v = sz.v && sz.v.s === sid ? sz.v : null, me = szMyRow(v);
+  let top = "Saison " + S.th.n, sub = "", hot = false;
+  if (sz.prev && !szClaimed(sz.prev.s).e) { top = "🎁 Saison-Belohnungen abholen!"; sub = szById(sz.prev.s).name + " ist vorbei"; hot = true; }
+  else if (D) {
+    const n = szMyShots(v, D).length;
+    top = "Saison " + S.th.n + " · " + (D.cup ? "☀️ Sonntags-Cup" : "Spieltag " + D.no + " von " + S.days.length);
+    sub = (v ? (n >= SZ_SH ? "✓ Fertig" : "▶ Noch " + (SZ_SH - n) + (SZ_SH - n === 1 ? " Schuss" : " Schüsse")) : "▶ Jetzt mitfahren") + (me ? " · Platz " + me.rank + " · " + me.pts + " Punkte" : "");
+    hot = !v || n < SZ_SH;
+  }
+  el.textContent = "";
+  const i = document.createElement("span"); i.className = "tb-i"; i.textContent = S.th.e;
+  const t = document.createElement("span"); const b = document.createElement("b"); b.textContent = top; const sm = document.createElement("small"); sm.textContent = sub; t.append(b, sm);
+  const g = document.createElement("span"); g.className = "tb-go"; g.textContent = "›";
+  el.append(i, t, g); el.classList.toggle("hot", hot); el.hidden = false;
+}
+function szOpen() {
+  audio(); game.state = "menu"; showOv("ovSeason"); document.getElementById("szBack").focus({ preventScroll: true });
+  szRender(); szSync(true).then(szFixPending);
+  clearInterval(sz.timer); sz.timer = setInterval(() => { if (document.getElementById("ovSeason").hidden) { clearInterval(sz.timer); return; } szSync(true); }, 30000);
+}
+// Abgebrochener Schuss (App zu, während das Auto fuhr) zählt als 0 m
+async function szFixPending() {
+  const v = sz.v; if (!v || game.season) return;
+  for (const [k, x] of Object.entries(v.my || {})) if (x && Array.isArray(x.p)) { await szCall("szshot", { s: v.s, k, r: x.p[0], d: 0 }); sz.at = 0; return szSync(true); }
+}
+function szEl(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function szRender() {
+  const body = document.getElementById("szBody"); body.textContent = "";
+  const sid = szIdAt(szNow()), S = sid && szById(sid);
+  document.getElementById("szTitle").textContent = S ? S.name : "Saison";
+  if (!FR_API) { body.append(szEl("p", "note", "Die Saison gibt es nur in der App-Version, die von eurer eigenen Internetadresse geöffnet wird (zum Beispiel bei Netlify).")); return; }
+  if (!S) { body.append(szEl("p", "note", "Die erste Saison startet am 18.12.2026.")); return; }
+  document.getElementById("szSub").textContent = "Saison bis " + szFmtD(S.to - 1) + S.y + " · alle Spieler · " + S.th.d;
+  if (sz.prev && !szClaimed(sz.prev.s).e) szRenderEnd(body, sz.prev);
+  const v = sz.v && sz.v.s === sid ? sz.v : null;
+  if (!v) { body.append(szEl("p", "note", sz.busy ? "Lade …" : "Lade … (Internet nötig)")); return; }
+  const now = szNow(), D = szDayAt(S, now), me = szMyRow(v);
+  // Aktueller Spieltag
+  const box = szEl("div", "sz-day" + (D && D.cup ? " cup" : ""));
+  if (D) {
+    const s = szMyShots(v, D), th = THEMES[D.lv];
+    box.append(szEl("p", "sz-dh", D.cup ? "☀️ Sonntags-Cup · doppelte Punkte!" : "Spieltag " + D.no + " von " + S.days.length));
+    box.append(szEl("p", "note", (th ? th.name : D.lv) + " · " + szDayTxt(D) + " · noch " + toLeft(szT0(D.b) - now)));
+    const row = szEl("div", "sz-shots");
+    for (let i = 0; i < SZ_SH; i++) row.append(szEl("span", s[i] != null ? "on" : "", (i + 1) + ". " + (s[i] != null ? fmt(s[i]) + " m" : "–")));
+    box.append(row);
+    if (s.length < SZ_SH) { const b = szEl("button", "btn", "▶ Fahren · Schuss " + (s.length + 1) + " von " + SZ_SH); b.type = "button"; b.addEventListener("click", () => szPlay(S, D)); box.append(b); }
+    else box.append(szEl("p", "sz-ok", "✓ Fertig! Deine beste Weite: " + fmt(Math.max(...s)) + " m. Der nächste Spieltag beginnt " + (D.cup ? "morgen." : "in " + toLeft(szT0(D.b) - now).replace(/\.$/, "") + ".")));
+    box.append(szEl("p", "note", "Alle fahren den " + carById(S.th.car).name + " mit gleichen Werten. Deine Verbesserungen und der Turbo zählen hier nicht. Der weiteste von 3 Schüssen zählt."));
+  } else box.append(szEl("p", "note", "Gerade läuft kein Spieltag."));
+  body.append(box);
+  // Rangliste
+  body.append(szEl("h3", "gp-h", "🏆 Rangliste"));
+  if (!v.rows.length) body.append(szEl("p", "note", "Noch niemand ist gefahren. Sei der Erste!"));
+  else {
+    const ol = szEl("ol", "sz-rank");
+    for (const r of v.rows.slice(0, 40)) {
+      const li = szEl("li", r.g === v.me ? "me" : "");
+      li.append(szEl("span", "sz-pl", r.rank + "."));
+      const nm = szEl("span", "sz-nm"); nm.append(szEl("b", null, szName(v, r))); const tl = szTLabel(r.t); if (tl) nm.append(szEl("small", null, tl)); li.append(nm);
+      li.append(szEl("span", "sz-pt", r.pts + " P."));
+      ol.append(li);
+    }
+    body.append(ol);
+    if (me && me.drop) body.append(szEl("p", "note", "Dein schwächster Spieltag (" + me.drop + " Punkte) wird gestrichen."));
+  }
+  // Fortschritt
+  const pts = me ? me.pts : 0, cl = szClaimed(v.s), reach = SZ_MS.filter(m => pts >= m[0]).length;
+  body.append(szEl("h3", "gp-h", "🎯 Saison-Fortschritt"));
+  const nx = SZ_MS.find(m => pts < m[0]), bar = szEl("div", "sz-bar"), fill = szEl("i"); fill.style.width = Math.min(100, pts / SZ_MS[SZ_MS.length - 1][0] * 100) + "%"; bar.append(fill); body.append(bar);
+  const ms = szEl("div", "sz-ms");
+  SZ_MS.forEach((m, i) => ms.append(szEl("span", i < cl.m ? "got" : i < reach ? "ready" : "", (i < cl.m ? "✓ " : "") + m[0] + " P.: " + (m[1] === "c" ? m[2] + " 🪙" : m[2] + " 🎁"))));
+  body.append(ms);
+  if (reach > cl.m) { const b = szEl("button", "btn", "🎁 Belohnung abholen"); b.type = "button"; b.addEventListener("click", () => szClaimMs(v)); body.append(b); }
+  else body.append(szEl("p", "note", nx ? "Noch " + (nx[0] - pts) + " Punkte bis zur nächsten Belohnung." : "Alle Etappen geschafft! 🎉"));
+  // Spieltage
+  const det = szEl("details", "more"); det.append(szEl("summary", null, "📅 Alle Spieltage"));
+  const ul = szEl("ul", "sz-days");
+  for (const X of S.days) {
+    if (X.a > szDn(now)) { ul.append(szEl("li", "fut", (X.cup ? "☀️ Cup " : "Spieltag " + X.no + " ") + szDayTxt(X))); continue; }
+    const dv = v.days.find(y => y.k === X.k), w = dv && dv.top[0], my = me && me.pl[X.k];
+    const li = szEl("li", X === D ? "now" : "");
+    li.append(szEl("b", null, (X.cup ? "☀️ Sonntags-Cup " : "Spieltag " + X.no + " ") + szDayTxt(X) + " · " + (THEMES[X.lv] ? THEMES[X.lv].name : "")));
+    li.append(szEl("small", null, (w ? "Vorne: " + szName(v, v.rows.find(r => r.g === w.g) || { g: w.g, ids: [], code: "?" }) + " " + fmt(w.v) + " m" : "Noch keine Weite") + (my ? " · Du: Platz " + my + " (+" + me.dp[X.k] + " P.)" : "")));
+    ul.append(li);
+  }
+  det.append(ul); body.append(det);
+  // Regeln
+  const rg = szEl("details", "more"); rg.append(szEl("summary", null, "ℹ️ Punkte und Belohnungen"));
+  const ru = szEl("ul", "help");
+  for (const t of ["Spieltage: Montag bis Mittwoch und Donnerstag bis Samstag. Jeweils 3 Schüsse, der weiteste zählt.", "Punkte pro Spieltag: Platz 1 bis 10 bekommt 25, 18, 15, 12, 10, 8, 6, 4, 2, 1 Punkte. Jeder, der mitfährt, bekommt 5 Punkte dazu.", "Neuer persönlicher Saison-Rekord: 3 Extrapunkte.", "Sonntags-Cup: doppelte Platzpunkte.", "Dein schwächster normaler Spieltag wird gestrichen. Ein verpasster Spieltag ist also nicht schlimm.", "Am Saisonende: Wer an mindestens 3 Spieltagen mitgefahren ist, bekommt 3 Sticker-Packs und darf das Saison-Auto behalten. Platz 1: 5000 Münzen und 3 Packs extra, Platz 2: 3000 und 2, Platz 3: 2000 und 1, obere Hälfte: 1000 Münzen, alle anderen 300.", "Titel: Saison-Champion, Vize, Dritter, Dauerflitzer (alle Spieltage), Weitschuss-König (weitester Schuss), Sonntagsheld (meiste Cup-Siege) und Aufsteiger (größte Verbesserung)."]) ru.append(szEl("li", null, t));
+  rg.append(ru); body.append(rg);
+  // Titel wählen
+  if (v.titles && v.titles.length) {
+    body.append(szEl("h3", "gp-h", "🏅 Dein Titel"));
+    const se = szEl("select"); se.id = "szTSel";
+    const o0 = szEl("option", null, "Kein Titel"); o0.value = ""; se.append(o0);
+    for (const t of v.titles) { const o = szEl("option", null, szTLabel(t)); o.value = t; se.append(o); }
+    se.value = v.myT || "";
+    se.addEventListener("change", async () => { const r = await szCall("sztitle", { t: se.value }); if (r.err) toast(r.err); else { v.myT = se.value; garage.szt = se.value; saveGarage(); renderWho(); sz.at = 0; szSync(true); } });
+    body.append(se, szEl("p", "note", "Der Titel steht in der Rangliste und im Menü neben deinem Namen."));
+  }
+}
+function szGive(c, p, lines, txt) {
+  if (c) { garage.coins += c; }
+  if (p) { const S = scG(); S.p = Math.min(99, S.p + p); scBadge(); }
+  if (lines) lines.push(txt);
+}
+function szClaimMs(v) {
+  const me = szMyRow(v), cl = szClaimed(v.s); if (!me) return;
+  const reach = SZ_MS.filter(m => me.pts >= m[0]).length, out = [];
+  for (let i = cl.m; i < reach; i++) { const m = SZ_MS[i]; szGive(m[1] === "c" ? m[2] : 0, m[1] === "p" ? m[2] : 0, out, m[1] === "c" ? "+" + m[2] + " Münzen" : "🎁 " + m[2] + " Sticker-Pack" + (m[2] > 1 ? "s" : "")); }
+  szSetClaimed(v.s, reach, cl.e); saveGarage(); updateCoinUI(); kaching(); toast("🎯 " + out.join(" · ")); szRender();
+}
+function szEndCalc(v) {
+  const me = szMyRow(v); if (!me) return null;
+  const S = szById(v.s), N = v.rows.length, rk = me.rank, L = [];
+  let c = 0, p = 0;
+  if (me.n >= 3) { p += 3; L.push("🎁 3 Sticker-Packs fürs Mitmachen"); L.push("🚗 Du darfst den " + carById(S.th.car).name + " behalten!"); }
+  else L.push("Für die Teilnahme-Belohnung fehlten " + (3 - me.n) + " Spieltage.");
+  const pr = rk === 1 ? [5000, 3] : rk === 2 ? [3000, 2] : rk === 3 ? [2000, 1] : rk <= Math.ceil(N / 2) ? [1000, 0] : [300, 0];
+  c += pr[0]; p += pr[1]; L.push("+" + pr[0] + " Münzen für Platz " + rk + (pr[1] ? " und " + pr[1] + " Sticker-Pack" + (pr[1] > 1 ? "s" : "") + " extra" : ""));
+  const T = (v.T && v.T[me.g]) || [];
+  for (const k of T) L.push("🏅 Neuer Titel: " + SZ_TITLES[k]);
+  return { me, c, p, L, car: me.n >= 3 ? S.th.car : null, T };
+}
+function szRenderEnd(body, v) {
+  const S = szById(v.s), R = szEndCalc(v); if (!R) return;
+  const box = szEl("div", "sz-end");
+  box.append(szEl("p", "sz-dh", "🏁 " + S.name + " ist vorbei!"));
+  box.append(szEl("p", null, R.me.rank === 1 ? "🏆 Du hast die Saison gewonnen!" : "Du bist Platz " + R.me.rank + " von " + v.rows.length + " mit " + R.me.pts + " Punkten."));
+  const ol = szEl("ol", "sz-rank"); for (const r of v.rows.slice(0, 3)) { const li = szEl("li", r.g === v.me ? "me" : ""); li.append(szEl("span", "sz-pl", ["🥇", "🥈", "🥉"][r.rank - 1] || r.rank + "."), szEl("span", "sz-nm", szName(v, r)), szEl("span", "sz-pt", r.pts + " P.")); ol.append(li); } box.append(ol);
+  const ul = szEl("ul", "help"); for (const t of R.L) ul.append(szEl("li", null, t)); box.append(ul);
+  const b = szEl("button", "btn", "🎁 Belohnungen abholen"); b.type = "button";
+  b.addEventListener("click", () => {
+    if (szClaimed(v.s).e) return;
+    szGive(R.c, R.p);
+    if (R.car && !garage.owned.includes(R.car)) garage.owned.push(R.car);
+    // offene Fortschritts-Belohnungen gleich mit
+    const cl = szClaimed(v.s), reach = SZ_MS.filter(m => R.me.pts >= m[0]).length;
+    for (let i = cl.m; i < reach; i++) { const m = SZ_MS[i]; szGive(m[1] === "c" ? m[2] : 0, m[1] === "p" ? m[2] : 0); }
+    szSetClaimed(v.s, reach, 1);
+    const c = garage.alb.c; c.sz = (c.sz || 0) + 1;
+    saveGarage(); updateCoinUI(); fanfare(); toast("🎁 Saison-Belohnungen abgeholt!");
+    if (R.T.length && !garage.szt) { const t = v.s + ":" + R.T[0]; szCall("sztitle", { t }).then(r => { if (!r.err) { garage.szt = t; saveGarage(); renderWho(); } }); }
+    sz.prev = null; renderGarage(); fillCarSelects(); szMenu(); szRender();
+  });
+  box.append(b); body.append(box);
+}
+// Fahren
+function szPlay(S, D) {
+  const v = sz.v, done = szMyShots(v, D).slice();
+  clearInterval(sz.timer);
+  game.players = [{ name: toMyName(), color: PCOL[0], shots: done.slice(), dist: [], car: S.th.car, tempo: +document.getElementById("t1").value || 1 }];
+  game.rounds = SZ_SH; game.mode = "far"; game.level = D.lv; game.daily = null; game.testDrive = false; game.chal = null; game.online = null; game.gp = null; game.tour = null;
+  game.season = { s: S.id, k: D.k, car: S.th.car, mech: S.th.mech || "", ghost: null, send: Promise.resolve() };
+  game.round = Math.min(SZ_SH - 1, done.length); game.turn = 0; game.seed = D.sd;
+  audio(); chalStart(); showOv(null); startTurn();
+  toast(S.th.e + " " + (D.cup ? "Sonntags-Cup" : "Spieltag " + D.no) + " · Schuss " + (game.round + 1) + " von " + SZ_SH);
+  szGhostLoad(game.season, v, D);
+}
+async function szGhostLoad(Z, v, D) {
+  const dv = v && v.days.find(y => y.k === D.k); if (!dv) return;
+  const o = dv.top.find(x => x.g !== v.me); if (!o) return;
+  const r = await szCall("szgh", { s: Z.s, k: D.k, o: o.dev });
+  if (!r || !r.y) return;
+  const p = duGhostDec(r); if (!p) return;
+  const nm = szName(v, v.rows.find(x => x.g === o.g) || { g: o.g, ids: [], code: "?" });
+  const g = { d: r.d, p, n: nm, lbl: nm + " · " + fmt(r.d) + " m" };
+  if (game.season !== Z) return;
+  Z.ghost = g; if (game.state === "aim") ghostData = g;
+}
+function szMe() { return ((fr && fr.list) || []).filter(x => x.st === "me").map(x => x.id).slice(0, 6); }
+function szPre() {
+  const Z = game.season; if (!Z) return;
+  const r = game.round;
+  Z.send = Z.send.then(() => szCall("szshot", { s: Z.s, k: Z.k, r, pre: 1, me: szMe() }));
+}
+function szShot(d, ex) {
+  const Z = game.season; if (!Z) return;
+  document.getElementById("duShare").hidden = true;
+  const r = game.round, enc = ghostRec.length >= 5 ? duGhostEnc(ghostRec) : { y: "", z: "" };
+  const send = async k => { const res = await szCall("szshot", { s: Z.s, k: Z.k, r, d, y: enc.y, z: enc.z, me: szMe() }); if (res.err && res.err !== "off" && /vorbei|ungültig/.test(res.err)) { toast("❄️ " + res.err); return; } if (res.err && k < 6) { await new Promise(rs => setTimeout(rs, 2000)); return send(k + 1); } };
+  Z.send = Z.send.then(() => send(0));
+  if (ex) ex.textContent += " · " + szById(Z.s).th.e + " Saison: Schuss " + (r + 1) + " von " + SZ_SH + " gezählt";
+}
+async function szGameEnd() {
+  const Z = game.season; game.state = "final";
+  const me = game.players[0], best = Math.max(0, ...me.shots.filter(x => typeof x === "number"));
+  if (best > 0 && !isCustom(game.level)) saveScore({ name: me.name, car: me.car, meters: best });
+  showOv("ovSeason"); document.getElementById("szBody").textContent = "Speichere …";
+  await Z.send; game.season = null; sz.at = 0;
+  szOpen();
+}
+document.getElementById("menuSeason").addEventListener("click", szOpen);
+document.getElementById("szBack").addEventListener("click", () => { clearInterval(sz.timer); goMenu(); });
+setTimeout(() => szSync(true), 1500);
+
 // ---------- Anleitung ----------
 document.getElementById("menuHelp").addEventListener("click", () => { document.getElementById("helpTut").textContent = "🎓 Anleitung beim nächsten Schuss nochmal zeigen"; showOv("ovHelp"); document.getElementById("helpBack").focus({ preventScroll: true }); });
 document.getElementById("helpBack").addEventListener("click", () => goMenu());
@@ -9123,6 +9507,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 73, i: "❄️", t: "Saison „Eiszeit“", d: "Neu: Saisons! Bis Ende Januar fahren alle auf Eis und Schnee mit dem gleichen Schneeflitzer. Zwei Spieltage pro Woche und sonntags der Sonntags-Cup mit doppelten Punkten. Am Ende gibt es Münzen, Sticker-Packs und Titel. Einfach im Menü auf die Saison tippen!" },
   { v: 72, i: "📨", t: "Turnier-Hinweis im Menü", d: "Wirst du zu einem Turnier eingeladen oder bist dran, steht das jetzt groß im Hauptmenü. Einfach antippen und los!" },
   { v: 71, i: "🏷️", t: "Turniernamen", d: "Gib deinem Turnier einen eigenen Namen! Bau ihn aus Bausteinen zusammen, zum Beispiel „🐯 Großer Preis der Wilden Tiger“, oder lass dir mit 🎲 einen Zufallsnamen geben." },
   { v: 69, i: "❓", t: "Aufgeräumt", d: "Unter dem Spielfeld ist jetzt Schluss, kein Versehentlich-Runterscrollen mehr. Die Anleitung findest du im Menü unter „❓ So geht’s“. Den Zwischenstand siehst du nach jedem Schuss." },
