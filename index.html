@@ -677,7 +677,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v73</p>
+          <p class="game-ver" id="gameVer">v74</p>
         </div>
       </div>
 
@@ -9284,10 +9284,12 @@ function szFmtD(n) { const d = new Date(n * SZ_DAY); return d.getUTCDate() + "."
 function szDayTxt(D) { return D.b - D.a > 1 ? szFmtD(D.a) + "–" + szFmtD(D.b - 1) : szFmtD(D.a); }
 function szMyShots(v, D) { const x = v && v.my && v.my[D.k]; return x && Array.isArray(x.s) ? x.s : []; }
 async function szSync(force) {
-  if (!FR_API || ADMIN.on || sz.busy || (!force && Date.now() - sz.at < 30000)) { szMenu(); return; }
+  if (ADMIN.on || !FR_API) { sz.err = ADMIN.on ? "Im Admin-Modus ist die Saison ausgeschaltet (wie Freunde und Turniere). Bitte Admin-Modus in den Optionen beenden." : "Kein Server – die Saison geht nur in der Internet-Version."; if (force && !document.getElementById("ovSeason").hidden) szRender(); szMenu(); return; }
+  if (sz.busy || (!force && Date.now() - sz.at < 30000)) { szMenu(); return; }
   if (!szIdAt(Date.now())) { szMenu(); return; }
   sz.busy = true;
   const r = await szCall("sz");
+  sz.err = r.err ? (r.err === "off" ? "Keine Verbindung zum Server." : r.err) + (r.st ? " (" + r.st + ")" : "") : "";
   if (!r.err && !r.none) {
     sz.at = Date.now(); sz.skew = (r.now || Date.now()) - Date.now(); sz.v = r;
     const pid = szPrevId(r.s);
@@ -9336,7 +9338,12 @@ function szRender() {
   document.getElementById("szSub").textContent = "Saison bis " + szFmtD(S.to - 1) + S.y + " · alle Spieler · " + S.th.d;
   if (sz.prev && !szClaimed(sz.prev.s).e) szRenderEnd(body, sz.prev);
   const v = sz.v && sz.v.s === sid ? sz.v : null;
-  if (!v) { body.append(szEl("p", "note", sz.busy ? "Lade …" : "Lade … (Internet nötig)")); return; }
+  if (!v) {
+    if (sz.busy || !sz.err) { body.append(szEl("p", "note", "Lade …")); return; }
+    body.append(szEl("p", "note", "Die Saison konnte nicht geladen werden: " + sz.err));
+    const b = szEl("button", "ghost", "🔄 Nochmal versuchen"); b.type = "button"; b.addEventListener("click", () => { sz.err = ""; szRender(); szSync(true); }); body.append(b);
+    return;
+  }
   const now = szNow(), D = szDayAt(S, now), me = szMyRow(v);
   // Aktueller Spieltag
   const box = szEl("div", "sz-day" + (D && D.cup ? " cup" : ""));

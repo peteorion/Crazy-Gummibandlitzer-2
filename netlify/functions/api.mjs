@@ -1,6 +1,7 @@
 // Crazy Gummibandflitzer: Freunde & Meine Geräte
 // Netlify Function (läuft unter /api) mit Netlify Blobs als Speicher.
 // Turniere: Gruppenphase, Halbfinale und Finale über mehrere Tage (nur Weiten und Fahrtverläufe).
+// Saisons: Spieltage für alle Spieler des Servers, Rangliste mit Punkten, Titel aus einer festen Liste.
 // Kinderschutz: Es gibt keine Freitext-Nachrichten. Der Server nimmt nur fest
 // vorgegebene Nachrichtenarten an und prüft jedes Feld. Namen werden nie übertragen.
 // Feedback (fb): Kinder nur Auswahl, Freitext nur nach Eltern-Prüfung. Geht nur an den Entwickler
@@ -285,6 +286,206 @@ async function fbHandle(b) {
   return ok({ ok: 1, gh: issue ? "Issue #" + issue : "nicht an GitHub: " + why });
 }
 
+// ---------- Saison-Kalender (identisch im Spiel und auf dem Server) ----------
+// Erste Saison „Eiszeit“ läuft vom 18.12.2026 bis 31.01.2027, danach jeden Monat eine neue Saison.
+// Spieltage nach deutscher Zeit: Mo–Mi und Do–Sa (je 3 Tage), sonntags der Sonntags-Cup (doppelte Punkte).
+const SZ_DAY = 864e5;
+const SZ_THEMES = {
+  1: { k: "eis", n: "Eiszeit", e: "❄️", lv: ["4-1", "4-2", "4-3"], mech: "ice", car: "schnee", d: "Glatteis! Das Auto rutscht und reagiert beim Lenken verzögert. Schneehaufen bremsen." },
+  2: { k: "suess", n: "Zuckerfasching", e: "🎭", lv: ["7-1", "7-2", "7-3"], car: "schnee", d: "Gummibär-Trampoline und klebriger Kaugummi." },
+  3: { k: "huegel", n: "Frühlingshügel", e: "🌱", lv: ["12-1", "12-2", "12-3"], car: "schnee", d: "Bergauf langsamer, bergab schneller." },
+  4: { k: "hof", n: "Aprilwetter", e: "🌈", lv: ["9-1", "9-2", "9-3"], car: "schnee", d: "Matsch und Pfützen auf dem Bauernhof." },
+  5: { k: "all", n: "Weltraum-Mai", e: "🚀", lv: ["6-1", "6-2", "6-3"], car: "schnee", d: "Kaum Schwerkraft und Teleporter." },
+  6: { k: "meer", n: "Sommermeer", e: "🏖️", lv: ["5-1", "5-2", "5-3"], car: "schnee", d: "Strömungen schieben, Blasen heben." },
+  7: { k: "vulkan", n: "Vulkansommer", e: "🌋", lv: ["2-1", "2-2", "2-3"], car: "schnee", d: "Vulkane und Dinosaurier." },
+  8: { k: "ritter", n: "Ritterferien", e: "🐉", lv: ["8-1", "8-2", "8-3"], car: "schnee", d: "Zugbrücken und Drachenfeuer." },
+  9: { k: "schule", n: "Schulstart", e: "📚", lv: ["3-1", "3-2", "3-3"], car: "schnee", d: "Schulhof, Klassenzimmer und Monsterland." },
+  10: { k: "zimmer", n: "Herbst im Kinderzimmer", e: "🍂", lv: ["10-1", "10-2", "10-3"], car: "schnee", d: "Hier ist alles riesig!" },
+  11: { k: "spiel", n: "Spielzimmer-Cup", e: "🧸", lv: ["1-1", "1-2", "1-3"], car: "schnee", d: "Wiese, Stadt und Wüste." },
+  12: { k: "winter", n: "Winterzauber", e: "🎄", lv: ["4-1", "4-2", "4-3"], mech: "ice", car: "schnee", d: "Glatteis und Schneehaufen." },
+};
+const SZ_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" });
+function szDn(t) { const [y, m, d] = SZ_FMT.format(new Date(t)).split("-").map(Number); return Date.UTC(y, m - 1, d) / SZ_DAY; }
+function szDnOf(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / SZ_DAY; }
+function szYmd(n) { return new Date(n * SZ_DAY).toISOString().slice(0, 10); }
+function szT0(n) { for (const h of [2, 1, 0]) { const t = n * SZ_DAY - h * 36e5; if (szDn(t) === n) return t; } return n * SZ_DAY; }   // Mitternacht in Berlin
+function szHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const SZ_FIRST = "2027-01", SZ_FIRST_FROM = "2026-12-18";
+function szById(id) {
+  if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(id) || id < SZ_FIRST) return null;
+  const y = +id.slice(0, 4), m = +id.slice(5, 7), th = SZ_THEMES[m];
+  const from = id === SZ_FIRST ? szDnOf(SZ_FIRST_FROM) : Date.UTC(y, m - 1, 1) / SZ_DAY, to = Date.UTC(y, m, 1) / SZ_DAY;
+  const days = [];
+  for (let n = from; n < to; n++) {
+    const wd = (new Date(n * SZ_DAY).getUTCDay() + 6) % 7;
+    const cup = wd === 6, st = cup ? n : wd <= 2 ? n - wd : n - wd + 3, k = szYmd(st) + (cup ? "c" : wd <= 2 ? "a" : "b");
+    const last = days[days.length - 1];
+    if (last && last.k === k) { last.b = n + 1; continue; }
+    const h = szHash(id + "/" + k);
+    days.push({ k, a: n, b: n + 1, cup, no: days.length + 1, lv: th.lv[h % th.lv.length], sd: 1 + (h % 999983) });
+  }
+  return { id, y, m, th, from, to, days, name: th.e + " " + th.n };
+}
+function szIdAt(t) { const n = szDn(t); if (n < szDnOf(SZ_FIRST_FROM)) return null; const s = szYmd(n); return s < "2027-02-01" ? SZ_FIRST : s.slice(0, 7); }
+function szPrevId(id) { if (!id || id <= SZ_FIRST) return null; let y = +id.slice(0, 4), m = +id.slice(5, 7) - 1; if (!m) { m = 12; y--; } const p = y + "-" + String(m).padStart(2, "0"); return p < SZ_FIRST ? null : p; }
+function szDayAt(S, t) { const n = szDn(t); return S.days.find(d => n >= d.a && n < d.b) || null; }
+// Punkte: Platz 25/18/15/12/10/8/6/4/2/1, +5 fürs Mitmachen, +3 für einen neuen persönlichen Saison-Rekord, Sonntags-Cup doppelte Platzpunkte.
+const SZ_PTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1], SZ_TEIL = 5, SZ_REK = 3;
+// rows: [{ g: Gruppen-Schlüssel, d: { tagKey: beste Weite } }], now: Zeitstempel
+function szStand(S, rows, now) {
+  const nNow = szDn(now), P = {};
+  for (const r of rows) P[r.g] = { g: r.g, pts: 0, dp: {}, wins: 0, cupW: 0, best: 0, n: 0, rec: 0, place: {}, cnt: {} };
+  for (const D of S.days) {
+    if (D.a > nNow) break;
+    const L = rows.filter(r => r.d[D.k] != null).map(r => ({ g: r.g, v: r.d[D.k] })).sort((x, y) => y.v - x.v);
+    L.forEach((e, i) => {
+      const rank = L.findIndex(x => x.v === e.v), p = P[e.g];
+      let pts = SZ_TEIL + (SZ_PTS[rank] || 0) * (D.cup ? 2 : 1);
+      if (p.n > 0 && e.v > p.best) { pts += SZ_REK; p.rec++; }
+      p.best = Math.max(p.best, e.v); p.n++; p.dp[D.k] = pts; p.place[D.k] = rank + 1; p.cnt[D.k] = L.length;
+      if (rank === 0 && e.v > 0) { p.wins++; if (D.cup) p.cupW++; }
+    });
+  }
+  // Streichergebnis: der schwächste abgeschlossene normale Spieltag zählt nicht (verpasst = 0)
+  const done = S.days.filter(D => !D.cup && D.b <= nNow);
+  for (const p of Object.values(P)) {
+    let sum = 0; for (const v of Object.values(p.dp)) sum += v;
+    p.drop = 0; if (done.length >= 2) p.drop = Math.min(...done.map(D => p.dp[D.k] || 0));
+    p.pts = sum - p.drop;
+  }
+  const out = Object.values(P).filter(p => p.n > 0).sort((a, b) => b.pts - a.pts || b.wins - a.wins || b.best - a.best);
+  out.forEach((p, i) => { p.rank = i > 0 && out[i - 1].pts === p.pts && out[i - 1].wins === p.wins && out[i - 1].best === p.best ? out[i - 1].rank : i + 1; });
+  return out;
+}
+// Titel am Saisonende
+const SZ_TITLES = { champ: "🏆 Saison-Champion", vize: "🥈 Vize-Champion", dritter: "🥉 Saison-Dritter", dauer: "💪 Dauerflitzer", weit: "🎯 Weitschuss-König", sonntag: "☀️ Sonntagsheld", auf: "🚀 Aufsteiger" };
+function szTitles(S, st) {
+  const T = {}, add = (g, k) => (T[g] = T[g] || []).push(k);
+  for (const p of st) { if (p.rank === 1) add(p.g, "champ"); else if (p.rank === 2) add(p.g, "vize"); else if (p.rank === 3) add(p.g, "dritter"); }
+  const reg = S.days.filter(D => !D.cup);
+  for (const p of st) if (reg.every(D => p.dp[D.k] != null)) add(p.g, "dauer");
+  const bw = Math.max(0, ...st.map(p => p.best)); if (bw > 0) for (const p of st) if (p.best === bw) add(p.g, "weit");
+  const cw = Math.max(0, ...st.map(p => p.cupW)); if (cw > 0) for (const p of st) if (p.cupW === cw) add(p.g, "sonntag");
+  const mid = (S.from + S.to) / 2; let bi = 0, bg = [];
+  for (const p of st) {
+    const pc = D => p.cnt[D.k] > 1 ? (p.place[D.k] - 1) / (p.cnt[D.k] - 1) : null;
+    const A = S.days.filter(D => D.b <= mid).map(pc).filter(x => x != null), B = S.days.filter(D => D.a >= mid).map(pc).filter(x => x != null);
+    if (A.length < 2 || B.length < 2) continue;
+    const imp = A.reduce((a, x) => a + x, 0) / A.length - B.reduce((a, x) => a + x, 0) / B.length;
+    if (imp > bi + 1e-9) { bi = imp; bg = [p.g]; } else if (imp > 0 && Math.abs(imp - bi) < 1e-9) bg.push(p.g);
+  }
+  for (const g of bg) add(g, "auf");
+  return T;
+}
+
+// ---------- Saison: Spieltage, Rangliste aller Spieler, Titel ----------
+const SZ_SHOTS = 3, SZ_MAXD = 9000, SZ_GRACE = 15 * 60e3;
+const SZ_ID_RE = /^20\d\d-\d\d$/, SZ_K_RE = /^20\d\d-\d\d-\d\d[abc]$/;
+const szCache = globalThis.__szCache || (globalThis.__szCache = {});
+async function szRows(st, sid, fresh) {
+  const c = szCache[sid]; if (!fresh && c && Date.now() - c.at < 20e3) return c.v;
+  const devs = [];
+  for (const bl of (await st.list({ prefix: "szp/" + sid + "/" })).blobs.slice(0, 400)) {
+    const v = await st.get(bl.key, { type: "json" }); if (v && v.d) devs.push({ id: bl.key.split("/")[2], d: v.d, m: Array.isArray(v.m) ? v.m : [] });
+  }
+  // eigene Geräte (gekoppelt) zählen als ein Spieler
+  const par = {}, f = x => (par[x] === undefined || par[x] === x ? (par[x] = x) : (par[x] = f(par[x])));
+  for (const d of devs) f(d.id);
+  for (const d of devs) for (const o of d.m) if (par[o] !== undefined) { const a = f(d.id), b = f(o); if (a !== b) par[a < b ? b : a] = a < b ? a : b; }
+  const G = {};
+  for (const d of devs) {
+    const g = f(d.id), r = G[g] || (G[g] = { g, ids: [], d: {}, bd: {} }); r.ids.push(d.id);
+    for (const [k, x] of Object.entries(d.d)) { const s = (x.s || []).filter(v => typeof v === "number"); if (!s.length) continue; const b = Math.max(...s); if (r.d[k] == null || b > r.d[k]) { r.d[k] = b; r.bd[k] = d.id; } }
+  }
+  const rows = Object.values(G);
+  for (const r of rows) {
+    const dv = await st.get("dev/" + r.g, { type: "json" }); r.code = dv ? dv.code : "?";
+    for (const id of r.ids) { const t = await st.get("szt/" + id, { type: "json" }); if (t && t.t) { r.t = t.t; break; } }
+  }
+  szCache[sid] = { at: Date.now(), v: rows };
+  return rows;
+}
+async function szTitlesOf(st, id) {   // alle Titel, die dieses Gerät in beendeten Saisons verdient hat
+  const out = [];
+  for (const bl of (await st.list({ prefix: "szf/" })).blobs.slice(-36)) {
+    const f = await st.get(bl.key, { type: "json" }); if (!f || !f.T) continue;
+    for (const [g, ks] of Object.entries(f.T)) if ((f.ids[g] || []).includes(id)) for (const k of ks) out.push(f.sid + ":" + k);
+  }
+  return out;
+}
+async function szFinal(st, S) {   // Endstand einer beendeten Saison (einmal berechnet, dann gespeichert)
+  let f = await st.get("szf/" + S.id, { type: "json" });
+  if (f) return f;
+  const rows = await szRows(st, S.id, true), stand = szStand(S, rows, szT0(S.to) + 3600e3);
+  const ids = {}; for (const r of rows) ids[r.g] = r.ids;
+  f = { sid: S.id, at: tNow(), T: szTitles(S, stand), ids };
+  await st.setJSON("szf/" + S.id, f);
+  return f;
+}
+async function szHandle(st, id, b) {
+  const now = tNow();
+  if (b.a === "sztitle") {
+    const t = String(b.t || "");
+    if (t && !(await szTitlesOf(st, id)).includes(t)) return err("Diesen Titel hast du (noch) nicht.");
+    await st.setJSON("szt/" + id, { t }); for (const k in szCache) delete szCache[k];
+    return ok({ t });
+  }
+  const sid = SZ_ID_RE.test(String(b.s || "")) ? String(b.s) : szIdAt(now);
+  const S = sid && szById(sid);
+  if (!S) return ok({ none: 1, next: szYmd(szDnOf(SZ_FIRST_FROM)) });
+  if (now < szT0(S.from)) return err("Diese Saison hat noch nicht begonnen.");
+  const ended = now >= szT0(S.to);
+  if (b.a === "szshot") {
+    const D = S.days.find(x => x.k === b.k);
+    if (!D) return err("Diesen Spieltag gibt es nicht.");
+    const pk = "szp/" + sid + "/" + id, P = (await st.get(pk, { type: "json" })) || { d: {} };
+    const R = P.d[D.k] || (P.d[D.k] = { s: [] });
+    const r = b.r;
+    if (!Number.isInteger(r) || r < 0 || r >= SZ_SHOTS || r > R.s.length) return err("Schuss ungültig.");
+    const open = now >= szT0(D.a) && now < szT0(D.b);
+    if (b.pre) {
+      if (!open) return err("Dieser Spieltag ist vorbei.");
+      if (r !== R.s.length) return err("Schuss ungültig.");
+      R.s.push(0); R.p = [r, now];
+    } else {
+      const d = Number(b.d);
+      if (!(d >= 0 && d < SZ_MAXD)) return err("Schuss ungültig.");
+      if (R.p && R.p[0] === r) { if (!open && now >= szT0(D.b) + SZ_GRACE) return err("Dieser Spieltag ist vorbei."); delete R.p; }
+      else if (r === R.s.length && open) R.s.push(0);
+      else return err(open ? "Schuss ungültig." : "Dieser Spieltag ist vorbei.");
+      R.s[r] = Math.round(d * 10) / 10;
+      const y = typeof b.y === "string" && b.y.length < 40000 && SEQ_RE.test(b.y) ? b.y : "", z = typeof b.z === "string" && b.z.length < 40000 && SEQ_RE.test(b.z) ? b.z : "";
+      const gk = "szg/" + sid + "/" + D.k + "/" + id, og = await st.get(gk, { type: "json" });
+      if (y && (!og || d > og.d)) await st.setJSON(gk, { d: R.s[r], y, z });
+    }
+    // eigene gekoppelte Geräte merken (nur echte Kopplungen)
+    if (Array.isArray(b.me)) {
+      const m = [];
+      for (const o of b.me.slice(0, 6).map(String)) if (/^[a-f0-9]{32}$/.test(o) && o !== id) { const l = await st.get("fr/" + id + "/" + o, { type: "json" }); if (l && l.st === "me") m.push(o); }
+      P.m = m;
+    }
+    await st.setJSON(pk, P); delete szCache[sid];
+    return ok({ s: R.s });
+  }
+  if (b.a === "szgh") {
+    const D = S.days.find(x => x.k === b.k), o = String(b.o || "");
+    if (!D || !/^[a-f0-9]{32}$/.test(o)) return err("Nicht gefunden.");
+    const g = await st.get("szg/" + sid + "/" + D.k + "/" + o, { type: "json" });
+    return g ? ok(g) : err("Nicht gefunden.");
+  }
+  // Ansicht: Spieltage, Rangliste, eigene Ergebnisse
+  const rows = await szRows(st, sid);
+  const P = (await st.get("szp/" + sid + "/" + id, { type: "json" })) || { d: {} };
+  const stand = szStand(S, rows, now);
+  const out = { s: sid, now, ended, from: szT0(S.from), to: szT0(S.to), my: P.d, me: rows.find(r => r.ids.includes(id))?.g || id,
+    rows: stand.map(p => { const r = rows.find(x => x.g === p.g); return { g: p.g, ids: r.ids, code: r.code, t: r.t || "", pts: p.pts, rank: p.rank, n: p.n, wins: p.wins, best: p.best, drop: p.drop, dp: p.dp, pl: p.place }; }),
+    days: S.days.map(D => { const L = rows.filter(r => r.d[D.k] != null).sort((x, y) => y.d[D.k] - x.d[D.k]); return { k: D.k, n: L.length, top: L.slice(0, 3).map(r => ({ g: r.g, v: r.d[D.k], dev: r.bd[D.k] })) }; }) };
+  if (ended) { const f = await szFinal(st, S); out.T = f.T; }
+  out.titles = await szTitlesOf(st, id);
+  const mt = await st.get("szt/" + id, { type: "json" }); out.myT = mt ? mt.t : "";
+  return ok(out);
+}
+
 export default async (req) => {
   if (req.method !== "POST") return err("Bitte POST verwenden.", 405);
   let b; try { b = await req.json(); } catch { return err("Anfrage unlesbar."); }
@@ -316,6 +517,10 @@ export default async (req) => {
   const other = String(b.to || "");
   const needOther = () => /^[a-f0-9]{32}$/.test(other) && other !== id;
 
+  if (b.a === "sz" || b.a === "szshot" || b.a === "szgh" || b.a === "sztitle") {
+    try { return await szHandle(st, id, b); }
+    catch (e) { console.log("Saison-Fehler", b.a, e && e.stack || e); return err("Saison-Fehler: " + (e && e.message || e)); }
+  }
   switch (b.a) {
     case "reg":
       return ok({ code: me.code });
