@@ -427,6 +427,8 @@ td.sum { font-weight: 800; }
 .steerbtn.l { left: 14px; } .steerbtn.r { right: 14px; }
 .steerbtn.on { background: var(--accent); border-color: #fff; color: var(--accent-ink); }
 .steerbtn svg { width: 38px; height: 38px; pointer-events: none; }
+.steerbtn.big { width: 118px; height: 118px; bottom: 18px; border-width: 4px; border-color: #fff; background: rgba(10,16,24,.72); }
+.steerbtn.big svg { width: 56px; height: 56px; }
 .opt-l { margin: 0 0 -6px; font-weight: 800; font-size: 14px; }
 .overlay { z-index: 1; }
 .hud-r { display: flex; gap: 8px; align-items: center; }
@@ -677,7 +679,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v74</p>
+          <p class="game-ver" id="gameVer">v76</p>
         </div>
       </div>
 
@@ -825,6 +827,12 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
             <button type="button" data-v="slide">Finger schieben</button>
           </div>
           <p class="note" id="optSteerNote"></p>
+          <p class="opt-l">🛟 Fahrhilfe (für langsamere Reflexe)</p>
+          <div class="seg" id="optFh" role="group" aria-label="Fahrhilfe">
+            <button type="button" data-v="false">Aus</button>
+            <button type="button" data-v="true">An</button>
+          </div>
+          <p class="note">Das Auto zieht von selbst sanft zur Bahn zurück, du musst nur noch nachhelfen. Kurze Tipper lenken weniger stark, die Lenkknöpfe werden größer, Hindernisse auf dem Weg werden früh rot markiert und bremsen weniger. Gut zusammen mit dem Spieltempo „Gemütlich 🐢“. In Saison und Turnier ist die Fahrhilfe aus, dort hilft nur die Zeitlupe. Ergebnisse mit Fahrhilfe bekommen ein 🛟, den 🥇 Gold-Pokal und das 3.500-m-Pack der Tagesstrecke gibt es nur ohne.</p>
           <p class="opt-l">Kamera</p>
           <div class="seg" id="optCam" role="group" aria-label="Kamera">
             <button type="button" data-v="top">Von oben</button>
@@ -1092,6 +1100,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <ul class="help">
           <li>Irgendwo aufs Feld drücken, nach <b>unten</b> ziehen, loslassen.</li>
           <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
+          <li>Zu schnell? Unter Optionen gibt es das Spieltempo „Gemütlich 🐢“ (Zeitlupe) und die 🛟 Fahrhilfe: Das Auto zieht dann von selbst zur Bahn zurück.</li>
           <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
         </ul>
           <p class="ogrp">🛣️ Auf der Strecke</p>
@@ -1312,7 +1321,7 @@ Herausfordern</button></div>
           <h3 class="gp-h" id="scSerTitle"></h3>
           <div class="sc-page" id="scPage"></div>
           <div class="sc-info" id="scInfo" aria-live="polite"></div>
-          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Dazu gibt es jeden Tag 2 Bonus-Packs: eins, wenn du auf der Tagesstrecke 2500 m schaffst, und eins für 3500 m. Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
+          <p class="note">Sticker-Packs liegen auf der Straße, im Schnitt alle 1500 m (Weitschuss, Grand Prix und Tagesstrecke), höchstens 4 am Tag. Dazu gibt es jeden Tag 2 Bonus-Packs: eins, wenn du auf der Tagesstrecke 2500 m schaffst, und eins für 3500 m (nur ohne 🛟 Fahrhilfe). Jedes Pack hat 3 Sticker. Puzzle-Sticker brauchen alle 4 Teile. ✨ Glitzer- und 🖤 Schwarz-weiß-Sticker sind besonders selten. Jeden Sticker kannst du bis zu 3-mal haben. Doppelte kannst du unter „Freunde“ → „🎴 Tauschen“ mit Freunden tauschen oder verschenken. Ein 4. wird in Münzen umgetauscht. Eine volle Serie bringt 100 Münzen, das volle Album den Glitzerflitzer! 🌟 Ganz selten steckt der Ultimate-Sticker #999 im Pack. Den gibt es nur einmal, er kann nicht getauscht werden und wird fürs volle Album nicht gebraucht.</p>
           <button class="btn" id="scBack" type="button">Zurück zum Menü</button>
         </div>
       </div>
@@ -2353,10 +2362,14 @@ const CAN_BOOST = 260, CAN_FADE = 0.8;
 let keyL = false, keyR = false, ptrSteer = 0, steerPtrId = null, btnL = false, btnR = false, steerCur = 0, slideX0 = 0;
 // Ziel-Lenkung aus Tasten, Knöpfen und Finger
 const steerIn = () => Math.max(-1, Math.min(1, (keyL || btnL ? 1 : 0) - (keyR || btnR ? 1 : 0) + ptrSteer));
+// Fahrhilfe für langsamere Reflexe: nicht in Saison und Turnier (dort nur Zeitlupe)
+var fhUsed = false; // in diesem Schuss war die Fahrhilfe an
+function fhOn() { return !!(typeof opts !== "undefined" && opts.fh && !game.season && !game.tour); }
 // Lenkung folgt der Eingabe sofort (sanftes Einlenken kostete Weite, darum wieder entfernt)
 function steerUpd(dt) {
   // Eiszeit-Saison: Glatteis, das Auto reagiert verzögert aufs Lenken
   if (game.season && game.season.mech === "ice") steerCur += (steerIn() - steerCur) * Math.min(1, (dt || 0.016) * 4.5);
+  else if (fhOn() && (fhUsed = true)) steerCur += (steerIn() - steerCur) * Math.min(1, (dt || 0.016) * 5); // ruhige Lenkung: kurze Tipper lenken nur wenig
   else steerCur = steerIn();
 }
 const steerNow = () => steerCur;
@@ -2366,7 +2379,7 @@ function resetCar() {
   Object.assign(car, { x: ANCHOR.x, y: ANCHOR.y, vx: 0, vy: 0, ang: 0, spin: 0 }); LB.x = ANCHOR.x; LB.y = ANCHOR.y; otFate = new Map(); otWarned = false; tt.t = 0; tt.started = false; tt.shots = 0;
   pull = { x: 0, y: 0 }; trail = []; cones = new Map(); camY = 0; maxY = ANCHOR.y; simTime = 0; picked = new Set(); pops = []; insideObs = new Set(); usedFx = new Set(); coinsGot = new Set(); shotCoins = 0;
   car.z = 0; car.vz = 0; car.lz = 0; car.loop = null;
-  keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0;
+  keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0; fhUsed = false;
   chaseCam.x = ANCHOR.x; chaseCam.y = ANCHOR.y - CH_AIM; chaseCam.h = 0; resetExtras();
 }
 function startTurn() {
@@ -2381,7 +2394,7 @@ function startTurn() {
 
 // ---------- Audio ----------
 // ---------- Optionen ----------
-const OPT_DEF = { steer: "buttons", cam: "chase", music: true, sfx: true, fx: "full", tempo: "1" };
+const OPT_DEF = { steer: "buttons", cam: "chase", music: true, sfx: true, fx: "full", tempo: "1", fh: false };
 const opts = { ...OPT_DEF };
 try {
   const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {};
@@ -2391,6 +2404,7 @@ try {
   if (typeof o.sfx === "boolean") opts.sfx = o.sfx;
   if (o.fx === "full" || o.fx === "low") opts.fx = o.fx;
   if (["1", "0.75", "0.5"].includes(o.tempo)) opts.tempo = o.tempo;
+  if (typeof o.fh === "boolean") opts.fh = o.fh;
 } catch {}
 function saveOpts() { try { localStorage.setItem("gf-opts", JSON.stringify(opts)); } catch {} }
 // Kamera von hinten: Abstand hinter dem Auto, Höhe, Horizont und Autozeile (Anteil der Höhe)
@@ -2738,6 +2752,7 @@ function step(dt) {
   insideObs = nowIn;
   if (course.custom && car.y > course.endY) slow = Math.max(slow, 1600);
   inPuddle = slow > 0;
+  if (fhOn()) slow *= 0.7;
   const cm = statsOf(curPlayer());
   const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul()) + 0.00007 * v * v;
   if (v > 0) { const nv = Math.max(0, v - dec * dt), k = nv / v; car.vx *= k; car.vy *= k; }
@@ -2748,6 +2763,7 @@ function step(dt) {
     const nvx = car.vx * c - car.vy * sn; car.vy = car.vx * sn + car.vy * c; car.vx = nvx;
     const loss = 1 - 0.03 * Math.abs(st) * dt; car.vx *= loss; car.vy *= loss;
   }
+  if (!air && v > 5 && car.vy > 0 && fhOn() && !course.custom) fhAssist(dt, st);
   if (!air) hillStep(dt, onRoad, cm);
   const spm = spMul(); car.x += car.vx * dt * spm; car.y += car.vy * dt * spm;
   if (air || car.vz > 0) {
@@ -2824,6 +2840,29 @@ function step(dt) {
   if ((sp < 4 && !car.hold) || simTime - progT > (hillProf(course) ? 7 : 4)) { car.vx = car.vy = 0; if (game.mode === "time") ttRelaunch(); else finishShot(); }
 }
 
+// Fahrhilfe: Auto zieht sanft zur Bahn (bewusst schwach: ohne Lenken ~75 % eines perfekten Fahrers)
+function fhAssist(dt, st) {
+  const v = Math.hypot(car.vx, car.vy), look = Math.max(70, Math.min(170, v * 0.35));
+  const tx = roadX(course, car.y + look) - st * (ROAD_HALF - 6);
+  const want = Math.atan2(tx - car.x, look), head = Math.atan2(car.vx, car.vy);
+  let d = want - head; d = Math.atan2(Math.sin(d), Math.cos(d));
+  const w = -Math.max(-0.8, Math.min(0.8, d * 1.2)) * dt, c = Math.cos(w), sn = Math.sin(w);
+  const nvx = car.vx * c - car.vy * sn; car.vy = car.vx * sn + car.vy * c; car.vx = nvx;
+}
+// Fahrhilfe: Hindernisse auf dem Weg früh rot markieren
+function fhWarn(items) {
+  if (!fhOn() || game.state !== "fly" || car.vy <= 20) return;
+  const pulse = 0.55 + 0.45 * Math.sin(performance.now() / 120);
+  for (const o of items) {
+    if (!["tree", "volcano", "critter", "house"].includes(o.type)) continue;
+    const ox = o.type === "house" ? o.x + o.w / 2 : o.x, oy = o.type === "house" ? o.y + o.h / 2 : o.y;
+    const dy = oy - car.y; if (dy < 30 || dy > 460) continue;
+    const r = o.type === "house" ? Math.max(o.w, o.h) / 2 : (o.r || 18);
+    if (Math.abs(car.x + car.vx / car.vy * dy - ox) > r + 22) continue;
+    ctx.strokeStyle = `rgba(255,60,40,${pulse})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(ox, oy, r + 10, 0, 7); ctx.stroke();
+    flipText("!", ox, oy - r - 22, "900 22px Figtree, sans-serif", `rgba(255,80,60,${pulse})`, "center");
+  }
+}
 // Looping: Auto fährt einmal den Ring entlang und kommt mit etwas mehr Schwung heraus
 function stepLoop(dt) {
   const L = car.loop; L.t += dt;
@@ -2845,6 +2884,7 @@ function distM() { if (!rp && game.mode !== "park" && hillProf(course)) return M
 function finishShot() {
   game.state = "done";
   const d = Math.round(distM() * 10) / 10, p = curPlayer(), park = game.mode === "park";
+  if (fhUsed) p.fh = true;
   if (!shot.hit) shot.clean = d;
   let isRecord = false, dev = null;
   if (park) { const T = parkTarget(); dev = Math.round(Math.abs(d - T) * 10) / 10; p.shots[game.round] = dev <= 0.5 ? 100 : Math.max(0, Math.round(100 - dev * 8)); (p.dist || (p.dist = []))[game.round] = d; }
@@ -2863,6 +2903,7 @@ function finishShot() {
     ex.className = isRecord ? "record" : "";
     ex.textContent = course.custom ? customResText(d) : game.daily ? dailyResText(d) : isRecord ? "Neuer Rekord für alle Spiele!" : d === 0 ? "Rückwärts zählt nicht. Nach unten ziehen!" : "Rekord: " + fmt(bestAll) + " m";
   }
+  if (fhUsed) ex.textContent += " · 🛟 mit Fahrhilfe";
   if (shotCoins > 0) ex.textContent += " · +" + shotCoins + (shotCoins === 1 ? " Münze" : " Münzen");
   for (const pn of shot.parts) ex.textContent += " · 🔧 Neues Teil: " + pn;
   if (game.daily && !park) { const db0 = dailyClaim(); if (db0) ex.textContent += " · Tagesbonus +" + db0.coins + " Münzen, 🔥 " + db0.streak + (db0.streak === 1 ? " Tag" : " Tage in Folge") + (db0.part ? " · 🔧 Werkzeugkiste: " + db0.part : ""); }
@@ -3056,7 +3097,7 @@ document.getElementById("start").addEventListener("click", () => {
 function updateHud() {
   const p = curPlayer(); if (!p) return;
   document.getElementById("hudDot").style.background = p.color;
-  document.getElementById("hudName").textContent = (tempoOf(p) < 1 ? (tempoOf(p) < 0.7 ? "🐌 " : "🐢 ") : "") + p.name + (game.gp ? " · Rennen " + (game.gp.ri + 1) + "/" + game.gp.races.length + " · Schuss " + (game.round + 1) + "/" + game.rounds : " · Runde " + (game.round + 1) + "/" + game.rounds);
+  document.getElementById("hudName").textContent = (tempoOf(p) < 1 ? (tempoOf(p) < 0.7 ? "🐌 " : "🐢 ") : "") + (fhOn() ? "🛟 " : "") + p.name + (game.gp ? " · Rennen " + (game.gp.ri + 1) + "/" + game.gp.races.length + " · Schuss " + (game.round + 1) + "/" + game.rounds : " · Runde " + (game.round + 1) + "/" + game.rounds);
 }
 function renderBoard() {
   const t = document.getElementById("board"); t.textContent = "";
@@ -3066,7 +3107,7 @@ function renderBoard() {
   if (!game.players.length) { const row = t.insertRow(); const c = row.insertCell(); c.colSpan = game.rounds + 2; c.textContent = "Noch kein Spiel gestartet."; c.style.color = "var(--muted)"; return; }
   game.players.forEach((p, i) => {
     const row = t.insertRow(); if (i === game.turn && (game.state === "aim" || game.state === "fly")) row.className = "active";
-    const c0 = row.insertCell(); const d = document.createElement("span"); d.className = "dot"; d.style.background = p.color; d.style.marginRight = "6px"; c0.append(d, document.createTextNode(p.name));
+    const c0 = row.insertCell(); const d = document.createElement("span"); d.className = "dot"; d.style.background = p.color; d.style.marginRight = "6px"; c0.append(d, document.createTextNode(p.name + (p.fh ? " 🛟" : "")));
     for (let r = 0; r < game.rounds; r++) { const c = row.insertCell(); c.textContent = p.shots[r] != null ? valFmt(p.shots[r]) : "–"; }
     const cs = row.insertCell(); cs.className = "sum"; cs.textContent = valFmt(total(p));
   });
@@ -3138,7 +3179,7 @@ function renderHSInto(lid, nid, list, filtered) {
   if (!list.length) { const li = document.createElement("li"); li.style.gridTemplateColumns = "1fr"; li.textContent = filtered ? "Hier gibt es noch keinen Eintrag." : "Noch leer. Der erste Schuss setzt den Rekord."; li.style.color = "var(--muted)"; li.style.fontWeight = "400"; li.className = "empty"; ol.append(li); }
   list.forEach(e => {
     const li = document.createElement("li");
-    const n = document.createElement("span"); n.className = "n"; n.textContent = String(e.name || "Unbekannt").slice(0, 16);
+    const n = document.createElement("span"); n.className = "n"; n.textContent = String(e.name || "Unbekannt").slice(0, 16) + (e.fh === 1 ? " 🛟" : "");
     if (typeof e.lvl === "string" && THEMES[e.lvl]) { const tg = document.createElement("small"); tg.className = "lt"; tg.textContent = THEMES[e.lvl].name + (e.car && ALL_CARS.some(c => c.id === e.car) ? " · " + carById(e.car).name : ""); n.append(" ", tg); }
     const m = document.createElement("span"); m.className = "m"; m.textContent = fmt(e.meters) + " m";
     li.append(n, m); ol.append(li);
@@ -3148,6 +3189,7 @@ function renderHSInto(lid, nid, list, filtered) {
 function saveScore({ name, meters, car }) {
   if (ADMIN.on) return;
   const entry = { name, meters, at: Date.now(), lvl: game.level || "1-1", car: car || "cabrio" };
+  if (game.players.some(p => p.fh && p.name === name)) entry.fh = 1;
   if (db && hsShared) {
     db.collection("highscores").add(entry).catch(() => { hsShared = false; hs = saveLocal(entry); subscribeFilter(); });
   } else { hs = saveLocal(entry); renderHS(); }
@@ -3529,6 +3571,7 @@ function drawScene(y0, y1, chase) {
   if (!chase) { drawGhost(); gpDrawTop(); scDrawTop(); }
   drawFx();
   for (const cn of coinsBetween(course, y0, y1)) if (!coinsGot.has(cn.id)) drawCoin(cn);
+  fhWarn(items);
   for (const p of pops) {
     const a = Math.max(0, 1 - p.t / 0.9);
     ctx.strokeStyle = `rgba(255,214,70,${a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(p.x, p.y, 10 + p.t * 60, 0, 7); ctx.stroke();
@@ -3709,11 +3752,12 @@ const stL = document.getElementById("stL"), stR = document.getElementById("stR")
 let btnsShown = false;
 function syncSteerBtns() {
   const want = opts.steer === "buttons" && game.state === "fly";
+  const big = fhOn(); if (stL.classList.contains("big") !== big) { stL.classList.toggle("big", big); stR.classList.toggle("big", big); }
   if (want !== btnsShown) { btnsShown = want; stL.hidden = stR.hidden = !want; if (!want) { btnL = btnR = false; stL.classList.remove("on"); stR.classList.remove("on"); } }
 }
 for (const [b, side] of [[stL, "L"], [stR, "R"]]) {
   const set = on => { if (side === "L") btnL = on; else btnR = on; b.classList.toggle("on", on); };
-  b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} set(true); });
+  b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} set(true); if (fhOn() && navigator.vibrate) try { navigator.vibrate(15); } catch {} });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => set(false));
   b.addEventListener("contextmenu", e => e.preventDefault());
 }
@@ -4146,8 +4190,9 @@ function drawTutorial() {
 // ---------- Optionen: Geisterauto & Anleitung ----------
 if (opts.ghost === undefined) { try { const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {}; opts.ghost = o.ghost !== false; } catch { opts.ghost = true; } }
 if (opts.curve === undefined) { try { const o = JSON.parse(localStorage.getItem("gf-opts") || "{}") || {}; opts.curve = o.curve !== false; } catch { opts.curve = true; } }
-OPT_UI.push(["optGhost", "ghost"], ["optFx", "fx"], ["optTempo", "tempo"], ["optCurve", "curve"]);
+OPT_UI.push(["optGhost", "ghost"], ["optFx", "fx"], ["optTempo", "tempo"], ["optCurve", "curve"], ["optFh", "fh"]);
 for (const b of document.querySelectorAll("#optCurve button")) b.addEventListener("click", () => { opts.curve = b.dataset.v === "true"; saveOpts(); renderOpts(); });
+for (const b of document.querySelectorAll("#optFh button")) b.addEventListener("click", () => { opts.fh = b.dataset.v === "true"; saveOpts(); renderOpts(); });
 for (const b of document.querySelectorAll("#optTempo button")) b.addEventListener("click", () => { opts.tempo = b.dataset.v; saveOpts(); renderOpts(); for (const sel of document.querySelectorAll(".tsel")) sel.value = opts.tempo; saveTempoSel(); });
 for (const b of document.querySelectorAll("#optFx button")) b.addEventListener("click", () => { opts.fx = b.dataset.v; if (opts.fx === "low") { fx = []; shake = 0; } saveOpts(); renderOpts(); });
 for (const b of document.querySelectorAll("#optGhost button")) b.addEventListener("click", () => { opts.ghost = b.dataset.v === "true"; saveOpts(); renderOpts(); });
@@ -5815,7 +5860,7 @@ function renderDaily() {
   const a = document.createElement("span"); a.textContent = done ? "✓ Tagesbonus abgeholt · 🔥 " + D.streak + (D.streak === 1 ? " Tag" : " Tage in Folge") : "Heute: +" + coins + " Münzen für den ersten Schuss" + (streak > 1 ? " · 🔥 " + streak + " Tage in Folge" : "");
   const b = document.createElement("small"); b.textContent = done ? (D.streak % 3 === 0 ? "Heute gab es eine Werkzeugkiste! " : "") + "Komm morgen wieder, dann geht die Serie weiter." : (streak % 3 === 0 ? "Heute gibt es zusätzlich eine Werkzeugkiste mit einem neuen Teil! 🔧" : "Noch " + (3 - streak % 3) + (3 - streak % 3 === 1 ? " Tag" : " Tage") + " in Folge bis zur nächsten Werkzeugkiste 🔧");
   sb.append(a, b);
-  try { const S = scDayS(), bp = document.createElement("small"); bp.textContent = "🎁 Bonus-Sticker-Packs heute: " + SC_BONUS.map((m, i) => (S.b & (1 << i) ? "✓ " : "○ ") + fmtInt(m) + " m").join(" · ") + (S.b === 3 ? " · beide geholt!" : " · je 1 Pack, wenn ein Schuss so weit fliegt"); sb.append(bp); } catch {}
+  try { const S = scDayS(), bp = document.createElement("small"); bp.textContent = "🎁 Bonus-Sticker-Packs heute: " + SC_BONUS.map((m, i) => (S.b & (1 << i) ? "✓ " : "○ ") + fmtInt(m) + " m").join(" · ") + (S.b === 3 ? " · beide geholt!" : " · je 1 Pack, wenn ein Schuss so weit fliegt" + (opts.fh ? " (" + fmtInt(SC_BONUS[SC_BONUS.length - 1]) + " m nur ohne 🛟 Fahrhilfe)" : "")); sb.append(bp); } catch {}
   const dn = document.getElementById("dName"); dn.value = n1.value;
   const sel = document.getElementById("dCar"), keep = document.getElementById("c1").value || savedCars[0]; sel.textContent = "";
   for (const c of ALL_CARS) if (garage.owned.includes(c.id)) { const o = document.createElement("option"); o.value = c.id; o.textContent = c.name; sel.append(o); }
@@ -6816,7 +6861,7 @@ const duKey = (lv, sd) => lv + "|" + sd;
 const duSame = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 function duAdd(bd, e) {
   const i = bd.e.findIndex(x => duSame(x.n, e.n));
-  if (i >= 0) { const o = bd.e[i]; if (e.d > o.d || (e.d === o.d && e.y && !o.y)) bd.e[i] = Object.assign({}, e, { me: o.me || e.me }); else return false; }
+  if (i >= 0) { const o = bd.e[i]; if (e.d > o.d || (e.d === o.d && e.y && !o.y)) { bd.e[i] = Object.assign({}, e, { me: o.me || e.me }); if (!e.h) delete bd.e[i].h; } else return false; }
   else bd.e.push(e);
   bd.e.sort((a, b) => b.d - a.d); bd.e.splice(12); return true;
 }
@@ -6838,7 +6883,7 @@ function duelShot(d, ex) {
   const btn = document.getElementById("duShare"); btn.hidden = true; duLast = null;
   if (game.mode !== "far" || game.testDrive || (course && course.custom) || !(d > 0) || ghostRec.length < 5 || !THEMES[game.level]) return;
   const sd = game.chal ? game.chal.sd : game.daily ? dailySeed(game.daily) : game.seed + game.round * 31, p = curPlayer();
-  const e = Object.assign({ n: p.name, c: p.car, d, at: Date.now(), me: 1 }, duGhostEnc(ghostRec));
+  const e = Object.assign({ n: p.name, c: p.car, d, at: Date.now(), me: 1 }, duGhostEnc(ghostRec), fhUsed ? { h: 1 } : {});
   duLast = { lv: game.level, sd, e }; if (game.myRuns) game.myRuns.push(duLast);
   const runs = duLoad("gf-runs"), j = runs.findIndex(r => r.lv === game.level && r.sd === sd && duSame(r.e.n, p.name));
   if (j >= 0) { if (d > runs[j].e.d) runs[j] = duLast; } else runs.push(duLast);
@@ -6946,7 +6991,7 @@ function renderDuel() {
     const ol = document.createElement("ol"); ol.className = "du-rank";
     bd.e.forEach((x, i) => {
       const li = document.createElement("li"); if (x.me || (me && duSame(x.n, me))) li.className = "me";
-      const a = document.createElement("span"); a.textContent = duMedal(i) + " " + x.n + " ";
+      const a = document.createElement("span"); a.textContent = duMedal(i) + " " + x.n + (x.h ? " 🛟" : "") + " ";
       const c = document.createElement("small"); c.textContent = carById(x.c).name + (x.y ? " · 👻" : ""); a.append(c);
       const m = document.createElement("span"); m.textContent = fmt(x.d) + " m"; li.append(a, m); ol.append(li);
     });
@@ -7079,7 +7124,7 @@ function frInbox() { const a = frJ("gf-inbox", []); return Array.isArray(a) ? a 
 function frInboxSave(a) { let saves = 0; a = a.filter(x => x.t !== "save" || ++saves <= 2).slice(0, 40); frSet("gf-inbox", a); }
 function frFriend(id, st) { return fr && fr.list.find(x => x.id === id && (!st || x.st === st)); }
 function frBtnHint(btn, lv, sd) { const f = frBoardFriends(lv, sd); if (f.length) btn.textContent = "📨\nAn " + frNames(f, 2); }
-async function frSendRun(fid, t, run) { return frCall("send", { to: fid, t, d: { lv: run.lv, sd: run.sd, c: run.e.c, d: run.e.d, y: run.e.y, z: run.e.z } }); }
+async function frSendRun(fid, t, run) { return frCall("send", { to: fid, t, d: Object.assign({ lv: run.lv, sd: run.sd, c: run.e.c, d: run.e.d, y: run.e.y, z: run.e.z }, run.e.h ? { h: 1 } : {}) }); }
 var frSaveToasted = {};
 async function frSync() {
   if (!FR_API || !fr || fr.busy) return; fr.busy = true;
@@ -7095,9 +7140,9 @@ async function frSync() {
     const f = frFriend(m.fr); if (!f || f.st === "blk" || !m.d) continue;
     if ((m.t === "duel" || m.t === "res") && f.st === "ok" && THEMES[m.d.lv]) {
       const list = duLoad("gf-duels"), bd = duBoard(list, m.d.lv, m.d.sd);
-      duAdd(bd, { n: nickOf(m.fr), c: ALL_CARS.some(c => c.id === m.d.c) ? m.d.c : "cabrio", d: m.d.d, y: m.d.y, z: m.d.z, at: m.at, fr: m.fr });
+      duAdd(bd, { n: nickOf(m.fr), c: ALL_CARS.some(c => c.id === m.d.c) ? m.d.c : "cabrio", d: m.d.d, y: m.d.y, z: m.d.z, at: m.at, fr: m.fr, h: m.d.h === 1 ? 1 : 0 });
       bd.at = Date.now(); bd.fr = m.fr; duSave("gf-duels", duTrim(list));
-      inbox.unshift({ k: m.k, t: m.t, fid: m.fr, at: m.at, lv: m.d.lv, sd: m.d.sd, dist: m.d.d });
+      inbox.unshift({ k: m.k, t: m.t, fid: m.fr, at: m.at, lv: m.d.lv, sd: m.d.sd, dist: m.d.d, h: m.d.h === 1 ? 1 : 0 });
     } else if (m.t === "react" && f.st === "ok" && FR_REACT[m.d.r]) inbox.unshift({ k: m.k, t: "react", fid: m.fr, at: m.at, r: m.d.r });
     else if (m.t === "save" && f.st === "me" && typeof m.d.s === "string") { inbox.unshift({ k: m.k, t: "save", fid: m.fr, at: m.at, s: m.d.s }); if (!frSaveToasted[m.k]) { frSaveToasted[m.k] = 1; toast("📥 Dein Spielstand von " + nickOf(m.fr) + " ist da: Optionen → Meine Geräte"); } }
     else if (/^s(to|ta|td|gf)$/.test(m.t) && f.st === "ok") scRecv(m, inbox);
@@ -7140,7 +7185,7 @@ function frRender() {
     if (scInboxRow(x, ib)) continue;
     const nk = nickOf(x.fid), when = new Date(x.at).toLocaleDateString("de-DE", { day: "numeric", month: "short" });
     const row = x.t === "react" ? frRow(FR_REACT[x.r] || "?", "von " + nk + " · " + when, x.s ? "" : "new")
-      : frRow(x.t === "duel" ? "🏁 " + nk + " fordert dich heraus: " + fmt(x.dist) + " m" : "👥 " + nk + " ist " + fmt(x.dist) + " m gefahren", (THEMES[x.lv] ? levelLabel(x.lv) : "") + " · " + when, x.s ? "" : "new");
+      : frRow(x.t === "duel" ? "🏁 " + nk + " fordert dich heraus: " + fmt(x.dist) + " m" + (x.h ? " 🛟" : "") : "👥 " + nk + " ist " + fmt(x.dist) + " m gefahren" + (x.h ? " 🛟" : ""), (THEMES[x.lv] ? levelLabel(x.lv) : "") + " · " + when, x.s ? "" : "new");
     const acts = frEl("div", "fr-acts");
     if (x.t !== "react") acts.append(frBtn(x.t === "duel" ? "▶ Nachfahren" : "▶ Nochmal fahren", "btn", () => { const bd = duLoad("gf-duels").find(b => b.k === duKey(x.lv, x.sd)); frInboxSave(frInbox().filter(y => y.k !== x.k)); if (bd) duPlay(bd); }));
     if (x.t === "react" && frFriend(x.fid, "ok")) acts.append(frBtn("Antworten", "ghost", () => { fr.open = { id: x.fid, k: "react" }; frRender(); document.getElementById("frList").scrollIntoView({ block: "nearest" }); }));
@@ -7368,7 +7413,7 @@ async function onlinePoll() {
   o.errs = 0;
   if (Array.isArray(g.os)) for (const sh of g.os) {
     const r = o.os.length; o.os.push(sh); o.on = o.os.length;
-    game.players[1].shots[r] = sh.d; renderBoard();
+    game.players[1].shots[r] = sh.d; if (sh.h === 1) game.players[1].fh = true; renderBoard();
     if (r === game.round && (game.state === "aim" || game.state === "fly") && !ghostData) ghostData = onlineGhost();
   }
   if (game.state === "done" && game.players[0].shots[game.round] != null && !document.getElementById("olRes").hidden) olResLine();
@@ -7385,13 +7430,13 @@ function olGone(msg) { const o = game.online; o.gone = true; toast("🌐 " + msg
 function olResLine() {
   const o = game.online, sh = o.os[game.round], el = document.getElementById("olRes"), mine = game.players[0].shots[game.round] || 0;
   el.hidden = false;
-  el.textContent = sh ? "🌐 " + o.nick + ": " + fmt(sh.d) + " m" + (mine > sh.d ? " – du bist weiter! 🎉" : mine < sh.d ? " – " + o.nick + " ist weiter" : " – gleich weit!") : "🌐 " + o.nick + (o.gone ? " ist weg." : " fährt noch …");
+  el.textContent = sh ? "🌐 " + o.nick + ": " + fmt(sh.d) + " m" + (sh.h === 1 ? " 🛟" : "") + (mine > sh.d ? " – du bist weiter! 🎉" : mine < sh.d ? " – " + o.nick + " ist weiter" : " – gleich weit!") : "🌐 " + o.nick + (o.gone ? " ist weg." : " fährt noch …");
 }
 function onlineShot(d, ex) {
   const o = game.online; if (!o) return;
   document.getElementById("duShare").hidden = true; olEmRow(document.getElementById("olEmRes"));
-  const r = game.round, enc = ghostRec.length >= 5 ? duGhostEnc(ghostRec) : { y: "", z: "" };
-  const send = async (k) => { if (game.online !== o) return; const res = await frCall("mshot", { m: o.m, r, d, y: enc.y, z: enc.z }); if (res.err && k < 6) setTimeout(() => send(k + 1), 2000); };
+  const r = game.round, enc = ghostRec.length >= 5 ? duGhostEnc(ghostRec) : { y: "", z: "" }, h = fhUsed;
+  const send = async (k) => { if (game.online !== o) return; const res = await frCall("mshot", Object.assign({ m: o.m, r, d, y: enc.y, z: enc.z }, h ? { h: 1 } : {})); if (res.err && k < 6) setTimeout(() => send(k + 1), 2000); };
   send(0); olResLine();
   document.getElementById("next").textContent = r + 1 >= o.rounds ? "Zum Endstand" : "Weiter zu Runde " + (r + 2);
 }
@@ -7516,7 +7561,7 @@ function chalFinal() {
     const ol = frEl("ol", "du-rank");
     bd.e.slice(0, 8).forEach((x, i) => {
       const li = frEl("li"); const mine = duSame(x.n, me); if (mine) li.className = "me";
-      const a = frEl("span", null, duMedal(i) + " " + x.n + " "); a.append(frEl("small", null, carById(x.c).name + (mine && improved ? " · ← neu" : "")));
+      const a = frEl("span", null, duMedal(i) + " " + x.n + (x.h ? " 🛟" : "") + " "); a.append(frEl("small", null, carById(x.c).name + (mine && improved ? " · ← neu" : "")));
       li.append(a, frEl("span", null, fmt(x.d) + " m")); ol.append(li);
     });
     if (ai >= 8) { const li = frEl("li", "me"); li.append(frEl("span", null, (ai + 1) + ". " + me), frEl("span", null, fmt(bd.e[ai].d) + " m")); ol.append(li); }
@@ -7762,6 +7807,10 @@ function cupShot(d, ex) {
   if (game.mode !== "far" || game.testDrive || game.daily || !course || course.custom || !THEMES[course.lv] || !(d > 0)) return;
   const lv = course.lv, old = cupOf(lv); let n = 0;
   for (let k = 3; k >= 1; k--) if (d >= CUPS[k].m) { n = k; break; }
+  if (fhUsed && n === 3) {
+    n = 2;
+    if (old < 3) { const ml0 = document.getElementById("resMissions"), li0 = document.createElement("li"); li0.textContent = "🥇 Den Gold-Pokal gibt es nur ohne 🛟 Fahrhilfe."; ml0.append(li0); ml0.hidden = false; }
+  }
   if (n <= old) return;
   if (!garage.cups) garage.cups = {};
   garage.cups[lv] = n; let coins = 0; for (let k = old + 1; k <= n; k++) coins += CUPS[k].r; garage.coins += coins;
@@ -8907,6 +8956,7 @@ function scBonusTick() {
   const S = scDayS(), d = distM();
   SC_BONUS.forEach((m, i) => {
     if ((S.b || 0) & (1 << i) || d < m) return;
+    if (i === SC_BONUS.length - 1 && fhUsed) { if (!scRun.fhNote) { scRun.fhNote = 1; pops.push({ x: car.x, y: car.y, t: 0, text: "🎁 " + fmtInt(m) + "-m-Pack nur ohne 🛟 Fahrhilfe" }); } return; }
     S.b = (S.b || 0) | (1 << i); S.p = Math.min(99, S.p + 1); scRun.got++; scRun.bon++;
     pops.push({ x: car.x, y: car.y, t: 0, text: "🎁 Bonus-Pack für " + fmtInt(m) + " m!" }); try { starSound(); setTimeout(fanfare, 200); } catch {}
     saveGarage();
@@ -9137,7 +9187,7 @@ function fbCtx() {
   const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || touchMac ? "iPad" : /Android/.test(ua) ? (/Mobile/.test(ua) ? "Android-Handy" : "Android-Tablet") : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "?";
   const br = /SamsungBrowser/.test(ua) ? "Samsung" : /Edg\//.test(ua) ? "Edge" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /CriOS|Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "?";
   let pwa = false; try { pwa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch {}
-  const c = { v: newsCur(), os, br, pwa, w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1, steer: opts.steer, cam: opts.cam, fx: opts.fx, tempo: String(opts.tempo), curve: opts.curve !== false, state: game.state, mode: game.mode || "", lv: curLevel };
+  const c = { v: newsCur(), os, br, pwa, w: innerWidth, h: innerHeight, dpr: devicePixelRatio || 1, steer: opts.steer, cam: opts.cam, fx: opts.fx, tempo: String(opts.tempo), fh: !!opts.fh, curve: opts.curve !== false, state: game.state, mode: game.mode || "", lv: curLevel };
   try { c.car = savedCars[0]; c.cars = garage.owned.length; c.worlds = garage.worlds.length; c.coins = garage.coins; c.gp = !!game.gp; c.tour = !!game.tour; c.season = game.season ? game.season.k : ""; c.admin = ADMIN.on; c.lang = navigator.language || ""; } catch {}
   return c;
 }
@@ -9514,6 +9564,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 75, i: "🛟", t: "Fahrhilfe", d: "Neu unter Optionen: die Fahrhilfe, zum Beispiel für Oma und Opa. Das Auto zieht von selbst sanft zur Bahn zurück, die Lenkknöpfe sind größer und Hindernisse werden früh rot markiert. Zusammen mit dem Tempo „Gemütlich 🐢“ wird es richtig entspannt. In Saison und Turnier gibt es nur die Zeitlupe. Ergebnisse mit Fahrhilfe bekommen ein 🛟." },
   { v: 73, i: "❄️", t: "Saison „Eiszeit“", d: "Neu: Saisons! Bis Ende Januar fahren alle auf Eis und Schnee mit dem gleichen Schneeflitzer. Zwei Spieltage pro Woche und sonntags der Sonntags-Cup mit doppelten Punkten. Am Ende gibt es Münzen, Sticker-Packs und Titel. Einfach im Menü auf die Saison tippen!" },
   { v: 72, i: "📨", t: "Turnier-Hinweis im Menü", d: "Wirst du zu einem Turnier eingeladen oder bist dran, steht das jetzt groß im Hauptmenü. Einfach antippen und los!" },
   { v: 71, i: "🏷️", t: "Turniernamen", d: "Gib deinem Turnier einen eigenen Namen! Bau ihn aus Bausteinen zusammen, zum Beispiel „🐯 Großer Preis der Wilden Tiger“, oder lass dir mit 🎲 einen Zufallsnamen geben." },

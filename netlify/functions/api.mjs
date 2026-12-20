@@ -32,7 +32,7 @@ function clean(t, d) {
     if (typeof lv !== "string" || !LV_RE.test(lv) || !Number.isInteger(sd) || sd < 0 || sd > 5e6) return null;
     if (typeof c !== "string" || !CAR_RE.test(c) || typeof m !== "number" || !(m > 0 && m < 1e5)) return null;
     if (typeof y !== "string" || typeof z !== "string" || !SEQ_RE.test(y) || !SEQ_RE.test(z)) return null;
-    return { lv, sd, c, d: Math.round(m * 10) / 10, y, z };
+    return Object.assign({ lv, sd, c, d: Math.round(m * 10) / 10, y, z }, d.h === 1 ? { h: 1 } : {});
   }
   if (t === "react") return Number.isInteger(d.r) && d.r >= 0 && d.r < REACTIONS ? { r: d.r } : null;
   // Sammelsticker: nur Nummern (0–99) und Puzzle-Teile (-1 = kein Puzzle, 0–3)
@@ -764,7 +764,7 @@ export default async (req) => {
         const mine = (await st.get(shotsKey(side), { type: "json" })) || { s: [] }, r = b.r, d = b.d, y = String(b.y || ""), z = String(b.z || "");
         if (!Number.isInteger(r) || r !== mine.s.length || r >= m.rounds) return ok({ n: mine.s.length });
         if (typeof d !== "number" || !(d >= 0 && d < 1e5) || (y && !SEQ_RE.test(y)) || (z && !SEQ_RE.test(z))) return err("Dieser Schuss ist ungültig.");
-        mine.s.push({ d: Math.round(d * 10) / 10, y, z }); await st.setJSON(shotsKey(side), mine);
+        mine.s.push(Object.assign({ d: Math.round(d * 10) / 10, y, z }, b.h === 1 ? { h: 1 } : {})); await st.setJSON(shotsKey(side), mine);
         return ok({ n: mine.s.length });
       }
       if (b.a === "mem") {
