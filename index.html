@@ -137,6 +137,10 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--acce
 .sc { --c1: #ff6b4a; --c2: #ffd23f; position: relative; aspect-ratio: 3 / 4; border-radius: 10px; padding: 3px; background: linear-gradient(150deg, var(--c1), var(--c2)); box-shadow: 0 2px 4px rgba(0,0,0,.25); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; cursor: pointer; color: #222; font: 800 9.5px/1.1 var(--body); text-align: center; border: 0; }
 .sc .sc-in { position: relative; display: grid; place-items: center; border-radius: 7px; background: rgba(255,255,255,.88); overflow: hidden; }
 .sc .sc-em { font-size: 30px; line-height: 1; }
+/* Das Bild bleibt immer quadratisch und ganz sichtbar, die Karte wächst mit dem Namen. Nur im Pack gibt die Karte die Höhe vor */
+.sc { aspect-ratio: auto; grid-template-rows: auto auto 1fr; container-type: inline-size; } .sc .sc-in { aspect-ratio: 1; }
+.pk-in > .sc { grid-template-rows: auto 1fr auto; } .pk-in > .sc .sc-in { aspect-ratio: auto; }
+.sc .sc-nm { align-self: center; font-size: clamp(7.5px, 155cqw / var(--nl, 8), 1em); }
 .sc .sc-nr { font: 800 8.5px var(--body); color: rgba(0,0,0,.55); text-align: left; padding: 0 2px 2px; }
 .sc .sc-nm { padding: 3px 1px 1px; overflow-wrap: anywhere; hyphens: auto; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
 .sc .sc-x { position: absolute; top: 2px; right: 3px; z-index: 3; background: #1c2833; color: #fff; font: 800 9px var(--body); padding: 1px 4px; border-radius: 6px; }
@@ -665,7 +669,7 @@ label.chk.off { opacity: .45; }
 .pc-t b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-t span { font-size: 13px; color: var(--muted); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pc-e { font-size: 13px; font-weight: 800; color: var(--muted); }
-.mgrp { display: grid; gap: 5px; min-width: 0; }
+.mgrp { display: grid; gap: 5px; min-width: 0; align-content: start; }
 .mgrp > p { margin: 0; font: 800 11px var(--body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); text-align: left; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .tiles.t3 { grid-template-columns: repeat(3, 1fr); }
@@ -689,15 +693,18 @@ label.chk.off { opacity: .45; }
 .c3 .menu-title .acc { color: #ffd23f; -webkit-text-stroke: 6px #1c2833; }
 .c3 #ovMenu .pcard { position: relative; display: block; height: clamp(176px, 27vh, 230px); padding: 0; border: 3px solid #1c2833; border-radius: 18px; overflow: hidden; background: #6fc3f2; }
 .c3 #ovMenu .pcard .pc-pv { display: none; }
-@media (max-width: 500px) { .c3 header { display: none; } } /* der Titel steht groß im Menü, das Spielfeld bekommt den Platz (siehe resize) */
+@media (max-width: 500px) {
+  .c3 header { display: none; } .c3 body { margin: 0; padding-inline: max(7px, env(safe-area-inset-left, 0px)) max(7px, env(safe-area-inset-right, 0px)); padding-block: max(7px, env(safe-area-inset-top, 0px)) 0; }
+  .c3 .overlay { padding: 6px; } .c3 .overlay .card { padding: 16px 14px; } .c3 .overlay .card, .c3 .overlay .card.wide { width: min(460px, 100%); }
+} /* der Titel steht groß im Menü, das Spielfeld bekommt den Platz (siehe phoneH) */
 .mn-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
 .c3 .mn-cv { display: block; }
 .c3 #ovMenu .pc-t { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 100px); padding: 4px 11px 5px; border-radius: 12px; background: #fff; border: 2.5px solid #1c2833; color: #1c2833; }
 .c3 #ovMenu .pc-t small { display: none; }
 .c3 #ovMenu .pc-t span { color: #4b5b69; }
 .c3 #ovMenu .pc-e { position: absolute; right: 8px; bottom: 8px; padding: 6px 10px; border-radius: 12px; background: #ffd23f; border: 2.5px solid #1c2833; color: #1c2833; }
-.c3 .tile, .c3 .mtop { padding: 0 0 6px; border: 2.5px solid var(--ol); border-radius: 14px; overflow-wrap: anywhere; background: var(--btn); color: var(--ink); align-content: start; }
-.c3 .tile::before, .c3 .mtop::before { content: ""; display: block; justify-self: stretch; width: 100%; aspect-ratio: 1.18; margin-bottom: 5px; border-radius: 11px 11px 0 0; background: var(--ic) center / cover; }
+.c3 .tile, .c3 .mtop { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0 0 6px; border: 2.5px solid var(--ol); border-radius: 14px; overflow-wrap: anywhere; background: var(--btn); color: var(--ink); align-content: start; }
+.c3 .tile::before, .c3 .mtop::before { content: ""; display: block; flex: none; width: 100%; aspect-ratio: 1.18; margin-bottom: 5px; border-radius: 11px 11px 0 0; background: var(--ic) center / cover; }
 .c3 .mtop { font-weight: 700; font-size: clamp(12px, 3.4vw, 13.5px); line-height: 1.2; }
 .c3 .mtop::before { aspect-ratio: 1.6; }
 .c3 .menu-card .btns .two.three button { padding-inline: 0; }
@@ -779,6 +786,7 @@ label.chk.off { opacity: .45; }
 .c3 .alb-extra { border: 2.5px solid var(--ol); background: radial-gradient(circle, rgba(255,255,255,.1) 0 2px, transparent 2.6px) 0 0 / 13px 13px, linear-gradient(135deg, #1f8a5b, #157a8c); }
 .c3 .alb-dots button { border-color: var(--ol); color: var(--ink); } .c3 .alb-dots button.cur { background: #ffd23f; color: #1c2833; }
 .c3 .alb-info, .c3 .sc-info { border: 2.5px solid var(--ol); }
+.c3 .sc-page { padding: 9px 7px; }
 .c3 .sc { border: 2.5px solid var(--ol); box-shadow: 0 3px 0 rgba(28,40,51,.75); padding: 2px; }
 .c3 .sc.lock { border-style: dashed; border-color: rgba(28,40,51,.45); box-shadow: none; background: rgba(255,255,255,.4); }
 .c3 .sc:not(.lock) .sc-in { background: conic-gradient(from 0deg, rgba(255,255,255,.95) 0 8.3%, rgba(255,255,255,.7) 0 16.6%, rgba(255,255,255,.95) 0 25%, rgba(255,255,255,.7) 0 33.3%, rgba(255,255,255,.95) 0 41.6%, rgba(255,255,255,.7) 0 50%, rgba(255,255,255,.95) 0 58.3%, rgba(255,255,255,.7) 0 66.6%, rgba(255,255,255,.95) 0 75%, rgba(255,255,255,.7) 0 83.3%, rgba(255,255,255,.95) 0 91.6%, rgba(255,255,255,.7) 0); box-shadow: 0 0 0 1.5px var(--ol); }
@@ -806,8 +814,14 @@ label.chk.off { opacity: .45; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 details.more summary { cursor: pointer; font-weight: 700; color: var(--ink); font-size: 13.5px; margin: 2px 0 6px; }
 kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
+@media (max-width: 500px) {
+  .c3 .menu-card { gap: 9px; } .c3 .card .menu-title { margin-bottom: -106px; } .c3 .menu-card .btns { gap: 8px; } .c3 #ovMenu .pcard { height: clamp(150px, 21vh, 200px); } .c3 #ovMenu #menuNew { padding-block: 10px; }
+  .c3 .tile::before { aspect-ratio: 1.35; } .c3 .mtop::before { aspect-ratio: 1.75; } .c3 .tile, .c3 .mtop { padding-bottom: 4px; }
+  .c3 .to-banner { padding: 7px 10px; gap: 9px; } .c3 .to-banner b { font-size: 14px; letter-spacing: -.1px; } .c3 .mopts { flex-wrap: nowrap; gap: 2px; } .c3 .mopt { font-size: 14px; padding: 4px 6px; white-space: nowrap; }
+}
+@media (max-width: 374px) { .c3 .mopts { flex-wrap: wrap; } .c3 .sc-page { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 410px) {
-  .c3 .menu-title { font-size: 23px; } .c3 .mtop { font-size: 12px !important; } .c3 .tile { font-size: 11px; letter-spacing: -.1px; } .c3 .seg button { padding-inline: 3px; } .c3 .prow .tseg button { font-size: 12.5px; }
+  .c3 .card .menu-title { font-size: 23px; } .c3 .mtop { font-size: 12px !important; } .c3 .tile { font-size: 11px; letter-spacing: -.1px; } .c3 .seg button { padding-inline: 3px; } .c3 .prow .tseg button { font-size: 12.5px; }
 }
 @media (max-width: 380px) {
   .c3 .card { padding-inline: 16px; } .c3 .seg button { padding-inline: 1px; font-size: 12.5px; letter-spacing: -.2px; }
@@ -879,7 +893,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v98</p>
+          <p class="game-ver" id="gameVer">v99</p>
         </div>
       </div>
 
@@ -2617,9 +2631,26 @@ function nearby(c, y, span = 1) { const out = [], i0 = Math.floor(y / CH); for (
 const cv = document.getElementById("cv"), stage = document.getElementById("stage");
 let ctx = cv.getContext("2d");
 let cssW = 400, cssH = 600, s = 1, dpr = 1, viewH = 600;
+// Handy im Comic-Look: Das Spielfeld reicht fast bis zum unteren Rand. Legt der Anbieter dort ein festes Schild über die Seite (Netlify), endet es darüber
+let footTop = 0;
+function footFind() {
+  let t = 0; const w = window.innerWidth, h = window.innerHeight, own = document.querySelector(".wrap");
+  const L = new Set(document.querySelectorAll("body > *, iframe")); for (const x of [w - 40, w - 110, w / 2, 40]) for (const d of [12, 26, 40]) for (const e of document.elementsFromPoint(x, h - d)) L.add(e);
+  for (const e of L) {
+    if (e === document.body || e === document.documentElement || own.contains(e)) continue;
+    const r = e.getBoundingClientRect(); if (r.width > 20 && r.height > 10 && r.height < 140 && r.top > h * 0.75 && r.top < h && getComputedStyle(e).visibility !== "hidden") t = t ? Math.min(t, r.top) : r.top;
+  }
+  return t;
+}
+function footTick() { if (window.innerWidth > 500) return; const t = footFind(); if (Math.abs(t - footTop) > 1) { footTop = t; resize(); } }
+for (const ms of [300, 1500, 4000, 9000]) setTimeout(footTick, ms);
+function phoneH() {
+  const cs = getComputedStyle(document.body), top = parseFloat(cs.paddingTop) || 0, h = window.innerHeight, end = footTop > h * 0.75 && footTop < h ? h - footTop + 12 : 14;
+  return Math.round(Math.max(420, Math.min(h - top - end, 880)));
+}
 function resize() {
   cssW = stage.clientWidth;
-  cssH = Math.round(Math.max(420, Math.min(window.innerHeight * (typeof mn !== "undefined" && mn && mn.on && window.innerWidth <= 500 ? 0.84 : 0.74), 700)));
+  cssH = typeof mn !== "undefined" && mn && mn.on && window.innerWidth <= 500 ? phoneH() : Math.round(Math.max(420, Math.min(window.innerHeight * 0.74, 700)));
   dpr = Math.min(typeof g3 !== "undefined" && g3 && g3.was ? 3 : 2, window.devicePixelRatio || 1);
   cv.style.height = cssH + "px";
   cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
@@ -9262,7 +9293,7 @@ function scFace(i, o = {}) {
     for (let k = 0; k < 4; k++) { const q = document.createElement("i"); q.className = "q" + k + (cnt[k] > 0 ? " has" : ""); const sp = document.createElement("span"); const em = document.createElement("span"); em.className = "sc-em"; em.textContent = st.e; sp.append(em); q.append(sp); pz.append(q); }
     inn.append(pz);
   } else { const em = document.createElement("span"); em.className = "sc-em"; em.textContent = st.e; inn.append(em); }
-  const nm = document.createElement("span"); nm.className = "sc-nm"; nm.textContent = has || any || o.show ? st.n : "?";
+  const nm = document.createElement("span"); nm.className = "sc-nm"; nm.textContent = has || any || o.show ? st.n : "?"; nm.lang = "de"; nm.style.setProperty("--nl", Math.max(...nm.textContent.split(/[ -]/).map(x => x.length)));
   el.append(nr, inn, nm);
   if (!o.show) {
     const x = Array.isArray(cnt) ? (has ? Math.min(...cnt) : 0) : cnt;
@@ -12501,6 +12532,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 99, i: "📱", t: "Mehr Platz auf dem Handy", d: "Das Spielfeld und alle Fenster nutzen jetzt fast den ganzen Bildschirm. Und im Sammelalbum siehst du jeden Sticker wieder ganz." },
   { v: 98, i: "🎨", t: "Alles im Comic-Look", d: "Dein Auto fährt jetzt in 3D durchs Hauptmenü! Beim Aussuchen siehst du alle Autos in 3D, Sticker-Packs reißen richtig auf, und deine Strecken baust du jetzt auch in 3D. Dazu neue Knöpfe und ein neues App-Bild." },
   { v: 97, i: "🌍", t: "Welten zum Drehen", d: "Im Menü „Welten“ steht jede Strecke jetzt als kleine 3D-Landschaft auf einer Drehbühne. Wisch zur nächsten! Gesperrte Strecken sind noch grau. Schaltest du eine frei, kommt die Farbe und es regnet Konfetti." },
   { v: 96, i: "🏆", t: "Große Siegerehrung", d: "Nach dem Grand Prix und dem Turnier springen die Autos jetzt in 3D aufs Treppchen. Das Publikum jubelt, und der Sieger bekommt den goldenen Pokal. Tipp ins Bild, dann fliegt noch mehr Konfetti!" },
