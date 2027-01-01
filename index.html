@@ -281,6 +281,22 @@ td.sum { font-weight: 800; }
 .gar-num { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: rgba(20,28,36,.6); color: #fff; border-radius: 999px; padding: 3px 11px; font: 800 13px var(--body); }
 .gar-strip { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 4px; min-width: 0; scrollbar-width: none; overscroll-behavior-x: contain; }
 .gar-strip::-webkit-scrollbar { display: none; }
+.wd3 { display: grid; gap: 12px; min-width: 0; } .wd3[hidden] { display: none; }
+.wd-stage { height: clamp(210px, 38vh, 340px); background: #6fa85a; }
+.wd-stage .gar-nav { top: auto; bottom: 8px; margin: 0; width: 46px; height: 46px; border-radius: 50%; background: #1c2833; }
+.wd-stage .gar-nav:active { background: var(--accent); }
+.wd-name, .wd-stars { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; paint-order: stroke fill; }
+.wd-name { top: 8px; font: 400 23px/1.2 var(--display); color: #fff; -webkit-text-stroke: 5px #1c2833; }
+.wd-stars { top: 36px; font: 800 20px/1.2 var(--body); letter-spacing: 2px; color: #ffc928; -webkit-text-stroke: 4px #1c2833; }
+.wd-stars i { font-style: normal; color: #8b97a3; }
+.wd-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.wd-tabs button { border: 2px solid var(--line); background: transparent; color: var(--ink); border-radius: 11px; padding: 10px 2px; font: 800 13px/1.15 var(--body); cursor: pointer; overflow-wrap: anywhere; hyphens: auto; }
+.wd-tabs .on { background: #1c2833; border-color: #1c2833; color: #fff; }
+.wd-tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wd-act { display: grid; gap: 6px; text-align: center; } .wd-act .btn { display: flex; gap: 7px; align-items: center; justify-content: center; } .wd-act .need { font-weight: 700; }
+.gar-strip.wd-strip button { width: 76px; height: 64px; background: #7f9a78; }
+.wd-strip u { position: absolute; left: 4px; top: 4px; background: #1c2833; color: #fff; font: 800 12px var(--body); text-decoration: none; border-radius: 6px; padding: 1px 6px; }
+.gar-strip.wd-strip .locked canvas { filter: none; }
 .gar-strip button { flex: none; width: 80px; height: 60px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #3d8ca3; cursor: pointer; position: relative; }
 .gar-strip canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
 .gar-strip .on { box-shadow: 0 0 0 4px var(--accent); }
@@ -736,7 +752,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v96</p>
+          <p class="game-ver" id="gameVer">v97</p>
         </div>
       </div>
 
@@ -841,9 +857,15 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
 
       <div class="overlay" id="ovWorlds" hidden>
         <div class="card wide">
-          <h2>Welten</h2>
-          <p class="coins-line"><span class="coin"></span><b id="worldCoins">0</b>&nbsp;Münzen</p>
-          <p class="note">Welt 1 ist komplett offen. Welt 2 und 3 schaltest du mit Münzen frei, ihre erste Landschaft ist dann gleich dabei, die zweite und dritte kosten extra.</p>
+          <div class="gar-head"><h2>Welten</h2><p class="coins-line"><span class="coin"></span><b id="worldCoins">0</b>&nbsp;Münzen</p></div>
+          <div class="wd3" id="wd3" hidden>
+            <div class="gar-stage wd-stage"><canvas id="wdCv" class="gar-cv" aria-label="Strecken in 3D, zum Wechseln wischen"></canvas><b class="wd-name" id="wdName"></b><span class="wd-stars" id="wdStars" role="img"></span><button class="gar-nav l" data-wd="-1" type="button" aria-label="Vorige Strecke">‹</button><button class="gar-nav r" data-wd="1" type="button" aria-label="Nächste Strecke">›</button></div>
+            <div class="wd-tabs" id="wdTabs"></div>
+            <div class="wd-act" id="wdAct"></div>
+            <div class="gar-strip wd-strip" id="wdStrip"></div>
+            <div class="gar-txt" id="wdInfo"></div>
+          </div>
+          <p class="note" id="worldNote">Welt 1 ist komplett offen. Welt 2 und 3 schaltest du mit Münzen frei, ihre erste Landschaft ist dann gleich dabei, die zweite und dritte kosten extra.</p>
           <div id="worldList" class="worlds"></div>
           <button class="btn" id="worldsBack" type="button">Zurück zum Menü</button>
         </div>
@@ -2340,16 +2362,18 @@ function setLevel(id) {
 function buyWorld(id) {
   const w = WORLDS.find(x => x.id === id);
   if (!w || worldOwned(w) || garage.coins < w.price || (w.needs && !garage.worlds.includes(w.needs))) return;
-  garage.coins -= w.price; garage.worlds.push(w.id); kaching();
+  garage.coins -= w.price; garage.worlds.push(w.id); kaching(); wdUnlock(w.levels[0]);
   saveGarage(); updateCoinUI(); setLevel(w.levels[0]);
 }
 function buyLevel(id) {
   const th = THEMES[id];
   if (!th || levelOpen(id) || !worldOwned(worldOfLevel(id)) || garage.coins < th.price) return;
-  garage.coins -= th.price; garage.levels.push(id); kaching();
+  garage.coins -= th.price; garage.levels.push(id); kaching(); wdUnlock(id);
   saveGarage(); updateCoinUI(); setLevel(id);
 }
 function renderWorlds() {
+  if (document.getElementById("ovWorlds").hidden) { updateCoinUI(); return; } // showOv() zeichnet beim Öffnen neu
+  if (wdMount()) { wdRender(); updateCoinUI(); return; }
   const list = document.getElementById("worldList"); if (!list) return; list.textContent = "";
   for (const w of WORLDS) {
     if (!worldVisible(w)) continue;
@@ -3107,7 +3131,7 @@ const OVS = ["ovSeason", "ovTeam", "ovHelp", "ovFb", "ovNews", "ovTour", "ovTour
 function showOv(id) {
   if (id === "ovResult") { const rb = document.getElementById("resBoard"); if (rb) rb.hidden = !!(game.gp || game.tour || game.season) || !(game.players.length > 1 || game.rounds > 1); }
   for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
-  if (id === "ovGarage") renderGarage(); else if (id === "ovTune") renderTune();
+  if (id === "ovGarage") renderGarage(); else if (id === "ovTune") renderTune(); else if (id === "ovWorlds") renderWorlds();
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
   document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit" || id === "ovGPEnd" || id === "ovTourEnd"; // bei der Siegerehrung würde die Anzeige die Überschrift verdecken
   document.getElementById("edTop").hidden = document.getElementById("edTools").hidden = !(game.state === "edit" && !id);
@@ -3144,7 +3168,7 @@ document.getElementById("confirmStay").addEventListener("click", () => {
   last = performance.now();
 });
 document.getElementById("menuNew").addEventListener("click", () => { audio(); game.state = "setup"; showOv("ovSetup"); n1.focus({ preventScroll: true }); });
-document.getElementById("menuWorlds").addEventListener("click", () => { renderWorlds(); showOv("ovWorlds"); document.getElementById("worldsBack").focus({ preventScroll: true }); });
+document.getElementById("menuWorlds").addEventListener("click", () => { wdOpen(); showOv("ovWorlds"); document.getElementById("worldsBack").focus({ preventScroll: true }); });
 document.getElementById("worldsBack").addEventListener("click", goMenu);
 document.getElementById("lvlSel").addEventListener("change", e => setLevel(e.target.value));
 document.getElementById("menuGarage").addEventListener("click", () => { renderGarage(); updateCoinUI(); showOv("ovGarage"); document.getElementById("garBack").focus({ preventScroll: true }); });
@@ -3683,6 +3707,7 @@ function drawCoin(cn) {
 function draw() {
   if (garScreen() && !g3.bad && garDraw()) return;
   if (sg && sgDraw()) return;
+  if (!document.getElementById("ovWorlds").hidden && !g3.bad && wdDraw()) return;
   if (game.state === "edit") { drawEditor(); return; }
   { const g = g3On(); if (g !== g3.was) { g3.was = g; resize(); } if (g && g3Draw()) { drawSteerHint(); drawTutorial(); drawTimer(); return; } }
   if (opts.cam === "chase") { drawChase(); drawSteerHint(); drawTutorial(); drawTimer(); return; }
@@ -10372,6 +10397,7 @@ void main(){
   else if (pt == 10) { float e = abs(L.x); al *= .9 + .2 * texture(uN, L.xy * .03).r; if (e > 22.) al = vec3(.8); }
   else if (pt == 11) { float f = fract(w.y / 1.6); al *= .7 + .5 * smoothstep(0., .5, f) * smoothstep(1., .5, f); }
   if ((pt == 13 || pt == 7) && n.z > .35 && distance(w.xy, uCar.xy) < 30.) { vec4 k = texture(uDec, vec2(L.x / 24. + .5, .5 - L.y / 48.)); al = mix(al, lin(k.rgb), k.a); }
+  if (al4 > 1.001) { float g = min(al4 - 1., 1.); al = mix(al, vec3(.94, .97, 1.03) * (.16 + .46 * sqrt(dot(al, vec3(.3, .59, .11)))), g); glow *= 1. - g; me *= 1. - g; coat *= 1. - g; al4 = 1.; } // gesperrt: grau wie unbemaltes Spielzeug
   float sh = shad(w, n); vec3 c;
   if (pt == 5) { float nv = abs(dot(n, V)), fr = .05 + .95 * pow(1. - nv, 4.); vec3 R = reflect(-V, n); fr *= smoothstep(-1.2, .3, R.z) * .8; c = skyC(vec3(R.xy, abs(R.z))) * fr + pow(max(0., dot(R, uSun)), 300.) * 5. + al * .08; al4 = clamp(fr + .07, 0., 1.) * C.a; o = vec4(fin(c / max(al4, .2), w), al4); return; }
   if (pt == 8) c = al * (vec3(.50,.58,.74) * uAm + vec3(1.42, 1.25, .95) * uSk * (smoothstep(.2, .6, sh) * .75 + .25 * sh)) * mix(.8, 1.12, smoothstep(2.6, 3., L.z));
@@ -10593,7 +10619,9 @@ function g3Mesh(G, k) {
   if (G3_GROB.has(k)) for (const d of [0.8, 0.65, 0.5]) { if (b.ix.length < 6600) break; b = g3Builder(); b.det = d; G.make[k](b); } // Deko höchstens rund 2200 Dreiecke
   const n = b.p.length / 3, ab = new ArrayBuffer(n * 44), f = new Float32Array(ab), u = new Uint8Array(ab);
   for (let i = 0; i < n; i++) { const o = i * 11, a = i * 3, c = i * 4; f[o] = b.p[a]; f[o + 1] = b.p[a + 1]; f[o + 2] = b.p[a + 2]; f[o + 3] = b.n[a]; f[o + 4] = b.n[a + 1]; f[o + 5] = b.n[a + 2]; f[o + 6] = b.c[c]; f[o + 7] = b.c[c + 1]; f[o + 8] = b.c[c + 2]; f[o + 9] = b.c[c + 3]; for (let j = 0; j < 4; j++) u[i * 44 + 40 + j] = Math.round(Math.max(0, Math.min(1, b.m[c + j])) * 255); }
-  gl.bindVertexArray(null); m = { n: b.ix.length, vb: G.buf(ab), ib: gl.createBuffer(), q: [], qa: [] }; gl.bindVertexArray(null); m.eb = G.buf(new Uint32Array(b.ix), gl.ELEMENT_ARRAY_BUFFER); m.v = G.vao(m, m.ib); return G.mesh[k] = m;
+  gl.bindVertexArray(null); m = { n: b.ix.length, vb: G.buf(ab), ib: gl.createBuffer(), q: [], qa: [] }; gl.bindVertexArray(null); m.eb = G.buf(new Uint32Array(b.ix), gl.ELEMENT_ARRAY_BUFFER); m.v = G.vao(m, m.ib);
+  { const a = [1e9, 1e9, 1e9], z = [-1e9, -1e9, -1e9]; for (let i = 0; i < b.p.length; i++) { const j = i % 3, v = b.p[i]; if (v < a[j]) a[j] = v; if (v > z[j]) z[j] = v; } m.w = Math.max(z[0] - a[0], z[1] - a[1]); m.h = z[2] - a[2]; } // Breite und Höhe, für die Scheiben im Menü „Welten“
+  return G.mesh[k] = m;
 }
 const G3_TR = new Set(["glass", "bubble", "loopb", "c_dome"]); // durchsichtige Modelle
 const g3Add = G => (k, m, c = G3_W, dz = 0) => { const M = G.mesh[k] || g3Mesh(G, k), q = c[3] < 1 || G3_TR.has(k) ? M.qa : M.q; q.push(...m, c[0], c[1], c[2], c[3]); if (dz) q[q.length - 6] += dz; };
@@ -11348,7 +11376,7 @@ function garRender(w, h, cars, F) {
   const add = g3Add(G), spr = [], root = mMul(mT(0, 0, GAR_Z), mS(GAR_S)), as = w / h, el = F.el, D = F.D || 250, f = D * as / (F.hw * GAR_S), ce = Math.cos(el), se = Math.sin(el), ca = Math.cos(F.az || 0), sa = Math.sin(F.az || 0), tg = [(F.x || 0) * GAR_S, (F.y || 0) * GAR_S, GAR_Z + F.z * GAR_S], C = [tg[0] + D * ce * sa, tg[1] - D * ce * ca, tg[2] + D * se], R = [ca, sa, 0], U = [-sa * se, ca * se, ce], Fw = [-sa * ce, ca * ce, -se], near = 20, far = F.far || 900;
   const bill = (x, y, z, r, c, a) => spr.push([x, y, z, ...R.map(v => v * r * GAR_S), ...U.map(v => v * r * GAR_S), c[0], c[1], c[2], a]);
   g3.carP = [0, -9999, 0]; // Aufkleber-Bild nur, wenn ein einzelnes Auto gezeigt wird
-  for (const c of cars) { if (!F.add) { g3.carP = [c.x * GAR_S, 0, GAR_Z]; g3Decal(G, c.look); } g3Car(add, c.look, mMul(root, mT(c.x, c.y || 0, (F.room ? 1.6 : 0) + (c.z || 0)), mRz(c.yaw), mS(c.s || 1)), { t, bill, ...c.o }); spr.unshift([c.x * GAR_S, (c.y || 0) * GAR_S, GAR_Z + (c.sh || (F.room ? 1.75 : 0.05)) * GAR_S, 12 * GAR_S * Math.cos(c.yaw), 12 * GAR_S * Math.sin(c.yaw), 0, -17 * GAR_S * Math.sin(c.yaw), 17 * GAR_S * Math.cos(c.yaw), 0, 0.05, 0.05, 0.1, 0.5]); }
+  for (const c of cars) { if (!F.add || F.one) { g3.carP = [c.x * GAR_S, (c.y || 0) * GAR_S, GAR_Z]; g3Decal(G, c.look); } g3Car(add, c.look, mMul(root, mT(c.x, c.y || 0, (F.room ? 1.6 : 0) + (c.z || 0)), mRz(c.yaw), mS(c.s || 1)), { t, bill, ...c.o }); spr.unshift([c.x * GAR_S, (c.y || 0) * GAR_S, GAR_Z + (c.sh || (F.room ? 1.75 : 0.05)) * GAR_S, 12 * GAR_S * Math.cos(c.yaw), 12 * GAR_S * Math.sin(c.yaw), 0, -17 * GAR_S * Math.sin(c.yaw), 17 * GAR_S * Math.cos(c.yaw), 0, 0.05, 0.05, 0.1, 0.5]); }
   if (F.room) { add("gar_room", root); add("gar_disc", m4(root, mRz(cars[0].yaw))); }
   if (F.add) F.add(add, root, bill);
   for (const p of F.fx || []) bill(...p);
@@ -11530,6 +11558,111 @@ function sgDraw() {
   return true;
 }
 /*SIEGER3D1*/
+/*WELT3D0*/
+// ======================= 3D-Welten =======================
+// Menü „Welten“: Jede Strecke ist eine kleine Spielzeug-Landschaft auf einer Scheibe, die drei Strecken einer Welt stehen auf einer Drehbühne.
+// Gesperrte Strecken sind grau wie unbemaltes Spielzeug (Deckkraft 1 bis 2 in G3_FS), beim Freischalten läuft die Farbe darüber.
+// Zeichnet mit garRender(). Beim alten Look und ohne WebGL2 bleibt die Liste in renderWorlds().
+const WD_R = 62, wdRx = y => 13 * Math.sin(y / 26); // Radius der Scheibe, Straßenmitte
+const wd = { w: "w1", show: "w1", i: 0, pos: 0, vel: 0, tg: 0, sw: null, un: null, drive: 1, drag: null, conf: [], wl: new Set(), items: new Map(), thumbs: new Map(), bg: null, fl: null, n: 0, last: 0, q: 1, ft: 16 };
+// Plätze auf der Scheibe: Liste aus G3_LVS, Nummer, x, y, Breite
+const WD_SPOT = [["h", 0, -31, 30, 35], ["h", 1, 37, 25, 30], ["r", 0, 3, 47, 24], ["t", 0, -47, 2, 17], ["t", 1, 48, -7, 17], ["t", 2, -35, -23, 15], ["t", 0, 32, -33, 14], ["t", 3, -25, 51, 14], ["a", 0, 29, -13, 9], ["a", 1, -24, -42, 9], ["k", 0, 40, -24, 13]];
+function wdModels(G) {
+  if (G.make.wd_base) return; const mk = (k, f) => { G.make[k] = f; }; if (!G.make.sg_sky) sgModels(mk);
+  mk("wd_base", b => { const K = g3PK(b); K.C("#b9783f", 0.6).lathe([[0, -9], [WD_R - 3, -9], [WD_R + 2, -7], [WD_R + 2, -1.4], [WD_R, 0], [0, 0]], 64); K.C("#e9b577", 0.6).lathe([[WD_R + 2.05, -6], [WD_R + 2.4, -5.4], [WD_R + 2.4, -3.4], [WD_R + 2.05, -2.8]], 64); });
+  mk("wd_top", b => { b.mat("#ffffff", 0.95, 0, { tint: true }).cyl(WD_R - 1.2, WD_R - 1.2, -0.5, 0.7, 64); });
+  const strip = (w, z) => b => { b.mat("#ffffff", 0.9, 0, { tint: true }); const r = WD_R - 1.3, n = 48, P = (y, s) => { const m = Math.sqrt(Math.max(0, r * r - y * y)); return [Math.max(-m, Math.min(m, wdRx(y) + s * w)), y, z]; }; for (let i = 0; i < n; i++) { const a = -r + i * 2 * r / n, c = a + 2 * r / n; b.quad(P(a, -1), P(a, 1), P(c, 1), P(c, -1), [0, 0, 1]); } };
+  mk("wd_edge", strip(14, 0.9)); mk("wd_road", strip(11.5, 1.05));
+  mk("wd_dash", b => { b.mat("#ffffff", 0.9, 0, { tint: true }); for (let y = -52; y < 52; y += 13) { const x = wdRx(y), e = wdRx(y + 6); b.quad([x - 0.8, y, 1.2], [x + 0.8, y, 1.2], [e + 0.8, y + 6, 1.2], [e - 0.8, y + 6, 1.2], [0, 0, 1]); } });
+  mk("wd_floor", b => { b.mat("#ffffff", 0.95, 0, { tint: true }).cyl(700, 700, -11, -9, 40); });
+  mk("wd_lock", b => { const K = g3PK(b); K.C("#ffc928", 0.25).box(0, 0, 0, 17, 7, 14, 2.4); K.M("#dfe5ec", 0.2).tube([[5.2, 0, 5], ...Array.from({ length: 15 }, (_, i) => { const a = Math.PI * i / 14; return [Math.cos(a) * 5.2, 0, 10 + Math.sin(a) * 6]; }), [-5.2, 0, 5]], 1.5, 9); K.C("#3a2a10", 0.5).sph(0, -3.6, 1.4, 1.9, 0.8, 1.9).box(0, -3.6, -2, 1.5, 0.9, 4, 0.3); });
+}
+// Was auf der Scheibe einer Strecke steht, aus dem ersten Abschnitt in G3_LVS
+function wdItems(G, id) {
+  let L = wd.items.get(id); if (L) return L; L = []; wd.items.set(id, L); const Z = G3_LVS[id].z[0], sd = id.charCodeAt(0) * 13 + id.charCodeAt(id.length - 1) * 29;
+  const tok = (t, u) => { if (t.startsWith("dino")) t = G3_CR[(t === "dino" ? ["bronto", "tric", "steg"] : ["trex", "raptor", "anky"])[Math.floor(u * 2.99)]]; const lf = G3_LEAF[t]; if (lf) return [lf[0], [...lf[1]]]; const q = g3Tok(t); return G.make[q.m] ? [q.m, g3Col(q, u).slice(0, 3)] : null; }, ok = (a, u) => (Z[a] || []).filter(t => t !== "*" && tok(t, u));
+  WD_SPOT.forEach(([a, n, x, y, w], i) => { const u = (i * 37 + sd) % 100 / 100, l = ok(a, u); if (!l.length) return; const t = l[n % l.length], [k, c] = tok(t, u); L.push({ k, c, x, y, w, h: w * (a === "t" ? 1.55 : 1.05), r: k === "schuessel" ? 0.9 : t.startsWith("dino") ? (x < 0 ? -1.9 : 1.9) : a === "a" ? u * 4 : x < 0 ? 0.25 : -0.25, hop: a === "a" ? 1 + u : 0 }); });
+  const r = rng(sd), f = ok("f", 0.5); for (let i = 0, n = 0; f.length && i < 90 && n < 16; i++) { const a = r() * 6.283, q = Math.sqrt(r()) * (WD_R - 6), x = Math.cos(a) * q, y = Math.sin(a) * q, v = r(), w = r(); if (Math.abs(x - wdRx(y)) < 18 || WD_SPOT.some(p => Math.hypot(p[2] - x, p[3] - y) < p[4] * 0.55 + 3)) continue; const [k, c] = tok(f[n++ % f.length], v); L.push({ k, c, x, y, w: 5, h: 5, r: w * 6, hop: 0 }); }
+  for (const o of L) o.d = Math.hypot(o.x, o.y + 20); return L;
+}
+const wdReady = (G, id) => wdItems(G, id).every(o => G.mesh[o.k] || !wd.wl.add(o.k));
+// Eine Scheibe zeichnen. gr(Abstand) = wie grau (0 bis 1), still = ohne Bewegung
+function wdDisc(G, add, M, id, gr, t, still) {
+  const L = G3_LVS[id], th = THEMES[id], g0 = gr(30), A = (k, c, s = 1) => add(k, M, [c[0] * s, c[1] * s, c[2] * s, 1 + g0]);
+  A("wd_base", G3_W); A("wd_top", hex3(L.a || th.ground), 0.84); A("wd_edge", hex3(th.road.edge)); A("wd_road", hex3(L.f || th.road.fill), 0.85); A("wd_dash", L.rk === 3 ? [0.3, 1.2, 1.5] : G3_W);
+  for (const o of wdItems(G, id)) {
+    const m = G.mesh[o.k]; if (!m) { wd.wl.add(o.k); continue; } if (!o.at) o.at = t; // neue Modelle wachsen aus dem Boden
+    const g = gr(o.d), un = wd.un && wd.un.id === id ? 1 + 0.25 * Math.sin(Math.PI * Math.max(0, Math.min(1, (wdWave() - o.d) / 30))) : 1, s = Math.min(o.w / m.w, o.h / m.h) * (still ? 1 : un * sstep(Math.max(0, Math.min(1, (t - o.at) / 0.3)))); if (s <= 0) continue;
+    const z = o.hop && !still && !g ? Math.max(0, Math.sin(t * 2.2 * o.hop + o.x)) ** 6 * 4 : 0; add(o.k, mMul(M, mT(o.x, o.y, 0.7 + z), mRz(o.r), mS(s)), [...o.c, G3_TR.has(o.k) ? 1 : 1 + g]);
+  }
+}
+const wdWave = () => wd.un ? (wd.un.t - 0.55) * 80 : 0;
+const wdLevels = () => WORLDS.find(w => w.id === wd.w).levels;
+const wdMod = n => ((n % 3) + 3) % 3;
+function wdSky(id) { if (G3_LVS[id].s === "wolken") return [0.36, 0.62, 0.9]; const K = G3_SKY[G3_LVS[id].s], b = hex3(K.b), k = b[0] + b[1] + b[2] < 0.75 ? 0.3 : 0; return b.map((v, i) => (v + (hex3(K.u)[i] - v) * k) * 1.02); }
+function wdOpen() { const l = THEMES[curLevel] && !isCustom(curLevel) ? curLevel : "1-1", w = worldOfLevel(l); wd.w = wd.show = w.id; wd.i = wd.pos = wd.tg = w.levels.indexOf(l); wd.vel = 0; wd.sw = wd.un = wd.drag = null; wd.conf = []; wd.drive = 1; wd.bg = null; }
+function wdMount() { const on = garOk(); document.getElementById("wd3").hidden = !on; for (const k of ["worldList", "worldNote"]) document.getElementById(k).hidden = on; return on; }
+function wdStep(d) { if (!d) return; wd.tg += d; wd.i = wdMod(wd.tg); wdRender(); }
+function wdWorld(id) { if (id === wd.w) return; const a = WORLDS.findIndex(w => w.id === wd.w), b = WORLDS.findIndex(w => w.id === id); wd.w = id; wd.un = null; wd.conf = []; wd.sw = { t: wd.sw && wd.sw.t < 0.5 ? wd.sw.t : 0, d: b > a ? 1 : -1, i: id === worldOfLevel(THEMES[curLevel] ? curLevel : "1-1").id ? wdLevels().indexOf(curLevel) : 0 }; wd.i = Math.max(0, wd.sw.i); wdRender(); }
+function wdUnlock(id) { wd.i = wdLevels().indexOf(id); if (wd.i < 0) { wdOpen(); return; } let d = wd.i - wdMod(wd.tg); if (d > 1) d -= 3; if (d < -1) d += 3; wd.tg += d; wd.un = { id, t: 0, hit: false }; wd.drive = 0; } // Farbe kommt, danach fährt das Auto auf die Scheibe
+// Text, Knöpfe und Weltenleiste
+function wdRender() {
+  const $ = id => document.getElementById(id), W0 = WORLDS.find(w => w.id === wd.w), id = W0.levels[wd.i], own = worldOwned(W0), open = levelOpen(id), sel = id === curLevel, mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  $("wdName").textContent = THEMES[id].name; const st = $("wdStars"); st.textContent = ""; if (open) st.append("★".repeat(starCount(id)), mk("i", "", "★".repeat(3 - starCount(id))), cupTag(id).replace(" · ", " ")); $("wdStars").setAttribute("aria-label", open ? starCount(id) + " von 3 Sternen" : "gesperrt");
+  const tabs = $("wdTabs"); tabs.textContent = ""; W0.levels.forEach((l, i) => { const b = mk("button", l === id ? "on" : "", THEMES[l].name); b.type = "button"; b.setAttribute("aria-pressed", String(l === id)); b.addEventListener("click", () => { let d = i - wd.i; if (d > 1) d -= 3; if (d < -1) d += 3; wdStep(d); }); tabs.append(b); });
+  const info = $("wdInfo"); info.textContent = ""; info.append(mk("b", "", (W0.secret ? "Geheimwelt · " : "Welt " + W0.num + " · ") + W0.name), mk("small", "", W0.desc));
+  const act = $("wdAct"); act.textContent = ""; let b, need = "";
+  if (open && sel) { b = mk("button", "btn", "✓ Ausgewählt · Los geht’s!"); b.addEventListener("click", () => document.getElementById("menuNew").click()); }
+  else if (open) { b = mk("button", "btn", "Auswählen"); b.addEventListener("click", () => { wd.drive = 0; setLevel(id); }); }
+  else if (!own) { const lock = W0.needs && !garage.worlds.includes(W0.needs); b = coinBtn("Welt freischalten", W0.price, !lock && garage.coins >= W0.price, () => buyWorld(W0.id)); need = lock ? "Erst Welt " + WORLDS.find(x => x.id === W0.needs).num + " freischalten" : garage.coins < W0.price ? "Noch " + (W0.price - garage.coins) + " Münzen sammeln" : ""; }
+  else { const p = THEMES[id].price; b = coinBtn("Strecke freischalten", p, garage.coins >= p, () => buyLevel(id)); need = garage.coins < p ? "Noch " + (p - garage.coins) + " Münzen sammeln" : ""; }
+  b.type = "button"; act.append(b); if (need) act.append(mk("small", "need", "🔒 " + need));
+  const strip = $("wdStrip"), L = WORLDS.filter(worldVisible); if (strip.children.length !== L.length) { strip.textContent = ""; for (const w of L) { const q = mk("button"); q.type = "button"; q.dataset.id = w.id; q.append(mk("canvas"), mk("u", "", w.secret ? "?" : w.num)); q.addEventListener("click", () => wdWorld(w.id)); strip.append(q); } }
+  for (const q of strip.children) { const w = WORLDS.find(x => x.id === q.dataset.id), on = w.id === wd.w, o = worldOwned(w); q.className = (on ? "on" : "") + (o ? "" : " locked"); q.setAttribute("aria-label", "Welt " + w.num + ": " + w.name + (o ? "" : ", gesperrt")); q.setAttribute("aria-pressed", String(on)); if (on) { const x = q.offsetLeft - strip.clientWidth / 2 + q.offsetWidth / 2; strip.scrollTo({ left: x, behavior: wd.n > 5 ? "smooth" : "auto" }); } }
+}
+// Kleines Bild einer Welt für die Leiste
+function wdThumb(w) {
+  const G = g3.G, id = w.levels[0], g = worldOwned(w) ? 0 : 1, W0 = Math.max(2, G.c.width), h = Math.max(2, G.c.height), asp = 76 / 64, q = W0 / h > asp ? [h * asp, h] : [W0, W0 / asp], fl = wdSky(id);
+  garRender(W0, h, [], { hw: 66 * W0 / q[0], el: 0.7, z: 8, D: 330, far: 1500, E: 130, add: (add, root) => { add("wd_floor", root, [...fl, 1]); wdDisc(G, add, root, id, () => g, 0, true); } });
+  const c = document.createElement("canvas"); c.width = 152; c.height = 128; const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(G.c, (W0 - q[0]) / 2, (h - q[1]) / 2, q[0], q[1], 0, 0, 152, 128); return c;
+}
+const wdCv = document.getElementById("wdCv"), wdG = wdCv.getContext("2d");
+// Wird statt der Strecke gezeichnet, solange das Fenster offen ist
+function wdDraw() {
+  const now = performance.now(), dt = Math.min(0.05, (now - (wd.last || now)) / 1000), t = now / 1000 % 3600, box = wdCv.parentNode; wd.last = now;
+  if (g3.G && g3.G.gl.isContextLost()) { g3.G = null; wd.thumbs.clear(); } if (document.getElementById("wd3").hidden) return false; if (!garOk()) { renderWorlds(); return true; } if (!box.clientWidth) return false; wd.n++;
+  const G = g3.G, low = opts.fx === "low"; wdModels(G); if (wd.G !== G) { wd.G = G; wd.items.clear(); wd.wl.clear(); }
+  if (wd.wl.size) { const t0 = performance.now(); for (const k of wd.wl) { wd.wl.delete(k); if (!G.mesh[k]) g3Mesh(G, k); if (performance.now() - t0 > 7) break; } }
+  const cw = box.clientWidth, ch = box.clientHeight, pr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.1e6 / (cw * ch))) * (g3.fix ? 1 : wd.q), w = Math.round(cw * pr), h = Math.round(ch * pr); if (wdCv.width !== w || wdCv.height !== h) { wdCv.width = w; wdCv.height = h; }
+  if (!wd.wl.size) wd.ft += (Math.min(80, dt * 1000) - wd.ft) * 0.05; if (wd.n - (wd.qn || 0) > 60 && wd.ft > 28 && wd.q > 0.55) { wd.q *= 0.84; wd.qn = wd.n; }
+  // Drehen und Weltwechsel
+  if (!wd.drag) { const om = 9, k = Math.ceil(dt / 0.02); for (let i = 0; i < k; i++) { wd.vel += (om * om * (wd.tg - wd.pos) - 2 * om * wd.vel) * dt / k; wd.pos += wd.vel * dt / k; } }
+  let sx = 0; if (wd.sw) { const S = wd.sw; S.t += dt / 0.5; if (S.t >= 0.5 && wd.show !== wd.w) { wd.show = wd.w; wd.pos = wd.tg = wd.i; wd.vel = 0; } const u = S.t < 0.5 ? sstep(S.t * 2) : sstep(Math.min(1, S.t * 2 - 1)) - 1; sx = -S.d * u * 250; if (S.t >= 1) { wd.sw = null; sx = 0; } }
+  const Lv = WORLDS.find(x => x.id === wd.show).levels, front = Lv[wdMod(Math.round(wd.pos))], un = wd.un;
+  if (un && Math.abs(wd.pos - wd.tg) < 0.1) { un.t += dt; if (!un.hit && un.t > 0.45) { un.hit = true; fanfare(); for (let i = 0; i < (low ? 24 : 90); i++) { const s = i & 1 ? 1 : -1; wd.conf.push({ x: s * 50, y: -20, z: 2, vx: -s * (8 + Math.random() * 46), vy: (Math.random() - 0.3) * 40, vz: 55 + Math.random() * 50, a: Math.random() * 6, b: Math.random() * 6, w: 3 + Math.random() * 6, c: hex3(SG_COL[i % 6]) }); } } if (un.t > 2.2) wd.un = null; }
+  for (const p of wd.conf) { const d = Math.exp(-1.3 * dt); p.vx *= d; p.vy *= d; p.vz = p.vz * d - 30 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += p.w * dt; p.b += p.w * 0.7 * dt; } wd.conf = wd.conf.filter(p => p.z > 1);
+  const gr = id => un && un.id === id ? d => Math.max(0, Math.min(1, (d - wdWave()) / 18)) : (g => () => g)(levelOpen(id) ? 0 : 1);
+  const sky = wdSky(front), mix = (a, b) => a ? a.map((v, i) => v + (b[i] - v) * Math.min(1, dt * 7)) : b; wd.fl = wd.bg ? mix(wd.fl, sky) : sky; wd.bg = true;
+  const P = Lv.map((id, i) => { const a = (i - wd.pos) * 2.0944 + (low || wd.drag ? 0 : Math.sin(t * 0.7) * 0.02); return { id, x: Math.sin(a) * 106 + sx, y: (1 - Math.cos(a)) * 81 }; }).sort((a, b) => a.y - b.y);
+  // Das eigene Auto steht auf der gewählten Strecke
+  const cars = [], my = P.find(p => p.id === curLevel); if (my && !(un && un.t < 1.3)) { wd.drive = Math.min(1, wd.drive + dt / 0.9); const y = -52 + 34 * (1 - (1 - wd.drive) ** 3), id = garage.owned.includes(savedCars[0]) ? savedCars[0] : "cabrio"; cars.push({ look: garLook(id), yaw: -Math.atan(Math.cos(y / 26) / 2), x: my.x + wdRx(y), y: my.y + y, z: 1.2, sh: 1.35, s: 0.8, o: { ...garExtra(id), still: 1, steer: 0, spin: wd.drive < 1 ? t * 9 : 0 } }); }
+  garRender(w, h, cars, { hw: Math.max(74, 70 * cw / ch), el: 0.62, z: 19, y: -2, D: 330, far: 1500, E: 190, one: 1, add: (add, root) => {
+    add("wd_floor", root, [...wd.fl, 1]);
+    for (const p of P) { if (Math.abs(p.x) > 230) continue; const M = m4(root, mT(p.x, p.y, 0)), me = un && un.id === p.id; wdDisc(G, add, M, p.id, gr(p.id), t, false);
+      if (me ? un.t < 1 : !levelOpen(p.id)) { const u = me ? Math.max(0, un.t - 0.45) / 0.55 : 0, sh = me && un.t < 0.45 ? Math.sin(un.t * 60) * 0.14 : 0; add("wd_lock", mMul(M, mT(0, -12, 24 + u * u * 60), mRy(sh), mRz(u * 7), mS(1.5 * (1 - u) + 0.001))); } }
+    for (const p of wd.conf) add("sg_conf", mMul(root, mT(p.x, p.y, p.z), mRx(p.a), mRy(p.b), mS(1.5)), [...p.c, 1]);
+  } }); wdG.drawImage(G.c, 0, 0, w, h);
+  // Bilder der Leiste nach und nach, nur was zu sehen ist
+  if (!wd.sw && !wd.un && !wd.drag && !wd.wl.size && wd.n % 4 === 0) { const s = document.getElementById("wdStrip"), a = s.scrollLeft - 60, z = s.scrollLeft + s.clientWidth + 60; for (const b of s.children) { const W1 = WORLDS.find(x => x.id === b.dataset.id), k = W1.id + worldOwned(W1); if (b.dataset.k === k || b.offsetLeft + b.offsetWidth < a || b.offsetLeft > z) continue; let c = wd.thumbs.get(k); if (!c) { if (!wdReady(G, W1.levels[0])) break; c = wdThumb(W1); wd.thumbs.set(k, c); } b.dataset.k = k; b.firstChild.replaceWith(c); break; } }
+  return true;
+}
+// Wischen dreht die Bühne, Tippen auf eine hintere Scheibe holt sie nach vorn
+wdCv.addEventListener("pointerdown", e => { if (wd.sw || wd.un) return; try { wdCv.setPointerCapture(e.pointerId); } catch {} wd.drag = { x: e.clientX, p: wd.pos, m: 0 }; });
+wdCv.addEventListener("pointermove", e => { const d = wd.drag; if (!d) return; const x = (e.clientX - d.x) / wdCv.clientWidth; d.m = Math.max(d.m, Math.abs(x)); wd.pos = d.p - Math.max(-1, Math.min(1, x * 1.3)); });
+for (const ev of ["pointerup", "pointercancel"]) wdCv.addEventListener(ev, e => { const d = wd.drag; if (!d) return; wd.drag = null; wd.vel = 0; if (ev === "pointercancel") return; const r = wdCv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, dx = (e.clientX - d.x) / r.width; if (d.m < 0.03) { if ((e.clientY - r.top) / r.height < 0.5) wdStep(x < 0.33 ? -1 : x > 0.67 ? 1 : 0); } else if (Math.abs(dx) > 0.14) wdStep(dx < 0 ? 1 : -1); });
+for (const b of document.querySelectorAll("[data-wd]")) b.addEventListener("click", () => wdStep(+b.dataset.wd));
+window.addEventListener("keydown", e => { if (document.getElementById("ovWorlds").hidden || document.getElementById("wd3").hidden || !["ArrowLeft", "ArrowRight"].includes(e.key)) return; e.preventDefault(); wdStep(e.key === "ArrowLeft" ? -1 : 1); });
+/*WELT3D1*/
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -12126,6 +12259,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 97, i: "🌍", t: "Welten zum Drehen", d: "Im Menü „Welten“ steht jede Strecke jetzt als kleine 3D-Landschaft auf einer Drehbühne. Wisch zur nächsten! Gesperrte Strecken sind noch grau. Schaltest du eine frei, kommt die Farbe und es regnet Konfetti." },
   { v: 96, i: "🏆", t: "Große Siegerehrung", d: "Nach dem Grand Prix und dem Turnier springen die Autos jetzt in 3D aufs Treppchen. Das Publikum jubelt, und der Sieger bekommt den goldenen Pokal. Tipp ins Bild, dann fliegt noch mehr Konfetti!" },
   { v: 95, i: "🎨", t: "Das ganze Spiel in Comic-3D", d: "Alle Strecken und Autos sind jetzt in 3D! Jede Welt hat viele neue Sachen am Rand zu entdecken, vom Tintenfisch bis zur Mondbasis. Du siehst die Strecke von oben. Die Ansicht von hinten und den früheren Look findest du in den Optionen." },
   { v: 94, i: "🎢", t: "Loopings leichter erwischen", d: "Die Einfahrt ist jetzt fast so breit wie die Straße: Fahr einfach in den orangen Trichter! Außerdem stehen die Loopings nicht mehr gleich hinter einer Schanze, du fliegst also nicht mehr darüber hinweg." },
