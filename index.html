@@ -602,7 +602,7 @@ label.chk.off { opacity: .45; }
 .ol-bubble { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); z-index: 4; background: #fff; color: #1c2833; border-radius: 16px; padding: 8px 14px; font: 800 18px var(--body); box-shadow: 0 6px 18px rgba(0,0,0,.3); pointer-events: none; transition: opacity .4s; white-space: nowrap; }
 .smsg { font-weight: 700; color: var(--ink) !important; min-height: 1.2em; }
 .menu-card { text-align: center; gap: 12px; padding-block: 20px 26px; position: relative; }
-.menu-card .game-ver { position: absolute; right: 14px; bottom: 7px; margin: 0; font: 700 11px var(--body); color: var(--muted); opacity: .8; }
+.menu-card .game-ver { justify-self: end; margin: -12px -8px -19px 0; font: 700 11px var(--body); color: var(--muted); opacity: .8; }   /* im Textfluss: absolut positioniert rutscht sie mit, sobald das Menü scrollt */
 .menu-title { font-family: var(--display); font-size: clamp(30px, 6vw, 40px); line-height: .95; margin: 0; text-wrap: balance; }
 .menu-title .pre { display: block; font-size: .5em; color: var(--muted); letter-spacing: .06em; margin-bottom: 6px; }
 .menu-title .acc { color: var(--accent); -webkit-text-stroke: 1px var(--accent-ink); }
@@ -702,7 +702,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v79</p>
+          <p class="game-ver" id="gameVer">v80</p>
         </div>
       </div>
 
@@ -9857,6 +9857,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 80, i: "🧹", t: "Aufgeräumtes Menü", d: "Die Versionsnummer bleibt jetzt brav unten in der Ecke und rutscht nicht mehr über die Knöpfe." },
   { v: 79, i: "🅿️", t: "Bremse beim Zielparken", d: "Beim Zielparken gibt es jetzt eine Bremse! Halte unterwegs den Knopf unten in der Mitte gedrückt und bleib genau im Ziel stehen. In der Luft bremst sie nicht." },
   { v: 78, i: "🚗", t: "Team-Fahrt", d: "Fahrt gemeinsam ans Ziel! Gründe mit Familie und Freunden ein Team. Alle eure Meter zählen zusammen, jede Woche gibt es ein neues Ziel. Schafft ihr es, bekommt jeder Münzen und Sticker-Packs. Auch Schüsse mit 🛟 Fahrhilfe helfen mit!" },
   { v: 78, i: "👆", t: "Ungestört lenken", d: "Wenn du die Lenkknöpfe lange drückst, geht kein Handy-Menü mehr auf." },
