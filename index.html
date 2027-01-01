@@ -125,7 +125,7 @@ input[type="text"]:focus, select:focus { outline: none; border-color: var(--acce
 #ovGPEnd .btns { grid-template-columns: 1fr 1fr; }
 #ovGPEnd #gpAgain { grid-column: 1 / -1; }
 .gp-h { margin: 10px 0 4px; font-size: 15px; }
-.mrow.m32 { grid-template-columns: 3fr 2fr; }
+.mrow.m32 { grid-template-columns: calc((100% - 28px) * .6 + 12px) calc((100% - 28px) * .4 + 6px); } .mrow.m32 .mgrp { grid-template-rows: auto 1fr; align-content: stretch; } /* alle fünf Kacheln gleich breit und gleich hoch */
 .tile.sc-new::after { content: "🎁 " attr(data-n); position: absolute; top: -7px; right: -3px; background: #a64dff; color: #fff; font: 800 10px var(--body); padding: 2px 6px; border-radius: 8px; }
 .sc-head { display: grid; gap: 6px; }
 .sc-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; font-weight: 700; font-size: 13px; }
@@ -893,7 +893,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v99</p>
+          <p class="game-ver" id="gameVer">v100</p>
         </div>
       </div>
 
@@ -12532,6 +12532,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 100, i: "🏆", t: "Gleich große Kacheln", d: "Highscores und Kino sind im Menü jetzt genauso groß wie Garage, Album und Sticker." },
   { v: 99, i: "📱", t: "Mehr Platz auf dem Handy", d: "Das Spielfeld und alle Fenster nutzen jetzt fast den ganzen Bildschirm. Und im Sammelalbum siehst du jeden Sticker wieder ganz." },
   { v: 98, i: "🎨", t: "Alles im Comic-Look", d: "Dein Auto fährt jetzt in 3D durchs Hauptmenü! Beim Aussuchen siehst du alle Autos in 3D, Sticker-Packs reißen richtig auf, und deine Strecken baust du jetzt auch in 3D. Dazu neue Knöpfe und ein neues App-Bild." },
   { v: 97, i: "🌍", t: "Welten zum Drehen", d: "Im Menü „Welten“ steht jede Strecke jetzt als kleine 3D-Landschaft auf einer Drehbühne. Wisch zur nächsten! Gesperrte Strecken sind noch grau. Schaltest du eine frei, kommt die Farbe und es regnet Konfetti." },
