@@ -2,6 +2,7 @@
 // Netlify Function (läuft unter /api) mit Netlify Blobs als Speicher.
 // Turniere: Gruppenphase, Halbfinale und Finale über mehrere Tage (nur Weiten und Fahrtverläufe).
 // Saisons: Spieltage für alle Spieler des Servers, Rangliste mit Punkten, Titel aus einer festen Liste.
+// Team-Fahrt: Freunde sammeln gemeinsam Meter für ein Wochenziel (nur Weiten, Teamname aus Bausteinen).
 // Kinderschutz: Es gibt keine Freitext-Nachrichten. Der Server nimmt nur fest
 // vorgegebene Nachrichtenarten an und prüft jedes Feld. Namen werden nie übertragen.
 // Feedback (fb): Kinder nur Auswahl, Freitext nur nach Eltern-Prüfung. Geht nur an den Entwickler
@@ -486,6 +487,133 @@ async function szHandle(st, id, b) {
   return ok(out);
 }
 
+// ---------- Team-Fahrt: Freunde sammeln gemeinsam Meter für ein Wochenziel (Mo–So, deutsche Zeit) ----------
+// Gespeichert werden nur Geräte-Nummern, Weiten und der Teamname als Nummern (Bausteine). Keine Namen, keine Texte.
+// tm/<team>: Team · tmd/<gerät>: in welchem Team · tmm/<team>/<gerät>: Mitglieder · tmi/<gerät>/<team> und tmo/<team>/<gerät>: Einladungen
+// tmg/<team>/<montag>: Wochenziel · tmw/<team>/<montag>/<gerät>: gezählte Schüsse je Tag (eigener Schlüssel je Gerät, damit sich niemand überschreibt)
+const TM_NM = [T_NM[0], T_NM[2], T_NM[3]];   // Emoji, Eigenschaft, Wer
+const TM_KM = [5, 10, 20, 30, 45, 60, 80, 100, 130, 160, 200, 250, 320, 400, 500];   // Ziele in km, gleiche Länge wie TM_Z im Spiel, nur hinten erweitern
+const TM_L0 = 1, TM_MAX = 8, TM_TOP = 10, TM_DMAX = 20000, TM_INV = 14 * DAY;
+const DEV_RE = /^[a-f0-9]{32}$/;
+const tmMon = n => n - (new Date(n * SZ_DAY).getUTCDay() + 6) % 7;
+const tmTop = L => L.slice().sort((a, b) => b[0] - a[0]).slice(0, TM_TOP);
+const tmIds = async (st, prefix, i) => (await st.list({ prefix })).blobs.map(b => b.key.split("/")[i]);
+// Team dieses Geräts. Ein gekoppeltes eigenes Gerät ohne Team fährt für dasselbe Teammitglied mit (o = Gerät, das im Team ist).
+async function tmOf(st, id) {
+  const d = await st.get("tmd/" + id, { type: "json" }); if (d) return { t: d.t, o: id };
+  for (const o of await tmIds(st, "fr/" + id + "/", 2)) {
+    const a = await st.get("fr/" + id + "/" + o, { type: "json" }); if (!a || a.st !== "me") continue;
+    const b = await st.get("fr/" + o + "/" + id, { type: "json" }); if (!b || b.st !== "me") continue;
+    const e = await st.get("tmd/" + o, { type: "json" }); if (e) return { t: e.t, o };
+  }
+  return null;
+}
+// Eine Woche zusammenzählen: je Mitglied und Tag die 10 weitesten Schüsse
+async function tmWeek(st, t, w) {
+  const M = {};
+  for (const bl of (await st.list({ prefix: "tmw/" + t + "/" + w + "/" })).blobs) {
+    const v = await st.get(bl.key, { type: "json" }); if (!v) continue;
+    const m = M[v.o] || (M[v.o] = {});
+    for (const [n, L] of Object.entries(v.d)) m[n] = (m[n] || []).concat(L);
+  }
+  const by = {}; let sum = 0;
+  for (const [o, m] of Object.entries(M)) { let s = 0; for (const n of Object.keys(m)) { m[n] = tmTop(m[n]); for (const x of m[n]) s += x[0]; } by[o] = { s: r1(s), d: m }; sum += s; }
+  return { sum: r1(sum), by };
+}
+// Wochenziel: geschafft = nächstes Ziel ist weiter (höchstens 3 Stufen auf einmal), nicht geschafft = eine Stufe kürzer, Pause = gleich
+async function tmGoal(st, t, w) {
+  const key = "tmg/" + t + "/" + w, g = await st.get(key, { type: "json" }); if (g) return g;
+  const p = (await tmIds(st, "tmg/" + t + "/", 2)).filter(x => x < w).sort().pop();
+  let l = TM_L0;
+  if (p) {
+    const pg = await st.get("tmg/" + t + "/" + p, { type: "json" }), s = (await tmWeek(st, t, p)).sum;
+    l = pg.l;
+    if (s >= TM_KM[l] * 1000) l = Math.min(TM_KM.length - 1, pg.l + 3, Math.max(pg.l + 1, TM_KM.filter(k => k * 1000 <= s).length));
+    else if (s > 0) l = Math.max(0, l - 1);
+  }
+  const n = { l, p: p || null }; await st.setJSON(key, n); return n;
+}
+async function tmLeave(st, T) {
+  await st.delete("tmd/" + T.o); await st.delete("tmm/" + T.t + "/" + T.o);
+  if ((await tmIds(st, "tmm/" + T.t + "/", 2)).length) return;
+  await st.delete("tm/" + T.t);   // letztes Mitglied weg: Team löschen
+  for (const pre of ["tmo/", "tmg/", "tmw/"]) for (const bl of (await st.list({ prefix: pre + T.t + "/" })).blobs) await st.delete(bl.key);
+}
+async function tmInvites(st, id, now) {
+  const out = [];
+  for (const t of (await tmIds(st, "tmi/" + id + "/", 2)).slice(0, 20)) {
+    const v = await st.get("tmi/" + id + "/" + t, { type: "json" }), T = await st.get("tm/" + t, { type: "json" }), f = v && await st.get("fr/" + id + "/" + v.fr, { type: "json" });
+    if (!v || !T || !f || f.st !== "ok" || now - v.at > TM_INV) { await st.delete("tmi/" + id + "/" + t); await st.delete("tmo/" + t + "/" + id); continue; }
+    out.push({ t, nm: T.nm, fr: v.fr, n: (await tmIds(st, "tmm/" + t + "/", 2)).length });
+  }
+  return out;
+}
+async function tmView(st, id) {
+  const now = tNow(), n = szDn(now), mon = tmMon(n), w = szYmd(mon), out = { now, inv: await tmInvites(st, id, now), team: null };
+  const T = await tmOf(st, id), t = T && await st.get("tm/" + T.t, { type: "json" }); if (!t) return out;
+  const g = await tmGoal(st, T.t, w), W = await tmWeek(st, T.t, w), mem = [];
+  for (const o of await tmIds(st, "tmm/" + T.t + "/", 2)) {
+    const m = await st.get("tmm/" + T.t + "/" + o, { type: "json" }), d = await st.get("dev/" + o, { type: "json" }), x = W.by[o];
+    mem.push({ id: o, code: d ? d.code : "?", at: m ? m.at : 0, s: x ? x.s : 0, td: x && x.d[n] ? r1(x.d[n].reduce((a, y) => a + y[0], 0)) : 0 });
+  }
+  mem.sort((a, b) => a.at - b.at);
+  const ask = [];
+  for (const o of await tmIds(st, "tmo/" + T.t + "/", 2)) { const a = await st.get("tmo/" + T.t + "/" + o, { type: "json" }); if (a && now - a.at <= TM_INV) ask.push(o); }
+  const my = W.by[T.o];
+  out.team = { id: T.t, nm: t.nm, me: T.o, w, l: g.l, goal: TM_KM[g.l] * 1000, sum: W.sum, end: szT0(mon + 7), day: szT0(n + 1), mem, ask, my: my ? my.s : 0, td: my && my.d[n] ? my.d[n].map(x => x[0]) : [], prev: null };
+  if (g.p) { const pg = await st.get("tmg/" + T.t + "/" + g.p, { type: "json" }), P = await tmWeek(st, T.t, g.p); out.team.prev = { w: g.p, l: pg.l, goal: TM_KM[pg.l] * 1000, sum: P.sum, my: P.by[T.o] ? P.by[T.o].s : 0 }; }
+  return out;
+}
+async function tmInvite(st, id, t, list, now) {
+  const mem = await tmIds(st, "tmm/" + t + "/", 2), ask = (await tmIds(st, "tmo/" + t + "/", 2));
+  const L = [...new Set(list.map(String))].filter(f => !mem.includes(f));
+  for (const f of L) {
+    if (!DEV_RE.test(f) || f === id) return "Das geht so nicht.";
+    const a = await st.get("fr/" + id + "/" + f, { type: "json" }), c = await st.get("fr/" + f + "/" + id, { type: "json" });
+    if (!a || !c || a.st !== "ok" || c.st !== "ok") return "Mit einigen bist du (noch) nicht befreundet.";
+  }
+  if (new Set([...mem, ...ask, ...L]).size > TM_MAX) return "In ein Team passen höchstens " + TM_MAX + " Spieler.";
+  for (const f of L) { await st.setJSON("tmi/" + f + "/" + t, { fr: id, at: now }); await st.setJSON("tmo/" + t + "/" + f, { at: now }); }
+  return "";
+}
+async function tmHandle(st, id, b) {
+  const now = tNow();
+  if (b.a === "tmnew") {
+    if (await tmOf(st, id)) return err("Du bist schon in einem Team.");
+    const nm = b.nm, fl = Array.isArray(b.fr) ? b.fr : [];
+    if (!Array.isArray(nm) || nm.length !== 3 || !nm.every((k, j) => Number.isInteger(k) && k >= 0 && k < TM_NM[j]) || !fl.length || fl.length > TM_MAX - 1) return err("Dieses Team geht so nicht.");
+    const t = now.toString(36) + randomInt(1e9).toString(36), e = await tmInvite(st, id, t, fl, now); if (e) return err(e);
+    await st.setJSON("tm/" + t, { nm, at: now }); await st.setJSON("tmm/" + t + "/" + id, { at: now }); await st.setJSON("tmd/" + id, { t });
+  } else if (b.a === "tminv") {
+    const T = await tmOf(st, id); if (!T) return err("Du bist in keinem Team.");
+    const fl = Array.isArray(b.fr) ? b.fr : []; if (!fl.length || fl.length > TM_MAX) return err("Das geht so nicht.");
+    const e = await tmInvite(st, id, T.t, fl, now); if (e) return err(e);
+  } else if (b.a === "tmans") {
+    const t = String(b.t || ""); if (!TID_RE.test(t)) return err("Diese Einladung gibt es nicht mehr.");
+    if (!(await tmInvites(st, id, now)).some(x => x.t === t)) return err("Diese Einladung gibt es nicht mehr.");
+    if (b.v) {
+      if ((await tmIds(st, "tmm/" + t + "/", 2)).length >= TM_MAX) return err("Dieses Team ist schon voll.");
+      const T = await tmOf(st, id), o = T ? T.o : id;
+      if (!T || T.t !== t) { if (T) await tmLeave(st, T); await st.setJSON("tmm/" + t + "/" + o, { at: now }); await st.setJSON("tmd/" + o, { t }); }
+    }
+    await st.delete("tmi/" + id + "/" + t); await st.delete("tmo/" + t + "/" + id);
+  } else if (b.a === "tmout") {
+    const T = await tmOf(st, id); if (T) await tmLeave(st, T);
+  } else if (b.a === "tmadd") {   // gefahrene Schüsse: [Weite, Zufallszahl]; die Zahl verhindert doppeltes Zählen bei Wiederholung
+    const s = b.s;
+    if (!Array.isArray(s) || !s.length || s.length > 20 || !s.every(x => Array.isArray(x) && typeof x[0] === "number" && x[0] > 0 && x[0] < 1e5 && Number.isInteger(x[1]) && x[1] >= 0 && x[1] < 2 ** 32)) return err("Dieser Schuss ist ungültig.");
+    const T = await tmOf(st, id);
+    if (T) {
+      const n = szDn(now), key = "tmw/" + T.t + "/" + szYmd(tmMon(n)) + "/" + id, v = (await st.get(key, { type: "json" })) || { o: T.o, d: {} };
+      v.o = T.o;
+      const seen = new Set(Object.values(v.d).flat().map(x => x[1]));
+      const L = v.d[n] || []; for (const x of s) if (!seen.has(x[1])) { seen.add(x[1]); L.push([r1(Math.min(x[0], TM_DMAX)), x[1]]); }
+      v.d[n] = tmTop(L); await st.setJSON(key, v);
+    }
+  }
+  return ok(await tmView(st, id));
+}
+
 export default async (req) => {
   if (req.method !== "POST") return err("Bitte POST verwenden.", 405);
   let b; try { b = await req.json(); } catch { return err("Anfrage unlesbar."); }
@@ -520,6 +648,10 @@ export default async (req) => {
   if (b.a === "sz" || b.a === "szshot" || b.a === "szgh" || b.a === "sztitle") {
     try { return await szHandle(st, id, b); }
     catch (e) { console.log("Saison-Fehler", b.a, e && e.stack || e); return err("Saison-Fehler: " + (e && e.message || e)); }
+  }
+  if (["tm", "tmnew", "tminv", "tmans", "tmout", "tmadd"].includes(b.a)) {
+    try { return await tmHandle(st, id, b); }
+    catch (e) { console.log("Team-Fehler", b.a, e && e.stack || e); return err("Team-Fehler: " + (e && e.message || e), 500); }
   }
   switch (b.a) {
     case "reg":
