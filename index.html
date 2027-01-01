@@ -893,7 +893,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v100</p>
+          <p class="game-ver" id="gameVer">v101</p>
         </div>
       </div>
 
@@ -11451,9 +11451,13 @@ function g3Draw() {
   let bw = 0; if (up) { const ed = game.state === "edit"; pi = ed ? 1.18 : G3_UP; bw = ed ? W + 34 : Math.max(310, 520 * w / h) * (1 + cam.sp * 0.16); // im Baukasten: ganze Breite, steiler von oben
     Bk = UD * Math.cos(pi); Hh = UD * Math.sin(pi); f = w / h * UD / (bw / 2); cam.roll = 0; }
   const s = Math.sin(hc), c = Math.cos(hc), cp = Math.cos(pi), sp = Math.sin(pi), C = [(up ? W / 2 + Math.max(-1, Math.min(1, (cam.ux - W / 2) / (W / 2))) * Math.max(0, W + 24 - bw) / 2 : cam.x) - s * Bk + c * sk, (up ? cam.y + bw / w * h * 0.29 : cam.y) - c * Bk - s * sk, Hh + sk * 0.5 + cam.alt], Fw = [s * cp, c * cp, -sp]; { const b = cam.roll * 0.35, cb = Math.cos(b), sb = Math.sin(b), R = [c, -s, 0], U = [s * sp, c * sp, cp]; cam.R = R.map((v, i) => v * cb + U[i] * sb); cam.U = U.map((v, i) => v * cb - R[i] * sb); } // legt sich leicht in die Kurve
+  if (up && game.state !== "edit") { // Auto immer im Bild: je näher es dem Bildrand kommt, desto mehr fährt die Kamera seitlich mit
+    const am = game.state === "aim" || (game.state === "paused" && paused && paused.state === "aim"), px = am ? LB.x + pull.x : L ? cam.x : car.x, py = am ? LB.y + pull.y : car.y, pz = am ? 0 : car.z || 0, lim = Math.max(30, ((py - 14 - C[1]) * cp + (C[2] - cam.alt - pz - 9) * sp) * w / h / f * 0.94 - 9), d = px - C[0], e = Math.abs(d), a = lim * 0.55;
+    if (e > a) C[0] = px - Math.sign(d) * (a + (lim - a) * Math.tanh((e - a) / (lim - a)));
+  }
   if (game.state === "edit") { C[0] = W / 2; C[1] = edCamY + viewH / 2 - Bk; C[2] = Hh + cam.alt; g3.ed = { C, Fw, R: cam.R, U: cam.U, a: w / h / f, b: 1 / f, y: edCamY, hl }; }
   if (hl && !up) C[2] = Math.max(C[2], hillV(C[1]) + 24);
-  const as = w / h, far = up ? 3000 : 1150, near = up ? 200 : 12, V = new Float32Array([cam.R[0], cam.U[0], -Fw[0], 0, cam.R[1], cam.U[1], -Fw[1], 0, cam.R[2], cam.U[2], -Fw[2], 0, 0, 0, 0, 1]), Vt = m4(V, mT(-C[0], -C[1], -C[2])), Pj = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far * 1.6 + near) / (far * 1.6 - near), -1, 0, 0, -2 * far * 1.6 * near / (far * 1.6 - near), 0]), VP = m4(Pj, Vt);
+  const as = w / h, far = up ? 3000 : 1150, near = up ? 200 : 12, V = new Float32Array([cam.R[0], cam.U[0], -Fw[0], 0, cam.R[1], cam.U[1], -Fw[1], 0, cam.R[2], cam.U[2], -Fw[2], 0, 0, 0, 0, 1]), Vt = m4(V, mT(-C[0], -C[1], -C[2])), Pj = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far * 1.6 + near) / (far * 1.6 - near), -1, 0, 0, -2 * far * 1.6 * near / (far * 1.6 - near), 0]), VP = m4(Pj, Vt); g3.vp = VP;
   const IV = new Float32Array([cam.R[0] * as / f, cam.R[1] * as / f, cam.R[2] * as / f, 0, cam.U[0] / f, cam.U[1] / f, cam.U[2] / f, 0, 0, 0, 0, 0, Fw[0], Fw[1], Fw[2], 1]);
   g3Rows(G, cam.y); const S = g3Scene(G, now, dt), pal = g3Pal();
   // Sonne steht hinten links; die Schattenkarte deckt den Bereich vor der Kamera ab
@@ -12532,6 +12536,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 101, i: "🎥", t: "Dein Auto bleibt im Bild", d: "Fährst oder springst du ganz weit nach links oder rechts, kommt die Kamera jetzt mit. So siehst du dein Auto immer." },
   { v: 100, i: "🏆", t: "Gleich große Kacheln", d: "Highscores und Kino sind im Menü jetzt genauso groß wie Garage, Album und Sticker." },
   { v: 99, i: "📱", t: "Mehr Platz auf dem Handy", d: "Das Spielfeld und alle Fenster nutzen jetzt fast den ganzen Bildschirm. Und im Sammelalbum siehst du jeden Sticker wieder ganz." },
   { v: 98, i: "🎨", t: "Alles im Comic-Look", d: "Dein Auto fährt jetzt in 3D durchs Hauptmenü! Beim Aussuchen siehst du alle Autos in 3D, Sticker-Packs reißen richtig auf, und deine Strecken baust du jetzt auch in 3D. Dazu neue Knöpfe und ein neues App-Bild." },
