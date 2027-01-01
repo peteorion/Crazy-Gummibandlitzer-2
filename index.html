@@ -705,7 +705,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v86</p>
+          <p class="game-ver" id="gameVer">v87</p>
         </div>
       </div>
 
@@ -914,6 +914,11 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
               <div class="seg" id="g3Seg" role="group" aria-label="3D-Grafik">
                 <button type="button" data-v="false">Aus</button>
                 <button type="button" data-v="true">An</button>
+              </div>
+              <p class="opt-l">Modelle in 3D</p>
+              <div class="seg" id="g3Mod" role="group" aria-label="Modelle in 3D">
+                <button type="button" data-v="false">Bisher</button>
+                <button type="button" data-v="true">Neu</button>
               </div>
               <p class="note" id="g3Note"></p>
             </div>
@@ -1411,6 +1416,7 @@ Herausfordern</button></div>
   </div>
 </div>
 
+<!-- g3dat -->
 <script>
 (() => {
 "use strict";
@@ -9646,6 +9652,11 @@ function g3Models() {
   mk("spark", b => b.mat("#ffffff", 0.5, 0, { tint: true, glow: 1 }).sph(0, 0, 0, 1, 1, 1, 8));
   mk("ring", b => b.mat("#ffffff", 0.5, 0, { tint: true, glow: 0.9 }).tube(arc(1, 0, 6.2832, 36, (c, s) => [c, s, 0]).slice(0, 36), 0.07, 6, true));
   mk("rock", b => { const R = rng(4); const k = Array.from({ length: 5 }, () => R() * 6); b.mat("#8b8d94", 0.9).grid(12, 8, (i, j) => { const a = i * 6.2832, e = j * Math.PI, r = 1 + 0.12 * Math.sin(a * 2 + k[0] + e) + 0.09 * Math.sin(a * 3 + k[1] - e * 2); const q = Math.sin(e); return [Math.cos(a) * q * r, Math.sin(a) * q * r, Math.cos(e) * 0.75 * r]; }, 1); });
+  mk("plate", b => { // Kennzeichen, Stoßstangen und Zierleisten für das neue Auto
+    b.mat("#f4f2ec", 0.35).box(0, -13.3, 3.0, 4.7, 0.4, 1.45, 0.15).mat("#e4e8ec", 0.14, 0.95);
+    const bow = (y, d, hw, z) => b.tube(Array.from({ length: 19 }, (_, i) => { const u = i / 9 - 1; return [u * hw, y - d * (1 - Math.pow(Math.abs(u), 3.2) * 1.5), z]; }), 0.36, 8);
+    bow(-12.6, 0.95, 5.2, 1.95); bow(12.3, -0.9, 4.9, 1.75); for (const s of [-1, 1]) { b.box(s * 2.75, -13.6, 2.3, 0.5, 0.5, 1.5, 0.2); b.tube([[s * 5.75, -5.2, 1.5], [s * 5.8, 0, 1.45], [s * 5.75, 4.6, 1.5]], 0.26, 7); }
+  });
   mk("petal", b => { b.mat("#ffffff", 0.7, 0, { tint: true }); const n = [0, 0, 1]; b.quad([0, -1, 0], [0.75, 0.1, 0.25], [0, 1.1, 0], [-0.75, 0.1, 0.25], n); });
   mk("grass", b => { const R = rng(21); b.mat("#ffffff", 0.9, 0, { tint: true, pat: 8 }); for (let k = 0; k < 9; k++) { const a = R() * 6.28, d = R() * 1.5, x = Math.cos(a) * d, y = Math.sin(a) * d, h = 3 + R() * 3.4, l = (R() - 0.5) * 2.6, m = (R() - 0.5) * 2.6, c = Math.cos(a + 1) * 0.36, s = Math.sin(a + 1) * 0.36, n = v3n([0, -0.35, 1]), A = [0.5, 0.56, 0.45, 1], T = [1.12, 1.1, 0.95, 1]; b.q(b.v([x - c, y - s, 0], n, A), b.v([x + c, y + s, 0], n, A), b.v([x + l + 0.05, y + m, h], n, T), b.v([x + l - 0.05, y + m, h], n, T)); } });
   mk("flower", b => { b.mat("#4c9a3c", 0.9, 0, { pat: 8 }).tube([[0, 0, 0], [0.2, 0, 2.5], [0, 0, 5]], 0.16, 4); b.mat("#ffffff", 0.7, 0, { tint: true, pat: 8 }); for (let k = 0; k < 6; k++) { const a = k * 1.047; const c = Math.cos(a), q = Math.sin(a); b.quad([c * 0.3, q * 0.3, 5], [c * 1.2 - q * 0.75, q * 1.2 + c * 0.75, 5.35], [c * 2, q * 2, 5.1], [c * 1.2 + q * 0.75, q * 1.2 - c * 0.75, 5.35], [0, -0.2, 1]); } b.mat("#ffd23f", 0.7, 0, { pat: 8 }).sph(0, 0, 5.3, 0.65, 0.65, 0.45, 5); });
@@ -9842,6 +9853,7 @@ void main(){
     if (top > .5) { ln = max(ln, (1. - smoothstep(fy, fy * 2., abs(L.y - 5.4))) * step(ax, 4.7)); ln = max(ln, (1. - smoothstep(fy, fy * 2., abs(L.y + 6.9))) * step(ax, 4.4)); ln = max(ln, (1. - smoothstep(fy, fy * 2., abs(ax - 4.6))) * max(step(5.4, L.y), step(L.y, -6.9)) * step(abs(L.y), 11.5)); }
     al *= 1. - ln * .8; coat = 1. - in1; if (in1 > .5) { al = vec3(.09, .035, .02); ro = .8; } if (ax < 4.3 && top < .5 && L.z < 6. && abs(L.y) < 11.5) { al = vec3(.01); coat = 0.; } ao = clamp(.45 + L.z * .12, .4, 1.);
   }
+  else if (pt == 12) { float fw = fwidth(L.x) * .7, ax = abs(L.x); al = mix(al, vec3(.93, .90, .82), smoothstep(.5 - fw, .5 + fw, ax) * (1. - smoothstep(1.65 - fw, 1.65 + fw, ax)) * step(L.z, 6.55) * smoothstep(.1, .25, n.z + abs(n.y) * .6)); al *= .86; coat = .55; }
   else if (pt == 9) { float g = texture(uN, L.xy * .9).r, a = atan(L.y, L.x), r = length(L.xy); al *= .45 + .9 * g + .25 * texture(uN, L.xy * 3.).b; al = mix(al, lin(vec3(.35,.5,.25)), smoothstep(.8, 1., r) * .6);
     float ve = 0.; for (int k = 0; k < 4; k++) { float q = a - (float(k) * 1.6 + .4 + .35 * sin(r * 7. + float(k))); q = abs(atan(sin(q), cos(q))) * r; ve = max(ve, (1. - smoothstep(.02, .05, q)) * smoothstep(.95, .6 - .1 * float(k % 2), r)); } ve = max(ve, step(r, .245)); glow += ve * vec3(3.2, .55 + .35 * sin(uT * 2.5 + r * 14.), .05) * (.8 + .5 * texture(uN, L.xy * 2. - uT * .03).r); ao = .75 + .25 * L.z; }
   else if (pt == 10) { float e = abs(L.x); al *= .9 + .2 * texture(uN, L.xy * .03).r; if (e > 22.) al = vec3(.8); }
@@ -9997,11 +10009,13 @@ function g3Init() {
     gl.bindBuffer(gl.ARRAY_BUFFER, ib); for (let k = 0; k < 5; k++) { gl.enableVertexAttribArray(4 + k); gl.vertexAttribPointer(4 + k, 4, gl.FLOAT, false, 80, k * 16); gl.vertexAttribDivisor(4 + k, 1); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.eb); gl.bindVertexArray(null); return v;
   };
-  for (const [k, b] of Object.entries(g3Models())) {
+  G.add = (k, b) => {
     const n = b.p.length / 3, ab = new ArrayBuffer(n * 44), f = new Float32Array(ab), u = new Uint8Array(ab);
     for (let i = 0; i < n; i++) { f.set([b.p[i * 3], b.p[i * 3 + 1], b.p[i * 3 + 2], b.n[i * 3], b.n[i * 3 + 1], b.n[i * 3 + 2], ...b.c.slice(i * 4, i * 4 + 4)], i * 11); for (let j = 0; j < 4; j++) u[i * 44 + 40 + j] = Math.round(Math.max(0, Math.min(1, b.m[i * 4 + j])) * 255); }
-    const m = { n: b.ix.length, vb: buf(ab), ib: gl.createBuffer(), q: [], qa: [] }; gl.bindVertexArray(null); m.eb = buf(new Uint32Array(b.ix), gl.ELEMENT_ARRAY_BUFFER); m.v = G.vao(m, m.ib); G.mesh[k] = m;
-  }
+    const m = { n: b.ix.length, vb: buf(ab), ib: gl.createBuffer(), q: [], qa: [] }; gl.bindVertexArray(null); m.eb = buf(new Uint32Array(b.ix), gl.ELEMENT_ARRAY_BUFFER); m.v = G.vao(m, m.ib); G.mesh[k] = m; if (b.sk) { m.sk = b.sk; m.f = f; m.ab = ab; }
+  };
+  for (const [k, b] of Object.entries(g3Models())) G.add(k, b);
+  if (g3.mod) for (const [k, b] of Object.entries(g3.mod)) G.add(k, b);
   // Rauschen für Flor, Asphalt, Holz, Wasser und Wolken
   const S = 256, d = new Uint8Array(S * S * 4), R = rng(1234), lay = oct => { const o = new Float32Array(S * S); let amp = 1, sum = 0; for (const n of oct) { const g = Float32Array.from({ length: n * n }, () => R()); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const fx = x / S * n, fy = y / S * n, i = fx | 0, j = fy | 0, a = sstep(fx - i), b = sstep(fy - j), q = (p, r) => g[(r % n) * n + p % n]; o[y * S + x] += amp * ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b); } sum += amp; amp *= 0.55; } return o.map(v => Math.max(0, Math.min(1, (v / sum - 0.5) * 1.5 + 0.5))); };
   const A = lay([4, 8, 16, 32, 64]), E = lay([16, 32, 64, 128]); for (let i = 0; i < S * S; i++) { d[i * 4] = A[i] * 255; d[i * 4 + 1] = R() * 255; d[i * 4 + 2] = E[i] * 255; d[i * 4 + 3] = 255; }
@@ -10017,6 +10031,83 @@ function g3Init() {
   return G;
 }
 
+// ---------- Freie Modelle von Polyfork (CC BY 4.0, siehe assets/models/QUELLEN.md) ----------
+// Die Datei modelle.b64 wird erst geholt, wenn die 3D-Grafik an ist. Bis dahin oder ohne sie zeichnen die eigenen Modelle.
+// Name: [Maßstab, Blick (1 = Fahrtrichtung, -1 = zur Kamera), Färbung]. Maßstab 0 = Umkreis 1, wird beim Zeichnen mit dem Radius des Hindernisses gestreckt
+const G3_X = { xcar: [5.8, 1, "car"], xglass: [5.8, 1, "glass"], xwheel: [5.8, 1, "wheel"], xbarn: [5.5, -1], xhouse: [7.3, -1], xtimber: [5.6, -1], xmill: [6.6, -1], xsails: [6.6, -1], xsilo: [5.2, -1], xcoop: [5.4, -1], xtractor: [9, 1, "metal"], xcart: [5.6, 1], xhay: [0, -1], xbale: [12, -1], xapple: [0, -1, "leaf"], xoak: [0, -1, "leaf"], xbirch: [0, -1, "leaf"], xsun: [0.55, -1, "leaf"], xwell: [0, -1], xscare: [0.9, -1], xfence: [6, -1], xchurn: [9, -1, "metal"], xbarrow: [10, -1], xpump: [13, -1, "leaf"], xcorn: [9, -1, "leaf"], xwheat: [11, -1, "leaf"], xtrough: [10, -1] };
+const g3Farm = y => g3.neu !== false && !!g3.mod && g3Zn(y).n === "Bauernhof";
+async function g3Load() {
+  if (g3.mod || g3.lade) return; g3.lade = 1;
+  try {
+    const el = document.getElementById("g3dat"); let t = el && el.textContent; if (!t) { const a = await fetch("modelle.b64"); if (!a.ok) throw new Error("Modelle " + a.status); t = await a.text(); }
+    const bin = Uint8Array.from(atob(t.trim()), c => c.charCodeAt(0)), z = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    const mod = g3Parse(z); mod.xkid1 = { ...mod.xdriver, sk: { ...mod.xdriver.sk } }; if (g3.G) for (const [k, b] of Object.entries(mod)) g3.G.add(k, b); g3.mod = mod;
+  } catch (e) { g3.lade = 2; g3.merr = String(e && e.message || e); }
+}
+function g3Parse(z) {
+  const dv = new DataView(z.buffer), hn = dv.getUint32(0, true), H = JSON.parse(new TextDecoder().decode(z.subarray(4, 4 + hn))), out = {}; let o = 4 + hn;
+  const col = (n, cs, w, sg) => { const a = new Int32Array(n * cs); for (let c = 0; c < cs; c++) { let v = 0; for (let i = 0; i < n; i++) { v += z[o + i] + (w > 1 ? z[o + n + i] << 8 : 0); v &= w > 1 ? 65535 : 255; a[i * cs + c] = sg && v > 127 ? v - 256 : v; } o += n * w; } return a; };
+  for (const h of H) {
+    const n = h.v, P = col(n, 3, 2), N = col(n, 3, 1, 1), C = col(n, 3, 1), A = col(n, 1, 1), I = col(h.t * 3, 1, 2), sk = h.j ? { J: col(n, 2, 1), W: col(n, 1, 1) } : null, X = G3_X[h.n] || [1, 1, "fig"], f = X[1], kd = X[2];
+    let sc = X[0]; if (!sc) sc = 2 / Math.max(h.sp[0], h.sp[2]); if (sk) sc = 1;
+    const b = { p: [], n: [], c: [], m: [], ix: I, sk }; if (sk) { sk.p = new Float32Array(n * 3); sk.n = new Float32Array(n * 3); }
+    for (let i = 0; i < n; i++) {
+      const p = [0, 1, 2].map(k => P[i * 3 + k] / 65535 * h.sp[k] + h.lo[k]), q = [0, 1, 2].map(k => N[i * 3 + k] / 127); if (sk) { sk.p.set(p, i * 3); sk.n.set(q, i * 3); }
+      b.p.push(-f * p[0] * sc, f * p[2] * sc, p[1] * sc); b.n.push(-f * q[0], f * q[2], q[1]);
+      let c = [0, 1, 2].map(k => C[i * 3 + k] / 255), ro = 0.8, me = 0, gl = 0, pt = 0, ti = 0; const [R, G, B] = C.subarray(i * 3, i * 3 + 3), ao = Math.pow(0.25 + 0.75 * A[i] / 255, 0.6), is = (x, y, z) => Math.abs(R - x) + Math.abs(G - y) + Math.abs(B - z) < 6;
+      if (kd === "car") { if (is(154, 61, 69)) { if (p[1] * sc > 6.5) { c = [0.88, 0.9, 0.92]; ro = 0.14; me = 0.95; } else { c = [1, 1, 1]; ti = 1; pt = 12; ro = 0.34; } } else if (is(183, 35, 42)) { c = [1, 0.1, 0.06]; ro = 0.15; gl = 0.9; } else if (is(40, 40, 46)) { const y = p[2] * sc, h = p[1] * sc; ro = 0.45; c = [0.09, 0.09, 0.1]; if (h > 5.9 && y < -6) { c = [0.88, 0.9, 0.92]; ro = 0.14; me = 0.95; } else if (h > 1.65 && y < 3.6 && y > -7.6 && Math.abs(p[0]) * sc < 4.75) { c = y > 1.5 ? [0.3, 0.15, 0.08] : [0.5, 0.25, 0.13]; ro = 0.6; } } else if (is(226, 226, 223)) { c = [0.86, 0.88, 0.9]; ro = 0.16; me = 0.9; } else if (is(244, 241, 237)) { c = [1, 0.97, 0.88]; ro = 0.1; gl = 0.5; } else { ro = 0.55; c = [0.93, 0.74, 0.5]; } }
+      else if (kd === "glass") { c = [0.75, 0.9, 0.97]; ro = 0.05; pt = 5; } else if (kd === "wheel") { if (is(149, 127, 76)) { c = [0.84, 0.86, 0.89]; ro = 0.2; me = 0.9; } else { c = [0.1, 0.1, 0.11]; ro = 0.85; } }
+      else { const g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; c = c.map(v => Math.max(0, Math.min(1, (g + (v - g) * 1.38) * 1.03))); if (kd === "leaf" && G > R * 1.02 && G > B) { pt = 6; c = [c[0] * 0.78, c[1] * 1.0, c[2] * 0.62]; } if (kd === "metal") ro = 0.42; if (is(191, 86, 79) && sk || is(210, 127, 105) && sk) { c = [1, 1, 1]; ti = 1; } if (sk) ro = 0.7; }
+      b.c.push(c[0] * ao, c[1] * ao, c[2] * ao, ti); b.m.push(ro, me, gl, pt / 16);
+    }
+    if (sk) {
+      const J = h.j.length, fl = k => { const a = new Float32Array(z.slice(o, o + k * 4).buffer); o += k * 4; return a; }; sk.names = h.j.map(x => x[0]); sk.par = h.j.map(x => x[1]); sk.rest = fl(J * 7); sk.clips = {};
+      for (const [nm, dur, K] of h.c) { const q = new Int16Array(z.slice(o, o + K * J * 8).buffer); o += K * J * 8; sk.clips[nm] = { dur, K, q, t: fl(K * 3) }; }
+      sk.inv = null; sk.inv = g3Joints(sk, null, 0, {});
+    }
+    out[h.n] = b;
+  }
+  // Zweites Kind mit blonden Haaren
+  { const a = out.xdriver, b = { ...a, c: a.c.slice(), sk: { ...a.sk } }; for (let i = 0; i < b.c.length; i += 4) if (b.c[i + 3] < 0.5 && Math.max(b.c[i], b.c[i + 1], b.c[i + 2]) < 0.24 && a.p[i / 4 * 3 + 2] > 0.95) { b.c[i] = b.c[i] * 5.0; b.c[i + 1] *= 3.3; b.c[i + 2] *= 1.3; } out.xkid2 = b; }
+  return out;
+}
+// Gelenke ausrechnen: Ruhehaltung oder Bewegung (ph 0..1), dazu eigene Drehungen E je Gelenk um die Achsen des Modells
+function g3Joints(sk, clip, ph, E) {
+  const J = sk.par.length, W = new Float32Array(J * 12), L = new Float32Array(9), c = clip && sk.clips[clip], fr = c ? ph * c.K : 0, a = Math.floor(fr), u = fr - a, k0 = c ? a % c.K : 0, k1 = c ? (a + 1) % c.K : 0;
+  for (let j = 0; j < J; j++) {
+    let x = sk.rest[j * 7 + 3], y = sk.rest[j * 7 + 4], z = sk.rest[j * 7 + 5], w = sk.rest[j * 7 + 6], t = [sk.rest[j * 7], sk.rest[j * 7 + 1], sk.rest[j * 7 + 2]]; const p = sk.par[j];
+    if (c) { const A = (k0 * J + j) * 4, B = (k1 * J + j) * 4, Q = c.q, sg = Q[A] * Q[B] + Q[A + 1] * Q[B + 1] + Q[A + 2] * Q[B + 2] + Q[A + 3] * Q[B + 3] < 0 ? -1 : 1, v = [0, 1, 2, 3].map(i => Q[A + i] * (1 - u) + sg * Q[B + i] * u), l = Math.hypot(...v); x = v[0] / l; y = v[1] / l; z = v[2] / l; w = v[3] / l; if (p < 0) t = [0, 1, 2].map(i => c.t[k0 * 3 + i] * (1 - u) + c.t[k1 * 3 + i] * u); }
+    L.set([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w), 2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w), 2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]);
+    const o = j * 12; if (p < 0) { W.set(L, o); W.set(t, o + 9); } else { const q = p * 12; for (let r = 0; r < 3; r++) { for (let k = 0; k < 3; k++) W[o + r * 3 + k] = W[q + r * 3] * L[k] + W[q + r * 3 + 1] * L[3 + k] + W[q + r * 3 + 2] * L[6 + k]; W[o + 9 + r] = W[q + r * 3] * t[0] + W[q + r * 3 + 1] * t[1] + W[q + r * 3 + 2] * t[2] + W[q + 9 + r]; } }
+    const e = E[sk.names[j]]; if (e) { const m = W.slice(o, o + 9); for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) W[o + r * 3 + k] = e[r * 3] * m[k] + e[r * 3 + 1] * m[3 + k] + e[r * 3 + 2] * m[6 + k]; }
+  }
+  return W;
+}
+const g3Rot = (...a) => { let R = [1, 0, 0, 0, 1, 0, 0, 0, 1]; for (let i = 0; i < a.length; i += 2) { const c = Math.cos(a[i + 1]), s = Math.sin(a[i + 1]), m = a[i] === "x" ? [1, 0, 0, 0, c, -s, 0, s, c] : a[i] === "y" ? [c, 0, s, 0, 1, 0, -s, 0, c] : [c, -s, 0, s, c, 0, 0, 0, 1], q = R; R = []; for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) R.push(m[r * 3] * q[k] + m[r * 3 + 1] * q[3 + k] + m[r * 3 + 2] * q[6 + k]); } return R; }; // erst die erste Drehung, dann die nächste
+const g3Big = (m, f) => m.map(v => v * f);
+function g3Skin(G, m, clip, ph, E) {
+  const sk = m.sk, W = g3Joints(sk, clip, ph, E), V = sk.inv, J = sk.par.length, M = new Float32Array(J * 12), f = m.f, p = sk.p, n = sk.n;
+  for (let j = 0; j < J; j++) { const o = j * 12; for (let r = 0; r < 3; r++) { for (let k = 0; k < 3; k++) M[o + r * 3 + k] = W[o + r * 3] * V[o + k * 3] + W[o + r * 3 + 1] * V[o + k * 3 + 1] + W[o + r * 3 + 2] * V[o + k * 3 + 2]; M[o + 9 + r] = W[o + 9 + r] - (M[o + r * 3] * V[o + 9] + M[o + r * 3 + 1] * V[o + 10] + M[o + r * 3 + 2] * V[o + 11]); } }
+  const B = new Float32Array(12); for (let i = 0, N = p.length / 3; i < N; i++) {
+    const a = sk.J[i * 2] * 12, b = sk.J[i * 2 + 1] * 12, u = sk.W[i] / 255, v = 1 - u; for (let k = 0; k < 12; k++) B[k] = M[a + k] * u + M[b + k] * v; const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], X = n[i * 3], Y = n[i * 3 + 1], Z = n[i * 3 + 2], o = i * 11;
+    f[o] = -(B[0] * x + B[1] * y + B[2] * z + B[9]); f[o + 2] = B[3] * x + B[4] * y + B[5] * z + B[10]; f[o + 1] = B[6] * x + B[7] * y + B[8] * z + B[11]; f[o + 3] = -(B[0] * X + B[1] * Y + B[2] * Z); f[o + 5] = B[3] * X + B[4] * Y + B[5] * Z; f[o + 4] = B[6] * X + B[7] * Y + B[8] * Z;
+  }
+  G.gl.bindVertexArray(null); G.gl.bindBuffer(G.gl.ARRAY_BUFFER, m.vb); G.gl.bufferData(G.gl.ARRAY_BUFFER, m.ab, G.gl.DYNAMIC_DRAW); return M;
+}
+// Bewegung aller Figuren, die gerade im Bild sind. Außer dem Fahrer wechseln sie sich von Bild zu Bild ab, das spart Zeit
+function g3Figures(G, t) {
+  let i = 0; for (const [k, m] of Object.entries(G.mesh)) if (m.sk && m.q.length + m.qa.length) {
+    const s = Math.sin(t * 9), c = Math.sin(t * 9 + 1.3); i++;
+    if (k === "xdriver") { const d = g3.drv || { st: 0, up: 0 }, u = d.up, q = d.st * (1 - u), mix = (a, b) => a * (1 - u) + b * u;
+      g3Skin(G, m, null, 0, { Spine: g3Rot("x", -0.1, "z", q * 0.10), LeftUpLeg: g3Rot("x", -1.45), RightUpLeg: g3Rot("x", -1.45), LeftLeg: g3Rot("x", 0.5), RightLeg: g3Rot("x", 0.5), LeftArm: g3Rot("z", mix(-0.75 - q * 0.22, 1.15 + s * 0.2), "y", mix(-1.0, -0.2)), RightArm: g3Rot("z", mix(0.75 - q * 0.22, -1.15 + c * 0.2), "y", mix(1.0, 0.2)), LeftForeArm: g3Rot("x", mix(-0.5, 0), "y", mix(-0.5, 0)), RightForeArm: g3Rot("x", mix(-0.5, 0), "y", mix(0.5, 0)) }); continue; }
+    if (G.mesh[k].up && i % 2 === g3.n % 2) continue; m.up = 1;
+    if (k === "xkid1") g3Skin(G, m, null, 0, { LeftArm: g3Rot("z", 1.0 + s * 0.35), RightArm: g3Rot("z", -1.0 + c * 0.35), LeftForeArm: g3Rot("z", 0.3 + s * 0.3), RightForeArm: g3Rot("z", -0.3 + c * 0.3), Head: g3Big(g3Rot("z", s * 0.1), 1.22), Ponytail: g3Rot("x", -0.3 + c * 0.4) });
+    else if (k === "xkid2") g3Skin(G, m, null, 0, { LeftArm: g3Rot("z", 1.15 + c * 0.2), RightArm: g3Rot("z", -1.15 + c * 0.2), LeftForeArm: g3Rot("z", 0.2 - s * 0.4), RightForeArm: g3Rot("z", -0.2 - s * 0.4), Spine: g3Rot("z", s * 0.08), Head: g3Big(g3Rot("z", -s * 0.12), 1.22) });
+    else if (k === "xfarmer") g3Skin(G, m, null, 0, { LeftArm: g3Rot("z", -1.25), RightArm: g3Rot("z", -0.9), RightForeArm: g3Rot("z", -0.5 + s * 0.45), Head: g3Big(g3Rot("z", s * 0.06), 1.15) });
+    else { const c = Object.keys(m.sk.clips)[0], q = m.sk.clips[c]; g3Skin(G, m, c, t * 1.25 / q.dur % 1, {}); }
+  }
+}
+
 // ---------- Szene ----------
 // Die Wiese wechselt alle 75 m das Thema. Ein Abschnitt bestimmt Häuser, Bäume, Tiere, Blumen und Bodenfarbe.
 // Nur das Aussehen: Ort und Größe der Hindernisse kommen weiter aus der Strecke.
@@ -10027,7 +10118,7 @@ const G3_ZL = 1500, G3_Z = [
   { n: "Ritterland", h: ["castle", "tent", "bricks"], t: ["tree2", "boulder", "gold", "rings", "tree0", "gold", "teddy", "birch"], k: ["loco", "digger", "cow"], a: ["bunny", "hen"], f: [["flower", "#8fa8ff"], ["flower", "#b68cff"], ["flower", "#ffffff"]], fn: 18, g: [0.96, 0.98, 0.84] },
   { n: "Blütengarten", h: ["mill", "haus", "shop", "haus"], t: ["rosa", "hive", "bush", "rosa", "sunfl", "tree1", "rosa", "birch"], k: ["bug", "duck", "tractor"], a: ["bunny", "hedgeh"], f: [["tulip", "#f08bb0"], ["flower", "#ff8ab5"], ["tulip", "#b68cff"], ["flower", "#ffffff"]], fn: 40, g: [0.98, 1.06, 1.02] },
 ];
-const g3Zo = () => course.seed % 5, g3Zn = y => G3_Z[Math.floor(Math.max(0, y) / G3_ZL + g3Zo()) % 5];
+const g3Zo = () => 0, /* der Bauernhof mit den neuen Modellen kommt im Test immer zuerst */ g3Zn = y => G3_Z[Math.floor(Math.max(0, y) / G3_ZL + g3Zo()) % 5];
 const G3_LEAF = { rosa: ["tree0", [1, 0.62, 0.78]], gold: ["tree1", [1, 0.66, 0.2]], birch: ["birch", [0.56, 0.76, 0.3]], bush: ["bush", [0.3, 0.62, 0.32]], tree2: ["tree2", [0.20, 0.52, 0.34]] };
 const G3_W = [1, 1, 1, 1];
 function g3Text(G, txt, col = "#ffffff", edge = "rgba(20,28,36,.75)") {
@@ -10039,7 +10130,7 @@ function g3Text(G, txt, col = "#ffffff", edge = "rgba(20,28,36,.75)") {
 }
 // Gras und Blumen je Streckenabschnitt: nur Schmuck, darum nicht dort, wo Hindernisse oder Straße sind
 function g3Meadow(G, i) {
-  const key = course.seed + ":" + i; let m = G.ch.get(key); if (m) { m.at = g3.n; return m; }
+  const fa = g3Farm(i * CH + 150), key = course.seed + ":" + i + fa; let m = G.ch.get(key); if (m) { m.at = g3.n; return m; }
   const R = rng(course.seed * 53 + i * 977 + 1), items = i < 0 ? [] : chunk(course, i), gr = [], fl = { flower: [], tulip: [], mushS: [], reed: [] }, dz = [], Z = g3Zn(i * CH + 150), zg = Z.g;
   const ok = (x, y) => Math.abs(x - roadX(course, y)) > ROAD_HALF + 8 && items.every(o => o.type === "river" ? Math.abs(y - o.y) > o.h / 2 + 7 : o.type === "house" ? x < o.x - 2 || x > o.x + o.w + 2 || y < o.y - 6 || y > o.y + o.h + 2 : o.type === "puddle" ? Math.hypot((x - o.x) / o.rx, (y - o.y) / o.ry) > 1.15 : o.type === "critter" ? true : Math.hypot(x - o.x, y - o.y) > (o.type === "volcano" ? o.r : o.type === "tree" ? o.r * 0.3 : 14));
   for (let k = 0; k < 5200; k++) { const x = EDGE + 3 + R() * (W - 2 * EDGE - 6), y = i * CH + R() * CH, s = 0.42 + R() * R() * 0.75, t = 0.88 + R() * 0.24, a = R() * 6.28; if (y > -54 && ok(x, y)) { const c = Math.cos(a) * s * 1.25, q = Math.sin(a) * s * 1.25; gr.push(c, q, 0, 0, -q, c, 0, 0, 0, 0, s, 0, x, y, 0, 1, 0.37 * t * zg[0], 0.62 * t * zg[1], 0.24 * t * zg[2], 1); } }
@@ -10053,6 +10144,12 @@ function g3Meadow(G, i) {
     if (Z.n === "Spielzeugdorf" || Z.n === "Ritterland") for (let k = 0; k < 3; k++) { const y = i * CH + 40 + k * 100, x = roadX(course, y) + (k % 2 ? 48 : -48); if (free(x, y, 8)) dz.push({ k: "lamp", x, y }); }
     if (Z.n === "Bauernhof" || Z.n === "Blütengarten") for (const x of [EDGE + 7, W - EDGE - 7]) for (let k = 0; k < 24; k++) { const y = i * CH + 6 + k * 12; if (Math.floor(k / 8 + i) % 3 && Math.abs(x - roadX(course, y)) > ROAD_HALF + 16 && items.every(o => o.type === "river" ? Math.abs(y - o.y) > o.h / 2 + 8 : o.type === "house" ? x < o.x - 3 || x > o.x + o.w + 3 || Math.abs(y - o.y - o.h / 2) > o.h / 2 + 7 : o.type === "critter" || Math.hypot(x - o.x, y - o.y) > (o.r || 10) + 5)) dz.push({ k: "fence", x, y }); }
   }
+  if (fa && i >= 0) { // Felder und Gerät auf dem Bauernhof
+    const V = rng(course.seed * 71 + i * 313 + 5), put = (m, x, y, a, s, q) => free(x, y, q) && dz.push({ k: "xp", m, x, y, a, s });
+    for (const sd of [-1, 1]) { const kd = ["xwheat", "xcorn", "xpump", "xwheat"][(i * 2 + (sd > 0 ? 1 : 0)) % 4], y = i * CH + 30 + V() * 170, x = sd < 0 ? EDGE + 20 : W - EDGE - 20, [nx, ny, d] = kd === "xpump" ? [3, 4, 13] : kd === "xcorn" ? [3, 6, 10] : [4, 7, 7.5]; for (let a = 0; a < nx; a++) for (let b = 0; b < ny; b++) put(kd, x - sd * a * d + V() * 2, y + b * d + V() * 2, V() * 6.28, 0.85 + V() * 0.35, 5); }
+    for (const [m, q] of [["xbale", 9], ["xbarrow", 9], ["xchurn", 7], ["xtrough", 12], ["xbale", 9], ["xcart", 20], ["xcoop", 20], ["xchurn", 7]]) if (V() < (m === "xcart" || m === "xcoop" ? 0.45 : 0.8)) put(m, EDGE + 24 + V() * (W - 2 * EDGE - 48), i * CH + V() * CH, (V() - 0.5) * 2.2, 1, q);
+    for (let j = 0, n = 0; j < 14 && n < 3; j++) { const x = EDGE + 32 + V() * (W - 2 * EDGE - 64), y = i * CH + V() * CH, l = dz.length; put("weide", x, y, V() * 6.28, 1, 30); if (dz.length > l) { dz[l].m = ["xcow", "xsheep", "xpig", "xsheep", "xhorse"][Math.floor(V() * 5)]; dz[l].w = 1; n++; } }
+  }
   m = { at: g3.n, d: dz, l: [["grass", gr], ...Object.entries(fl)].map(([k, a]) => { const ib = G.buf(new Float32Array(a)); return { k, n: a.length / 20, ib, v: G.vao(G.mesh[k], ib) }; }) };
   G.ch.set(key, m); if (G.ch.size > 8) for (const [a, b] of G.ch) if (b.at !== g3.n) { for (const q of b.l) { G.gl.deleteBuffer(q.ib); G.gl.deleteVertexArray(q.v); } G.ch.delete(a); }
   return m;
@@ -10060,7 +10157,7 @@ function g3Meadow(G, i) {
 const g3Cam = { x: W / 2, y: 0, z: 0, lift: 0, f: 1, t: 0, roll: 0, sp: 0, bz: 0, bv: 0, pt: 0, v: 0, hz: 0 };
 let g3Dust = [], g3Spin = 0, g3Skid = [], g3SkAt = [0, 0];
 function g3Scene(G, now, dt) {
-  const M = G.mesh, t = now / 1000, add = (k, m, c = G3_W) => { const a = c[3] < 1 || ["glass", "bubble", "loopb"].includes(k) ? M[k].qa : M[k].q; a.push(...m, c[0], c[1], c[2], c[3]); }, spr = [], txt = [];
+  const M = G.mesh, t = now / 1000, add = (k, m, c = G3_W) => { const a = c[3] < 1 || ["glass", "xglass", "bubble", "loopb"].includes(k) ? M[k].qa : M[k].q; a.push(...m, c[0], c[1], c[2], c[3]); }, spr = [], txt = [];
   const S = { spr, txt, riv: [], pud: [], lin: [], tgt: null, fin: -1, add };
   const rdA = y => Math.atan2(roadX(course, y + 5) - roadX(course, y - 5), 10);
   const live = ["aim", "fly", "done", "paused"].includes(game.state), cam = g3Cam, ci = rp && cine, cc = a => Math.cos(chaseCam.h + a), y0 = cam.y - (ci ? Math.max(170, -980 * Math.min(cc(0), cc(0.45), cc(-0.45))) : 170), y1 = cam.y + (ci ? Math.max(170, 980 * Math.max(cc(0), cc(0.45), cc(-0.45))) : 980), fly3 = game.state === "fly" || rpLive();
@@ -10070,7 +10167,13 @@ function g3Scene(G, now, dt) {
   // ---- Auto ----
   const carAt = (x, y, z, ang, steer, body, al, o = {}) => {
     const T = mMul(mT(x, y, z + (o.bz || 0)), mRz(-ang), mRx((o.pitch || 0) + (o.nick || 0)), mRy(o.roll || 0)), c = [...body, al], w = [1, 1, 1, al], f = 1.06;
-    const Q = m4(T, mS(f)); add("car", Q, c); if (al === 1) add("glass", Q, [1, 1, 1, 1]);
+    const Q = m4(T, mS(f));
+    if (g3.neu !== false && g3.mod) {
+      add("xcar", Q, c); if (al === 1) { add("xglass", Q, [1, 1, 1, 0.99]); add("plate", Q); }
+      for (const s of [-1, 1]) for (const [wy, fr] of [[7.66, 1], [-8.35, 0]]) add("xwheel", mMul(mT(x, y, z), mRz(-ang), mRx(o.pitch || 0), mS(f), mT(s * 4.72, wy, 2.03), mRz(fr ? steer * 0.45 : 0), mRz(s < 0 ? 0 : Math.PI), mRx((s < 0 ? -1 : 1) * (o.spin || 0) * 1.35)), w);
+      add("xdriver", mMul(Q, mT(-2.05, -3.1, 0.2), mS(6.4)), [0.17, 0.42, 0.84, al]); add("head", mMul(Q, mT(-2.05, -3.3, 6.75), mRz(steer * 0.35), mRy(-steer * 0.12), mS(0.9)), w); return;
+    }
+    add("car", Q, c); if (al === 1) add("glass", Q, [1, 1, 1, 1]);
     for (const s of [-1, 1]) for (const [wy, fr] of [[8.1, 1], [-7.9, 0]]) add("wheel", mMul(mT(x, y, z), mRz(-ang), mRx(o.pitch || 0), mS(f), mT(s * 5.75, wy, 2.78), mRz(fr ? steer * 0.45 : 0), mRx(-(o.spin || 0))), w);
     add("driver", Q, w); add("head", mMul(Q, mT(-2.15, -2.5, 8.2), mRz(steer * 0.35), mRy(-steer * 0.12)), w);
   };
@@ -10090,11 +10193,12 @@ function g3Scene(G, now, dt) {
     { // Federung: Aufsetzen, Beschleunigen und Bremsen bewegen die Karosserie, die Räder bleiben am Boden
       const acc = Math.max(-1500, Math.min(2600, (v - cam.v) / dt)), rough = game.state === "fly" && !pose.hz && Math.abs(pose.x - roadX(course, pose.y)) > ROAD_HALF ? 1 : 0; cam.v = v; if (cam.hz > 4 && z < 0.5) cam.bv -= 60; cam.hz = pose.hz; cam.bv += (-cam.bz * 420 - cam.bv * 13) * dt; cam.bz = Math.max(-1.5, Math.min(2.2, cam.bz + cam.bv * dt)); if (rough && v > 60) cam.bv += (Math.random() - 0.5) * 34;
       const np = game.state === "fly" && !pose.hz ? Math.max(-0.05, Math.min(0.09, acc * 0.00005)) : 0; cam.pt += (np - cam.pt) * Math.min(1, dt * 7); }
+    { const d = g3.drv || (g3.drv = { st: 0, up: 0 }), ju = window.UP || game.state === "fly" && (pose.hz > 16 || L) ? 1 : 0; d.st += ((pose.steer || 0) - d.st) * Math.min(1, dt * 12); d.up += (ju - d.up) * Math.min(1, dt * 7); }
     const body = hex3(/^#[0-9a-f]{6}$/i.test(pose.col.body) ? pose.col.body : "#e0402f");
     carAt(x, y, z, ang, pose.steer || 0, body, 1, { pitch, roll: -cam.roll, spin: g3Spin, bz: cam.bz, nick: cam.pt }); S.car = [x, y, z];
     if (game.state === "fly" && brakeOn()) for (const q of [-4.8, 4.8]) bill(x - Math.sin(ang) * 15 + Math.cos(ang) * q, y - Math.cos(ang) * 15 - Math.sin(ang) * q, z + 5, 4.5, [1, 0.12, 0.05], 0.75); // Bremslichter
     if (z < 30) blob(x, y, 11, 15, 0.55 * (1 - z / 30));
-    { const fx = Math.sin(ang), fy = Math.cos(ang); txt.push({ T: g3Text(G, "FLITZ 1", "#1c2833", "rgba(255,255,255,0)"), a: [x - fx * 14.15, y - fy * 14.15, z + 4.45 + cam.bz - cam.pt * 13], r: [fy * 2.3, -fx * 2.3, 0], u: [0, 0, 0.72], al: pitch ? 0 : 1 }); }
+    { const fx = Math.sin(ang), fy = Math.cos(ang); txt.push({ T: g3Text(G, "FLITZ 1", "#1c2833", "rgba(255,255,255,0)"), a: [x - fx * (g3.neu !== false && g3.mod ? 14.5 : 14.15), y - fy * (g3.neu !== false && g3.mod ? 14.5 : 14.15), z + (g3.neu !== false && g3.mod ? 3.1 : 4.45) + cam.bz - cam.pt * 13], r: [fy * 2.3, -fx * 2.3, 0], u: [0, 0, 0.72], al: pitch ? 0 : 1 }); }
     { const fx = Math.sin(ang), fy = Math.cos(ang), on = fly3, low = !pose.hz && !L && z < 12, sl = on && low && v > 190 && (Math.abs(pose.steer || 0) > 0.7 || brakeOn());
       if (sl && Math.hypot(x - g3SkAt[0], y - g3SkAt[1]) > 5) { g3SkAt = [x, y]; for (const q of [-5.6, 5.6]) { const sx = x - fx * 8 + fy * q, sy = y - fy * 8 - fx * q; g3Skid.push({ x: sx, y: sy, fx, fy, t }); if (opts.fx !== "low") g3Dust.push({ x: sx, y: sy, z: 1.5, vx: car.vx * 0.1, vy: car.vy * 0.1, vz: 14, l: 0, m: 0.8, g: false, w: 1, s: 2.6 + Math.random() * 2 }); } }
       if (on && v > 620 && low) for (const q of [-3.1, 3.1]) for (let k = 0; k < 3; k++) { const fl = 0.8 + Math.random() * 0.4; bill(x - fx * (15 + k * 3.2) + fy * q, y - fy * (15 + k * 3.2) - fx * q, z + 2.3, (2.3 - k * 0.55) * fl, k ? [1.5, 0.55, 0.1] : [1.6, 1.3, 0.7], 0.85 - k * 0.2); } }
@@ -10120,6 +10224,13 @@ function g3Scene(G, now, dt) {
       const r = rng(Math.floor(o.y)); for (let k = 0; k < 22; k++) { const x = EDGE + 6 + r() * (W - 2 * EDGE - 12), s = r() < 0.5 ? -1 : 1, q = 2 + r() * 3.5; if (Math.abs(x - bx) > bw + 6) add("rock", mMul(mT(x, o.y + s * (o.h / 2 + 2 + r() * 4), 0.5), mRz(r() * 6), mS(q, q * 0.8, q * 0.7))); }
       for (let k = 0; k < 7; k++) { const sp = W - 2 * EDGE - 16, u = ((k * sp / 7 + (k % 3 === 2 ? 0 : t * 9) + o.wx) % sp + sp) % sp, x = EDGE + 8 + (o.dir > 0 ? u : sp - u), q = sstep((Math.abs(x - bx) - bw - 3) / 9) * sstep((Math.abs(x - o.wx) - 9) / 8) * sstep(u / 14) * sstep((sp - u) / 14), y = o.y + Math.sin(k * 5) * 5, w = Math.sin(t * 2 + k) * 0.08; if (q > 0.02) { if (k % 3 === 2) add("lily", mMul(mT(x, y, 0.2), mRz(k), mS(q * 0.9))); else if (k === 3) add("boat", mMul(mT(x, y, 0.3 + w * 4), mRz(-o.dir * 1.57), mRy(w), mS(q * 1.1))); else add("duck", mMul(mT(x, y, -0.6 + w * 4), mRz(-o.dir * 1.57 + w * 3), mRy(w), mS(q * (k % 2 ? 0.75 : 0.5))), [...hex3(k === 1 ? "#ffd23f" : k % 2 ? "#fbf8f0" : "#ffe27a"), 1]); } }
       for (const s of [-1, 1]) { add("rock", mMul(mT(o.wx, o.y + s * (o.h / 2 - 1), 3), mRz(s), mS(9, 7, 11))); add("rock", mMul(mT(o.wx - o.dir * 8, o.y + s * (o.h / 2 + 2), 2), mRz(2 * s), mS(7, 6, 7))); }
+    } else if (o.type === "house" && g3Farm(o.y + o.h / 2)) {
+      const k0 = g3House(o), cx = o.x + o.w / 2, cy = o.y + o.h / 2, q = Math.min(o.w / 47, o.h / 40) * 1.03, T = mMul(mT(cx, cy, 0.9), mS(q)), v = Math.floor(o.chim * 97);
+      add("lot", mMul(mT(cx, cy, 0), mS(o.w, o.h, 1.2))); blob(cx, cy, o.w * 0.72, o.h * 0.75, 0.6);
+      if (k0 === "barn" && v % 2) { add("xbarn", m4(T, mT(-7, 0, 0))); add("xsilo", m4(T, mT(17, 5, 0))); add("xbale", m4(T, mT(16, -14, 0))); add("xchurn", m4(T, mT(10.5, -17.5, 0))); }
+      else if (k0 === "barn") { add("xtimber", m4(T, mT(-9, 0, 0))); add("xtractor", mMul(T, mT(13, -2, 0), mRz(Math.PI + 0.15))); }
+      else if (k0 === "mill") { add("xmill", T); add("xsails", mMul(T, mT(0, -12.6, 43.9), mRy(t * 0.7 + o.chim * 6))); add("xbarrow", mMul(T, mT(16, -13, 0), mRz(0.7))); add("xbale", mMul(T, mT(-17, -12, 0), mRz(0.4))); add("xbale", mMul(T, mT(-17, -12, 5.9), mRz(0.1))); }
+      else { add("xhouse", T); for (let j = 0; j < 4; j++) { const u = (t * 0.22 + j / 4 + o.chim) % 1; bill(cx - 12 * q + u * u * 14, cy, 46 * q + u * 30, 3 + u * 8, [0.95, 0.95, 0.97], 0.5 * (1 - u) * Math.min(1, u * 6)); } }
     } else if (o.type === "house" && g3House(o) !== "haus") {
       const k = g3House(o), cx = o.x + o.w / 2, cy = o.y + o.h / 2, q = Math.min(o.w / 47, o.h / 40) * 1.03, T = mMul(mT(cx, cy, 0.9), mS(q)), pick = (...l) => [...hex3(l[Math.floor(o.chim * 97) % l.length]), 1], zg = g3Zn(cy);
       add("lot", mMul(mT(cx, cy, 0), mS(o.w, o.h, 1.2))); blob(cx, cy, o.w * 0.72, o.h * 0.75, 0.6);
@@ -10136,6 +10247,11 @@ function g3Scene(G, now, dt) {
         for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * wd / n; if (f === 0 && k === Math.floor(n / 2)) add("door", mMul(F, mT(x, 0, 0)), sc); else add("win", mMul(F, mT(x, 0, 17)), sc); }
       }
       blob(cx, cy, o.w * 0.72, o.h * 0.75, 0.6);
+    } else if (o.type === "tree" && g3Farm(o.y)) {
+      const ix = Math.floor(o.tone * 997) % 8, k = ["xoak", "xhay", "xapple", "xsun", "xbirch", "xcorn", "xapple", "xwell"][ix], hit = insideObs.has(o) ? Math.sin(t * 40) * 0.05 : 0, T = mMul(mT(o.x, o.y, 0), mRx(hit)), a0 = (o.tone - 0.5) * 1.4; blob(o.x, o.y, o.r * 0.95, o.r * 0.95, 0.5);
+      if (k === "xsun") for (let j = 0; j < 7; j++) { const a = j * 1.05, d = j ? o.r * 0.62 : 0; add(k, mMul(T, mT(Math.cos(a) * d, Math.sin(a) * d, 0), mRz(a0 * 0.6 + Math.sin(j * 7) * 0.4), mS(o.r * (1.25 + 0.25 * Math.sin(j * 5))))); }
+      else if (k === "xcorn") { add("xscare", mMul(T, mRz(a0 * 0.5), mS(o.r * 1.1))); for (let j = 0; j < 7; j++) { const a = j * 0.9 + 0.35; add(k, mMul(T, mT(Math.cos(a) * o.r * 0.78, Math.sin(a) * o.r * 0.78 + 1, 0), mRz(j), mS(o.r / 17))); } }
+      else add(k, mMul(T, mRz(k === "xwell" ? a0 : o.tone * 40), mS(o.r * (k === "xwell" ? 0.8 : 1.06))));
     } else if (o.type === "tree") {
       const nm = g3Zn(o.y).t[Math.floor(o.tone * 997) % 8], lf = G3_LEAF[nm], k = lf ? lf[0] : nm, c = lf ? lf[1] : o.tone < 0.5 ? [0.36, 0.68, 0.28] : [0.27, 0.62, 0.36], hit = insideObs.has(o) ? Math.sin(t * 40) * 0.05 : 0, turn = ["teddy", "sunfl", "hive"].includes(k) ? (o.tone - 0.5) * 0.9 : o.tone * 40, T = mMul(mT(o.x, o.y, 0), mRx(hit), mRz(turn), mS(o.r * (k === "bush" ? 1.12 : 1.02)));
       add(k, T, [...c, 1]); blob(o.x, o.y, o.r * 0.95, o.r * 0.95, 0.5); if (k === "bush") add("berries", T, [...hex3(["#f08bb0", "#d8402f", "#ffffff", "#f6c12f"][Math.floor(o.tone * 331) % 4]), 1]);
@@ -10143,6 +10259,11 @@ function g3Scene(G, now, dt) {
     } else if (o.type === "volcano") {
       add("volcano", mMul(mT(o.x, o.y, 0), mRz(o.ph), mS(o.r))); blob(o.x, o.y, o.r * 1.3, o.r * 1.3, 0.5); bill(o.x, o.y, o.r * 1.3, o.r * 0.7, [1, 0.45, 0.08], 0.35 + 0.15 * Math.sin(t * 4 + o.ph));
       for (let k = 0; k < 7; k++) { const q = (t * 0.16 + k / 7 + o.ph) % 1, r = o.r * (0.22 + q * 0.75); bill(o.x + Math.sin(k * 2.1 + t * 0.5) * o.r * 0.15 + q * q * o.r, o.y + q * o.r * 0.4, o.r * (1.35 + q * 2.1), r, [0.42 + q * 0.3, 0.38 + q * 0.33, 0.37 + q * 0.35], 0.55 * (1 - q) * Math.min(1, q * 8)); }
+    } else if (o.type === "critter" && g3Farm(o.y)) {
+      const x = crX(o), d = crDir(o), k = ["tractor", "cow", "sheep", "pig", "horse", "cow", "pig"][Math.floor(o.tone * 331) % 7], put = (m, dx, dy, s) => add(m, mMul(mT(x - d * dx, o.y + dy, 0), mRz(d > 0 ? -Math.PI / 2 : Math.PI / 2), mS(s))); blob(x, o.y, 20, 13, 0.45);
+      if (k === "tractor") { add("xtractor", mMul(mT(x + d * 2, o.y, Math.abs(Math.sin(t * 9 + o.ph)) * 0.35), mRz(d > 0 ? -Math.PI / 2 : Math.PI / 2))); for (let j = 0; j < 3; j++) { const u = (t * 0.8 + j / 3) % 1; bill(x + d * (8 - u * 12), o.y, 20 + u * 16, 1.5 + u * 4, [0.55, 0.53, 0.52], 0.5 * (1 - u)); } }
+      else if (k === "cow") put("xcow", 0, 0, 13); else if (k === "horse") { put("xhorse", -4, 0, 13); put("xdog", 15, -3, 10); }
+      else if (k === "sheep") { put("xsheep", -10, 2, 13); put("xsheep", 11, -3, 10.5); put("xdog", 27, 1, 9.5); } else { put("xpig", -9, 0, 12.5); put("xpig", 9, 4, 8); put("xpig", 15, -4, 7); }
     } else if (o.type === "critter") {
       const x = crX(o), d = crDir(o), Z = g3Zn(o.y), k = Z.k[Math.floor(o.tone * 331) % Z.k.length], an = ["cow", "sheep", "duck", "bug"].includes(k), T = (dx, s, h = 0, w = 0) => mMul(mT(x - d * dx, o.y, h), mRz(d > 0 ? -Math.PI / 2 : Math.PI / 2), mRy(w), mS(s)), st = Math.sin(t * 9 + o.ph);
       if (k === "duck") { add(k, T(-5, 1.5, 0, st * 0.1), [...hex3("#fbf8f0"), 1]); for (let j = 1; j < 4; j++) add(k, T(j * 11, 0.72, Math.abs(Math.sin(t * 9 + j)) * 0.8, Math.sin(t * 9 + j) * 0.14), [...hex3("#ffd23f"), 1]); }
@@ -10166,10 +10287,14 @@ function g3Scene(G, now, dt) {
   const bend = (x, y) => { const k = near(x, y, 24), h = Math.atan2(x - px, y - py); return mMul(mT(x, y, 0), mRz(-h), mRx(-Math.min(1.35, k * 2.2)), mRz(h)); }; // gibt nach, wenn das Auto dagegen fährt
   for (const m of S.lit) for (const q of m.d) {
     if (q.y < y0 + 60 || q.y > cam.y + 620) continue;
-    if (q.k === "tier") { const k = near(q.x, q.y, 100), f = sstep(k * 1.3), sd = q.x >= px ? 1 : -1, x = Math.max(EDGE + 6, Math.min(W - EDGE - 6, q.x + sd * f * 34)), hop = Math.abs(Math.sin(t * (k > 0 ? 15 : 3) + q.p)) * (k > 0 ? 5 : q.m === "bunny" && Math.sin(t * 0.7 + q.p) > 0.3 ? 2.2 : 0.3), a = k > 0.05 ? -sd * 1.3 : q.a + Math.sin(t * 0.5 + q.p) * 0.5; add(q.m, mMul(mT(x, q.y, hop), mRz(a), mS(q.s)), q.c); blob(x, q.y, 4, 4, 0.35); }
-    else if (q.k === "doll") { add("doll", mMul(bend(q.x, q.y), mT(0, 0, Math.abs(Math.sin(t * 5 + q.p)) * 2.4), mRz(-q.a * 0.6 + Math.sin(t * 5 + q.p) * 0.15), mS(q.s)), q.c); blob(q.x, q.y, 4.5, 4.5, 0.4); }
+    const fa = q.k !== "fly" && g3Farm(q.y);
+    if (q.w) { // Tiere drehen auf der Weide gemütlich ihre Runden
+      const a = q.a + t * 0.42, sh = q.m === "xsheep" ? 2 : 1; for (let j = 0; j < sh; j++) { const b = a + j * 2.6, x = q.x + Math.cos(b) * 13, y = q.y + Math.sin(b) * 13; add(q.m, mMul(mT(x, y, 0), mRz(b), mS(q.m === "xpig" ? 10 : j ? 9.5 : 12))); blob(x, y, 9, 9, 0.35); } }
+    else if (q.k === "xp") { const sm = ["xwheat", "xcorn", "xpump", "xbale", "xbarrow", "xchurn"].includes(q.m); add(q.m, mMul(sm ? bend(q.x, q.y) : mT(q.x, q.y, 0), mRz(q.a), mS(q.s))); if (!sm || q.m === "xbale") blob(q.x, q.y, 7, 7, 0.3); }
+    else if (q.k === "tier") { const k = near(q.x, q.y, 100), f = sstep(k * 1.3), sd = q.x >= px ? 1 : -1, x = Math.max(EDGE + 6, Math.min(W - EDGE - 6, q.x + sd * f * 34)), hop = Math.abs(Math.sin(t * (k > 0 ? 15 : 3) + q.p)) * (k > 0 ? 5 : q.m === "bunny" && Math.sin(t * 0.7 + q.p) > 0.3 ? 2.2 : 0.3), a = k > 0.05 ? -sd * 1.3 : q.a + Math.sin(t * 0.5 + q.p) * 0.5; fa && q.m === "hen" ? add("xhen", mMul(mT(x, q.y, hop * 0.6), mRz(a), mS(q.s * 8.5))) : add(q.m, mMul(mT(x, q.y, hop), mRz(a), mS(q.s)), q.c); blob(x, q.y, 4, 4, 0.35); }
+    else if (q.k === "doll") { if (fa) { const n = Math.floor(q.p * 97) % 7, k = n === 0 ? "xfarmer" : n % 2 ? "xkid1" : "xkid2"; add(k, mMul(bend(q.x, q.y), mT(0, 0, k === "xfarmer" ? 0 : Math.abs(Math.sin(t * 5 + q.p)) * 2.2), mRz(Math.PI - q.a * 0.6), mS(q.s * (k === "xfarmer" ? 7.6 : 8.6))), q.c); } else add("doll", mMul(bend(q.x, q.y), mT(0, 0, Math.abs(Math.sin(t * 5 + q.p)) * 2.4), mRz(-q.a * 0.6 + Math.sin(t * 5 + q.p) * 0.15), mS(q.s)), q.c); blob(q.x, q.y, 4.5, 4.5, 0.4); }
     else if (q.k === "lamp") { add("lamp", m4(bend(q.x, q.y), mS(1.25))); blob(q.x, q.y, 4, 4, 0.4); }
-    else if (q.k === "fence") add("fence", mMul(bend(q.x, q.y), mRz(Math.PI / 2)));
+    else if (q.k === "fence") add(fa ? "xfence" : "fence", mMul(bend(q.x, q.y), mRz(Math.PI / 2)));
     else if (q.k === "fly" && q.y < cam.y + 380) { const a = t * 0.8 + q.p, x = q.x + Math.sin(a) * 16, y = q.y + Math.cos(a * 1.3) * 12, z = 11 + Math.sin(a * 2.3) * 4, fl = 0.5 + 0.9 * Math.sin(t * 18 + q.p), T = mMul(mT(x, y, z), mRz(-a), mS(1.3)); add("wing", m4(T, mRy(-fl)), [...q.c, 1]); add("wing", mMul(T, mRy(fl), mS(-1, 1, 1)), [...q.c, 1]); }
   }
   // Wimpelkette mit Namen, wo ein neuer Abschnitt beginnt
@@ -10246,6 +10371,7 @@ function g3Draw() {
   // Sonne steht hinten links; die Schattenkarte deckt den Bereich vor der Kamera ab
   const sun = v3n([-0.80, -0.30, 0.66]), sr = v3n(v3x([0, 0, 1], sun)), su = v3x(sun, sr), E = 300, q = 2 * E / 2048, ctr = [cam.x + s * 190, cam.y + c * 190, 0], dd = a => a[0] * ctr[0] + a[1] * ctr[1] + a[2] * ctr[2], ox = Math.round(dd(sr) / q) * q, oy = Math.round(dd(su) / q) * q, oz = dd(sun);
   const SM = new Float32Array([sr[0] / E, su[0] / E, -sun[0] / 700, 0, sr[1] / E, su[1] / E, -sun[1] / 700, 0, sr[2] / E, su[2] / E, -sun[2] / 700, 0, -ox / E, -oy / E, oz / 700, 1]);
+  if (g3.mod) g3Figures(G, now / 1000); else if (!g3.lade) g3Load();
   const Ms = Object.values(G.mesh); for (const m of Ms) { m.a = m.q.length / 20; m.b = m.qa.length / 20; if (m.a + m.b) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.q.concat(m.qa)), gl.DYNAMIC_DRAW); } m.q = []; m.qa = []; }
   gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.noise);
@@ -10263,7 +10389,7 @@ function g3Draw() {
   const sprites = l => { if (!l.length) return; const d = new Float32Array(l.length * 13); l.forEach((a, i) => { d.set(a.slice(0, 13), i * 13); d[i * 13 + 12] *= Math.max(0, Math.min(1, (far * 0.85 - dep(a)) / (far * 0.35))); }); use(G.P.spr); gl.bindVertexArray(G.vs); gl.bindBuffer(gl.ARRAY_BUFFER, G.sb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length); };
   sprites(S.spr.filter(a => a.length === 13)); sprites(S.spr.filter(a => a.length === 14).sort((a, b) => dep(b) - dep(a)));
   { const u = use(G.P.txt); gl.uniform1i(u.uTx, 2); gl.activeTexture(gl.TEXTURE2); gl.bindVertexArray(G.vq); for (const x of S.txt.sort((a, b) => dep(b.a) - dep(a.a))) { const z = dep(x.a); if (x.nf) x.al *= Math.max(0, Math.min(1, (z - 190) / 90)); if (z < 20 || z > far * 0.7 || x.al <= 0) continue; gl.bindTexture(gl.TEXTURE_2D, x.T.t); gl.uniform3fv(u.a, x.a); gl.uniform3fv(u.r, x.r); gl.uniform3fv(u.u, x.u); gl.uniform1f(u.al, x.al * Math.min(1, (far * 0.7 - z) / 150)); gl.depthMask(!!G.hdr && z > 300 && x.al > 0.5); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
-  use(G.P.main); [true, false].forEach(pre => { gl.colorMask(!pre, !pre, !pre, !pre); gl.depthMask(pre); for (const [k, m] of Object.entries(G.mesh)) if (m.b && !(pre && ["glass", "bubble", "ring", "loopb"].includes(k))) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); } });
+  use(G.P.main); [true, false].forEach(pre => { gl.colorMask(!pre, !pre, !pre, !pre); gl.depthMask(pre); for (const [k, m] of Object.entries(G.mesh)) if (m.b && !(pre && ["glass", "xglass", "bubble", "ring", "loopb"].includes(k))) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); } });
   gl.bindVertexArray(null); gl.depthMask(true); gl.colorMask(true, true, true, true);
   if (G.hdr) g3Post(G, w, h, f, as, near, far * 1.6, sstep((cam.sp - 0.35) / 0.6) * (opts.fx === "low" ? 0 : 1), now / 1000);
   // Ins Spielbild übernehmen, danach kommen die Anzeigen des Spiels darüber
@@ -10277,11 +10403,14 @@ function g3Draw() {
 }
 // Schalter in den Optionen (nur im Admin-Modus sichtbar)
 function g3Render() {
+  for (const b of document.querySelectorAll("#g3Mod button")) b.setAttribute("aria-pressed", String((g3.neu !== false) === (b.dataset.v === "true")));
   const box = document.getElementById("g3Box"); box.hidden = !ADMIN.on; if (!ADMIN.on) return;
-  for (const b of box.querySelectorAll("button")) b.setAttribute("aria-pressed", String((opts.g3d === true) === (b.dataset.v === "true")));
+  for (const b of box.querySelectorAll("#g3Seg button")) b.setAttribute("aria-pressed", String((opts.g3d === true) === (b.dataset.v === "true")));
   document.getElementById("g3Note").textContent = g3.bad ? "Dieses Gerät kann die 3D-Grafik leider nicht zeigen. Das Spiel läuft normal weiter."
-    : "Test auf einer Strecke und mit einem Auto: Spielzimmer → Wiese mit dem Cabrio. Die Kamera fährt dabei immer hinter dem Auto. Alles andere sieht aus wie bisher." + (g3.n > 300 ? " Zuletzt gemessen: " + Math.round(1000 / g3.ft) + " Bilder pro Sekunde, Bildqualität " + (g3.q > 0.78 ? "hoch" : g3.q > 0.6 ? "mittel" : "sparsam") + "." : "");
+    : "Test auf einer Strecke und mit einem Auto: Spielzimmer → Wiese mit dem Cabrio. Die Kamera fährt dabei immer hinter dem Auto. Alles andere sieht aus wie bisher." + (g3.n > 300 ? " Zuletzt gemessen: " + Math.round(1000 / g3.ft) + " Bilder pro Sekunde, Bildqualität " + (g3.q > 0.78 ? "hoch" : g3.q > 0.6 ? "mittel" : "sparsam") + "." : "")
+      + (g3.lade === 2 ? " Die neuen Modelle konnten nicht geladen werden, darum siehst du die bisherigen." : " „Neu“ zeigt Auto, Fahrer und den Bauernhof mit Modellen von Polyfork (polyfork.dev), Lizenz CC BY 4.0, für das Spiel verändert.");
 }
+for (const b of document.querySelectorAll("#g3Mod button")) b.addEventListener("click", () => { g3.neu = b.dataset.v === "true"; if (g3.lade === 2) g3.lade = 0; g3Render(); });
 for (const b of document.querySelectorAll("#g3Seg button")) b.addEventListener("click", () => { opts.g3d = b.dataset.v === "true"; g3.q = 1; g3.ft = 16; g3.qn = g3.n; saveOpts(); if (opts.g3d && !g3.G && !g3.bad) { try { g3.G = g3Init(); } catch (e) { g3.err = String(e && e.message || e); g3.bad = "gerät"; } } g3Render(); });
 
 // ---------- Schleife ----------

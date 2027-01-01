@@ -1,0 +1,43 @@
+3D-Modelle im Crazy Gummibandflitzer (Datei modelle.b64)
+=========================================================
+
+Diese Modelle stammen von Polyfork und stehen unter der Lizenz
+Creative Commons Namensnennung 4.0 (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Die Modelle wurden für das Spiel verändert: in ein eigenes Format umgewandelt,
+Kanten geglättet, Teile weggelassen oder ergänzt und Farben angepasst.
+Polyfork hat mit dem Spiel nichts zu tun und empfiehlt es nicht.
+
+- Apple Tree by Polyfork (https://polyfork.dev/asset/apple-tree-ef0ba0), CC BY 4.0
+- Birch Tree by Polyfork (https://polyfork.dev/asset/birch-tree-181b33), CC BY 4.0
+- Chicken by Polyfork (https://polyfork.dev/asset/chicken-base), CC BY 4.0
+- Chicken Coop by Polyfork (https://polyfork.dev/asset/chicken-coop-371f97), CC BY 4.0
+- Compact Tractor by Polyfork (https://polyfork.dev/asset/compact-tractor-35b84b), CC BY 4.0
+- Corn Crop by Polyfork (https://polyfork.dev/asset/corn-crop-b71f2f), CC BY 4.0
+- Cow by Polyfork (https://polyfork.dev/asset/cow-base), CC BY 4.0
+- Dog by Polyfork (https://polyfork.dev/asset/dog-base), CC BY 4.0
+- Farmer by Polyfork (https://polyfork.dev/asset/farmer-304a43), CC BY 4.0
+- Gabled Farmhouse by Polyfork (https://polyfork.dev/asset/gabled-farmhouse-c7534f), CC BY 4.0
+- Grain Silo by Polyfork (https://polyfork.dev/asset/grain-silo-58ca67), CC BY 4.0
+- Hay Bale by Polyfork (https://polyfork.dev/asset/hay-bale-079e8c), CC BY 4.0
+- Hayride Wagon by Polyfork (https://polyfork.dev/asset/hayride-wagon-1641de), CC BY 4.0
+- Haystack by Polyfork (https://polyfork.dev/asset/haystack-77b0dd), CC BY 4.0
+- Horse by Polyfork (https://polyfork.dev/asset/horse-base), CC BY 4.0
+- Jackpot Prize Convertible by Polyfork (https://polyfork.dev/asset/jackpot-prize-convertible-81bca8), CC BY 4.0
+- Kite Kid by Polyfork (https://polyfork.dev/asset/kite-kid-base), CC BY 4.0
+- Milk Churn by Polyfork (https://polyfork.dev/asset/milk-churn-895735), CC BY 4.0
+- Oak Tree by Polyfork (https://polyfork.dev/asset/oak-tree-50ee7c), CC BY 4.0
+- Pig by Polyfork (https://polyfork.dev/asset/pig-base), CC BY 4.0
+- Pumpkin Crop by Polyfork (https://polyfork.dev/asset/pumpkin-crop-7de137), CC BY 4.0
+- Red Barn by Polyfork (https://polyfork.dev/asset/red-barn-d41683), CC BY 4.0
+- Scarecrow by Polyfork (https://polyfork.dev/asset/scarecrow-334079), CC BY 4.0
+- Sheep by Polyfork (https://polyfork.dev/asset/sheep-base), CC BY 4.0
+- Stone Well by Polyfork (https://polyfork.dev/asset/stone-well-b2dfcd), CC BY 4.0
+- Sunflower by Polyfork (https://polyfork.dev/asset/sunflower-80ce15), CC BY 4.0
+- Timber Barn by Polyfork (https://polyfork.dev/asset/timber-barn-90b3ce), CC BY 4.0
+- Water Trough by Polyfork (https://polyfork.dev/asset/water-trough-df3ced), CC BY 4.0
+- Wheat Crop by Polyfork (https://polyfork.dev/asset/wheat-crop-7e08e6), CC BY 4.0
+- Wheelbarrow by Polyfork (https://polyfork.dev/asset/wheelbarrow-0f8406), CC BY 4.0
+- Windmill by Polyfork (https://polyfork.dev/asset/windmill-3aad49), CC BY 4.0
+- Wooden Fence by Polyfork (https://polyfork.dev/asset/wooden-fence-3d8ee7), CC BY 4.0
