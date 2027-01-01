@@ -665,11 +665,13 @@ label.chk.off { opacity: .45; }
 .mopt { justify-self: center; background: none; border: 0; color: var(--muted); font: 700 15px var(--body); padding: 4px 12px; cursor: pointer; }
 .tile:focus-visible, .pcard:focus-visible, .mopt:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .ogrp { margin: 6px 0 -6px; padding-top: 10px; border-top: 1px solid var(--line); font: 800 13px var(--body); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
-.prow-h, .prow { display: grid; grid-template-columns: 14px minmax(0, 1fr) minmax(0, 1.2fr) 62px; gap: 6px; align-items: center; }
+.prow-h, .prow { display: grid; grid-template-columns: 14px minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px; align-items: center; }
 .prow-h { font: 600 12px var(--body); color: var(--muted); margin-bottom: -8px; }
 .prow .dot { width: 14px; height: 14px; }
 .prow input[type="text"], .prow select { font-size: 15px; padding: 8px 8px; }
-.prow select.tsel { padding-inline: 6px; }
+.prow select.tsel { display: none; }
+.prow .tseg { grid-column: 1 / -1; }
+.prow .tseg button { padding: 8px 2px; font-size: 13px; white-space: nowrap; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 details.more summary { cursor: pointer; font-weight: 700; color: var(--ink); font-size: 13.5px; margin: 2px 0 6px; }
 kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
@@ -734,7 +736,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v92</p>
+          <p class="game-ver" id="gameVer">v93</p>
         </div>
       </div>
 
@@ -1180,7 +1182,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <ul class="help">
           <li>Irgendwo aufs Feld drücken, nach <b>unten</b> ziehen, loslassen.</li>
           <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
-          <li>Zu schnell? Unter Optionen gibt es das Spieltempo „Gemütlich 🐢“ (Zeitlupe) und die 🛟 Fahrhilfe: Das Auto zieht dann von selbst zur Bahn zurück.</li>
+          <li>Zu schnell? Beim Spielstart und unter Optionen gibt es das Tempo „Gemütlich 🐢“ (Zeitlupe) und die 🛟 Fahrhilfe: Das Auto zieht dann von selbst zur Bahn zurück.</li>
           <li>Beim Zielparken gibt es eine Bremse: den Knopf unten in der Mitte gedrückt halten (oder <kbd>↓</kbd>). In der Luft wirkt sie nicht.</li>
           <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
         </ul>
@@ -1244,9 +1246,9 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <label for="ttDist" id="ttWrap" hidden>Zielstrecke
             <select id="ttDist"><option value="500">500 m</option><option value="1000">1000 m</option><option value="2500">2500 m</option><option value="5000">5000 m</option></select>
           </label>
-          <div class="prow-h"><span></span><span>Name</span><span>Auto</span><span>Tempo</span></div>
-          <div class="prow"><span class="dot" style="background:var(--p1)"></span><input type="text" id="n1" maxlength="16" value="Lena" autocomplete="off" aria-label="Name von Spieler 1"><select id="c1" aria-label="Auto von Spieler 1"></select><select id="t1" class="tsel" aria-label="Tempo von Spieler 1"><option value="1" title="Normal">🐇</option><option value="0.75" title="Gemütlich">🐢</option><option value="0.5" title="Schnecke">🐌</option></select></div>
-          <div class="prow" id="n2wrap"><span class="dot" style="background:var(--p2)"></span><input type="text" id="n2" maxlength="16" value="Max" autocomplete="off" aria-label="Name von Spieler 2"><select id="c2" aria-label="Auto von Spieler 2"></select><select id="t2" class="tsel" aria-label="Tempo von Spieler 2"><option value="1" title="Normal">🐇</option><option value="0.75" title="Gemütlich">🐢</option><option value="0.5" title="Schnecke">🐌</option></select></div>
+          <div class="prow-h"><span></span><span>Name</span><span>Auto</span></div>
+          <div class="prow"><span class="dot" style="background:var(--p1)"></span><input type="text" id="n1" maxlength="16" value="Lena" autocomplete="off" aria-label="Name von Spieler 1"><select id="c1" aria-label="Auto von Spieler 1"></select><select id="t1" class="tsel" aria-label="Tempo von Spieler 1"><option value="1" title="Normal">🐇</option><option value="0.75" title="Gemütlich">🐢</option><option value="0.5" title="Schnecke">🐌</option></select><div class="seg seg3 tseg" data-t="t1" role="group" aria-label="Tempo von Spieler 1"><button type="button" data-v="1">🐇 Normal</button><button type="button" data-v="0.75">🐢 Gemütlich</button><button type="button" data-v="0.5">🐌 Schnecke</button></div></div>
+          <div class="prow" id="n2wrap"><span class="dot" style="background:var(--p2)"></span><input type="text" id="n2" maxlength="16" value="Max" autocomplete="off" aria-label="Name von Spieler 2"><select id="c2" aria-label="Auto von Spieler 2"></select><select id="t2" class="tsel" aria-label="Tempo von Spieler 2"><option value="1" title="Normal">🐇</option><option value="0.75" title="Gemütlich">🐢</option><option value="0.5" title="Schnecke">🐌</option></select><div class="seg seg3 tseg" data-t="t2" role="group" aria-label="Tempo von Spieler 2"><button type="button" data-v="1">🐇 Normal</button><button type="button" data-v="0.75">🐢 Gemütlich</button><button type="button" data-v="0.5">🐌 Schnecke</button></div></div>
           <div class="two"><label for="lvlSel">Strecke<select id="lvlSel"></select></label>
           <label for="rounds">Runden
             <select id="rounds"><option value="3" selected>3 Runden</option><option value="5">5 Runden</option><option value="1">1 Runde</option></select>
@@ -2105,7 +2107,7 @@ function roadX(c, y) {
   const amp = Math.min(1, Math.max(0, (y - 160) / 600));
   return W / 2 + amp * (105 * Math.sin(y / 480 + c.a) + 35 * Math.sin(y / 170 + c.b));
 }
-const ROAD_HALF = 34;
+const ROAD_HALF = 34, ROAD_DASH = 72; // ROAD_DASH: Abstand der Mittelstriche, steht auch im Boden-Shader
 const HOUSE_COLORS = [["#d94b3d", "#b63a2e", "#f3e6cf"], ["#3a78c9", "#2d5fa3", "#f6efe2"], ["#f0b43a", "#d29823", "#fff4dc"], ["#7a5cc0", "#6249a1", "#efe9fb"], ["#2f9c86", "#26806d", "#eef7f3"]];
 // ---------- Welten: Zeichnen ----------
 function themeOf() { return (course && course.th) || THEMES["1-1"]; }
@@ -2544,6 +2546,9 @@ try {
   if (typeof o.music === "boolean") opts.music = o.music;
   if (typeof o.sfx === "boolean") opts.sfx = o.sfx;
   if (o.fx === "full" || o.fx === "low") opts.fx = o.fx;
+  // Ganz neue Spieler starten mit „Gemütlich“: mehr Zeit zum Reagieren. Wer schon gespielt hat, behält sein Tempo.
+  if (!NEWS_OLD && !localStorage.getItem("gf-opts") && !localStorage.getItem("gf-tempo")) localStorage.setItem("gf-tneu", "1");
+  if (localStorage.getItem("gf-tneu")) opts.tempo = "0.75";
   if (["1", "0.75", "0.5"].includes(o.tempo)) opts.tempo = o.tempo;
   if (typeof o.fh === "boolean") opts.fh = o.fh;
   if (typeof o.g3d === "boolean") opts.g3d = o.g3d; // 3D-Grafik (Test), wirkt nur im Admin-Modus
@@ -3674,12 +3679,14 @@ function drawScene(y0, y1, chase) {
   // Straße
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   const roadPath = () => { ctx.beginPath(); for (let y = Math.max(0, y0); y <= y1; y += 8) { const x = roadX(course, y); y === Math.max(0, y0) ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } };
+  // Mittelstriche fest auf der Strecke, weit auseinander: dichte Striche flimmern bei hohem Tempo auf 60-Hz-Bildschirmen
+  const dashPath = () => { ctx.beginPath(); for (let a = Math.floor(Math.max(0, y0) / ROAD_DASH) * ROAD_DASH; a <= y1; a += ROAD_DASH) for (let k = 0; k <= 5; k++) { const y = a + 21 + k * 6, x = roadX(course, y); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
   const hideRoad = !!(course.custom && course.custom.noRoad && course.custom.photo);
   if (!hideRoad || game.state === "edit") {
     if (hideRoad) ctx.globalAlpha = 0.3;
     roadPath(); ctx.strokeStyle = th.road.edge; ctx.lineWidth = ROAD_HALF * 2 + 6; ctx.stroke();
     roadPath(); ctx.strokeStyle = th.road.fill; ctx.lineWidth = ROAD_HALF * 2; ctx.stroke();
-    if (th.road.line) { roadPath(); ctx.strokeStyle = th.road.line; ctx.lineWidth = 2.5; ctx.setLineDash([14, 14]); ctx.stroke(); ctx.setLineDash([]); }
+    if (th.road.line) { dashPath(); ctx.strokeStyle = th.road.line; ctx.lineWidth = 2.5; ctx.lineCap = "butt"; ctx.stroke(); ctx.lineCap = "round"; }
     ctx.globalAlpha = 1;
   }
   hillDraw(y0, y1);
@@ -6118,13 +6125,16 @@ document.getElementById("dStart").addEventListener("click", () => {
 
 // ---------- Spieltempo ----------
 function tempoOf(p) { const v = p && +p.tempo; return v === 0.75 || v === 0.5 ? v : 1; }
-function saveTempoSel() { try { localStorage.setItem("gf-tempo", JSON.stringify([document.getElementById("t1").value, document.getElementById("t2").value])); } catch {} document.getElementById("dTempo").value = document.getElementById("t1").value; }
+function saveTempoSel() { try { localStorage.setItem("gf-tempo", JSON.stringify([document.getElementById("t1").value, document.getElementById("t2").value])); } catch {} document.getElementById("dTempo").value = document.getElementById("t1").value; tempoSegs(); }
+// Tempo-Knöpfe im Startfenster: zeigen und setzen die (unsichtbaren) Auswahlfelder t1 und t2
+function tempoSegs() { for (const g of document.querySelectorAll(".tseg")) for (const b of g.children) b.setAttribute("aria-pressed", String(b.dataset.v === document.getElementById(g.dataset.t).value)); }
+for (const b of document.querySelectorAll(".tseg button")) b.addEventListener("click", () => { document.getElementById(b.parentNode.dataset.t).value = b.dataset.v; saveTempoSel(); });
 (() => {
   let a = null; try { a = JSON.parse(localStorage.getItem("gf-tempo") || "null"); } catch {}
   const ok = v => ["1", "0.75", "0.5"].includes(v);
   document.getElementById("t1").value = a && ok(a[0]) ? a[0] : opts.tempo;
   document.getElementById("t2").value = a && ok(a[1]) ? a[1] : opts.tempo;
-  document.getElementById("dTempo").value = document.getElementById("t1").value;
+  document.getElementById("dTempo").value = document.getElementById("t1").value; tempoSegs();
 })();
 
 // ---------- Mein echtes Auto (Foto) ----------
@@ -10086,7 +10096,7 @@ void main(){
       { vec2 pq = vec2(floor((d + 34.) / 17.), floor(P.y / 64.)); float pa = step(.93, hs(pq)) * smoothstep(33., 31., ad), pe = min(fract((d + 34.) / 17.) * 17., fract(P.y / 64.) * 64.); pe = min(pe, min(17. - fract((d + 34.) / 17.) * 17., 64. - fract(P.y / 64.) * 64.)); as *= mix(1., mix(.45, .80, smoothstep(.2, .7 + px, pe)), pa * smoothstep(600., 300., lod));
         float cr = abs(texture(uN, P / 130. + .2).r - .5 + (n2.b - .5) * .06); as *= mix(1., .55, smoothstep(.007 + px * .004, .002, cr) * smoothstep(.55, .7, n1.b) * near); }
       if (uToon > .5) as = lin(vec3(.345,.36,.385)) * (1. - .07 * smoothstep(7., 5., abs(ad - 13.)));
-      float li = smoothstep(1.5 + aw, 1.5 - aw, ad) * smoothstep(0., py * 2. / 28. + .02, .25 - abs(fract(P.y / 28.) - .5)); as = mix(as, vec3(.85,.83,.76), li * (.8 + .2 * n2.g)); as = mix(as, vec3(.8), smoothstep(1. + aw, 1. - aw, abs(ad - 30.5)) * .75);
+      float li = smoothstep(1.5 + aw, 1.5 - aw, ad) * smoothstep(0., py * 2. / 72. + .02, .2083 - abs(fract(P.y / 72.) - .5)); as = mix(as, vec3(.85,.83,.76), li * (.8 + .2 * n2.g)); as = mix(as, vec3(.8), smoothstep(1. + aw, 1. - aw, abs(ad - 30.5)) * .75);
       vec3 r = mix(k, as, rd); al = mix(al, r, e0); ro = mix(ro, mix(.55, .8, rd), e0); N = normalize(mix(N, vec3((n3.rb - .5) * .35 * near + vec2(rd < .5 ? sign(d) * (ad - 35.7) * .18 : 0., 0.), 1.), e0)); ao = mix(1., .82, smoothstep(3., 0., abs(ad - 33.5)) * .8); }
     // Start- und Ziellinie
     for (int k = 0; k < 2; k++) { float y0 = k == 0 ? 92. : uFinish; if (y0 < 0.) continue; float q = P.y - y0; float in1 = step(0., q) * step(q, 16.) * (k == 0 ? step(ad, 33.5) : 1.); if (in1 > 0.) al = mix(al, mod(floor((P.x - 210.) / 8.5) + floor(q / 8.), 2.) < .5 ? vec3(.85) : vec3(.02), .93); }
@@ -11354,6 +11364,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 93, i: "🐢", t: "Wähle dein Tempo", d: "Zu schnell? Im Startfenster gibt es jetzt große Knöpfe: Normal, Gemütlich oder Schnecke. Bei „Gemütlich“ hast du mehr Zeit zum Lenken. Und die weißen Striche auf der Straße sind länger, das ist ruhiger für die Augen." },
   { v: 92, i: "🏎️", t: "Garage in 3D", d: "Deine Autos stehen jetzt in 3D auf einer Drehbühne. Dreh sie mit dem Finger und blättere mit den Pfeilen. Räder, Motor, Spoiler, Ausbau, Lack und Sticker siehst du direkt am Auto." },
   { v: 86, i: "🔧", t: "Werkzeugkiste mit Stufen und Sets", d: "Doppelte Teile machen deine Teile jetzt stärker, bis Stufe 5! Drei passende Teile am selben Auto ergeben ein Set mit Spezialkraft, zum Beispiel eine Rakete zum Zünden. Alle Teile sind neu abgestimmt, und die Geschwindigkeits-Stufen bringen mehr. Als Geschenk sind alle Teile, die du schon hast, gleich Stufe 2." },
   { v: 85, i: "🎬", t: "Wiederholungen wie im Kino", d: "Die Kamera fliegt jetzt in einem Zug um dein Auto herum: vom Gummiband über die Sprünge bis ins Ziel. Auch der Highlight-Film im Grand Prix ist neu." },
