@@ -736,7 +736,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v95</p>
+          <p class="game-ver" id="gameVer">v96</p>
         </div>
       </div>
 
@@ -3109,7 +3109,7 @@ function showOv(id) {
   for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
   if (id === "ovGarage") renderGarage(); else if (id === "ovTune") renderTune();
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
-  document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit";
+  document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit" || id === "ovGPEnd" || id === "ovTourEnd"; // bei der Siegerehrung würde die Anzeige die Überschrift verdecken
   document.getElementById("edTop").hidden = document.getElementById("edTools").hidden = !(game.state === "edit" && !id);
   if (game.state === "menu" || game.state === "setup") setMusic("menu");
 }
@@ -3682,6 +3682,7 @@ function drawCoin(cn) {
 }
 function draw() {
   if (garScreen() && !g3.bad && garDraw()) return;
+  if (sg && sgDraw()) return;
   if (game.state === "edit") { drawEditor(); return; }
   { const g = g3On(); if (g !== g3.was) { g3.was = g; resize(); } if (g && g3Draw()) { drawSteerHint(); drawTutorial(); drawTimer(); return; } }
   if (opts.cam === "chase") { drawChase(); drawSteerHint(); drawTutorial(); drawTimer(); return; }
@@ -8829,15 +8830,14 @@ function tourCeremony(v) {
     saveGarage(); updateCoinUI(); tourBadge();
   } else add("Die Preise hast du schon bekommen.");
   showOv("ovTourEnd"); document.getElementById("teBack").focus({ preventScroll: true });
-  if (myPl < 3) fanfare(); else jingle(false);
-  gpStartAnim(st, "teCv");
+  gpStartAnim(st, "teCv", () => { if (myPl < 3) fanfare(); else jingle(false); });
 }
 document.getElementById("teBack").addEventListener("click", () => { gpStopAnim(); if (tour.v) tourOpenD(tour.v.id, true); else tourOpen(); });
 document.getElementById("teMenu").addEventListener("click", goMenu);
 
 // Siegerehrung
-let gpAnim = null;
-function gpStopAnim() { if (gpAnim) { cancelAnimationFrame(gpAnim.raf); gpAnim = null; } }
+let gpAnim = null, sg = null; // sg: Siegerehrung in 3D, siehe SIEGER3D0
+function gpStopAnim() { sg = null; if (gpAnim) { cancelAnimationFrame(gpAnim.raf); gpAnim = null; } }
 function gpCeremony() {
   const G = game.gp, st = gpStand(), w = WORLDS.find(x => x.id === G.w), cl = GP_CLS[G.cls];
   const myPl = st.findIndex(r => r.me);
@@ -8863,11 +8863,13 @@ function gpCeremony() {
   document.getElementById("gpFilm").hidden = !(G.clips && G.clips.length);
   document.getElementById("gpSave").hidden = !rpVideo; document.getElementById("gpMsg").hidden = true;
   showOv("ovGPEnd"); document.getElementById("gpAgain").focus({ preventScroll: true });
-  if (myPl < 3) fanfare(); else jingle(false);
-  G.st = st; gpStartAnim(st);
+  G.st = st; gpStartAnim(st, "gpCv", () => { if (myPl < 3) fanfare(); else jingle(false); });
 }
-function gpStartAnim(st, cid) {
+// snd: Musik zur Siegerehrung. In 3D spielt sie, wenn der Sieger landet
+function gpStartAnim(st, cid, snd) {
   gpStopAnim();
+  if (garOk()) { sgStart(st, cid || "gpCv", snd); return; }
+  if (snd) snd();
   const cvs = document.getElementById(cid || "gpCv"), g = cvs.getContext("2d"), Wc = 360, Hc = 200, dp = Math.min(2, window.devicePixelRatio || 1);
   cvs.width = Wc * dp; cvs.height = Hc * dp;
   const spots = [{ x: 180, top: 100 }, { x: 95, top: 128 }, { x: 265, top: 146 }, { x: 322, top: 178 }];
@@ -11343,13 +11345,15 @@ function garModels(mk) {
 // Ein Bild der Bühne zeichnen. cars: [{ look, yaw, x, o }], F: { hw = halbe Breite im Bild, room, el = Blickwinkel, z = Blickhöhe }
 function garRender(w, h, cars, F) {
   const G = g3.G, gl = G.gl, now = performance.now(), t = now / 1000 % 3600; if (G.c.width !== w || G.c.height !== h) { G.c.width = w; G.c.height = h; }
-  const add = g3Add(G), spr = [], root = mMul(mT(0, 0, GAR_Z), mS(GAR_S)), as = w / h, el = F.el, D = 250, f = D * as / (F.hw * GAR_S), ce = Math.cos(el), se = Math.sin(el), tg = [0, 0, GAR_Z + F.z * GAR_S], C = [0, -D * ce, tg[2] + D * se], R = [1, 0, 0], U = [0, se, ce], Fw = [0, ce, -se], near = 20, far = 900;
-  const bill = (x, y, z, r, c, a) => spr.push([x, y, z, R[0] * r * GAR_S, 0, 0, 0, U[1] * r * GAR_S, U[2] * r * GAR_S, c[0], c[1], c[2], a]);
-  for (const c of cars) { g3.carP = [c.x * GAR_S, 0, GAR_Z]; g3Decal(G, c.look); g3Car(add, c.look, mMul(root, mT(c.x, 0, (F.room ? 1.6 : 0) + (c.z || 0)), mRz(c.yaw), mS(c.s || 1)), { t, bill, ...c.o }); spr.unshift([c.x * GAR_S, 0, GAR_Z + (F.room ? 1.75 : 0.05) * GAR_S, 12 * GAR_S * Math.cos(c.yaw), 12 * GAR_S * Math.sin(c.yaw), 0, -17 * GAR_S * Math.sin(c.yaw), 17 * GAR_S * Math.cos(c.yaw), 0, 0.05, 0.05, 0.1, 0.5]); }
+  const add = g3Add(G), spr = [], root = mMul(mT(0, 0, GAR_Z), mS(GAR_S)), as = w / h, el = F.el, D = F.D || 250, f = D * as / (F.hw * GAR_S), ce = Math.cos(el), se = Math.sin(el), ca = Math.cos(F.az || 0), sa = Math.sin(F.az || 0), tg = [(F.x || 0) * GAR_S, (F.y || 0) * GAR_S, GAR_Z + F.z * GAR_S], C = [tg[0] + D * ce * sa, tg[1] - D * ce * ca, tg[2] + D * se], R = [ca, sa, 0], U = [-sa * se, ca * se, ce], Fw = [-sa * ce, ca * ce, -se], near = 20, far = F.far || 900;
+  const bill = (x, y, z, r, c, a) => spr.push([x, y, z, ...R.map(v => v * r * GAR_S), ...U.map(v => v * r * GAR_S), c[0], c[1], c[2], a]);
+  g3.carP = [0, -9999, 0]; // Aufkleber-Bild nur, wenn ein einzelnes Auto gezeigt wird
+  for (const c of cars) { if (!F.add) { g3.carP = [c.x * GAR_S, 0, GAR_Z]; g3Decal(G, c.look); } g3Car(add, c.look, mMul(root, mT(c.x, c.y || 0, (F.room ? 1.6 : 0) + (c.z || 0)), mRz(c.yaw), mS(c.s || 1)), { t, bill, ...c.o }); spr.unshift([c.x * GAR_S, (c.y || 0) * GAR_S, GAR_Z + (c.sh || (F.room ? 1.75 : 0.05)) * GAR_S, 12 * GAR_S * Math.cos(c.yaw), 12 * GAR_S * Math.sin(c.yaw), 0, -17 * GAR_S * Math.sin(c.yaw), 17 * GAR_S * Math.cos(c.yaw), 0, 0.05, 0.05, 0.1, 0.5]); }
   if (F.room) { add("gar_room", root); add("gar_disc", m4(root, mRz(cars[0].yaw))); }
+  if (F.add) F.add(add, root, bill);
   for (const p of F.fx || []) bill(...p);
   const V = m4(new Float32Array([R[0], U[0], -Fw[0], 0, R[1], U[1], -Fw[1], 0, R[2], U[2], -Fw[2], 0, 0, 0, 0, 1]), mT(-C[0], -C[1], -C[2])), VP = m4(new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), V);
-  const sun = v3n([-0.5, -0.62, 0.82]), sr = v3n(v3x([0, 0, 1], sun)), su = v3x(sun, sr), E = F.room ? 125 : 60, SM = m4(new Float32Array([sr[0] / E, su[0] / E, -sun[0] / 700, 0, sr[1] / E, su[1] / E, -sun[1] / 700, 0, sr[2] / E, su[2] / E, -sun[2] / 700, 0, 0, 0, 0, 1]), mT(0, 0, -GAR_Z));
+  const sun = v3n([-0.5, -0.62, 0.82]), sr = v3n(v3x([0, 0, 1], sun)), su = v3x(sun, sr), E = F.E || (F.room ? 125 : 60), SM = m4(new Float32Array([sr[0] / E, su[0] / E, -sun[0] / 700, 0, sr[1] / E, su[1] / E, -sun[1] / 700, 0, sr[2] / E, su[2] / E, -sun[2] / 700, 0, 0, 0, 0, 1]), mT(0, 0, -GAR_Z));
   const Ms = Object.values(G.mesh); for (const m of Ms) { m.a = m.q.length / 20; m.b = m.qa.length / 20; if (m.a + m.b) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.q.concat(m.qa)), gl.DYNAMIC_DRAW); } m.q = []; m.qa = []; }
   if (!G.flat) { G.flat = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([165, 128, 128, 255])); } // drinnen gibt es keine Wolkenschatten
   gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.flat);
@@ -11362,7 +11366,7 @@ function garRender(w, h, cars, F) {
   if (spr.length) { const d = new Float32Array(spr.length * 13); spr.forEach((a, i) => d.set(a, i * 13)); use(G.P.spr); gl.bindVertexArray(G.vs); gl.bindBuffer(gl.ARRAY_BUFFER, G.sb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spr.length); }
   use(G.P.main); for (const m of Ms) if (m.b) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); }
   gl.bindVertexArray(null); gl.depthMask(true); G.cz = C[2]; G.ht = [0, U[2] / f, Fw[2]];
-  const to = g3.toon; g3.toon = 1; g3.show = 1; if (G.hdr) g3Post(G, w, h, f, as, near, far, 0, t); g3.toon = to; g3.show = 0;
+  const to = g3.toon; g3.toon = 1; g3.show = 1; if (G.hdr) g3Post(G, w, h, f, as, near, far, 0, t); g3.toon = to; g3.show = 0; return VP;
 }
 const garLook = id => dress(carById(id)), garExtra = id => garage.owned.includes(id) ? { up: upsOf(id), lv: partLevel } : {};
 function garKey(id) { const c = garLook(id), P = c.parts || {}, im = id === "mycar" ? myImg : id === "echt" ? echtImg : null; return [id, c.body, c.sticker, P.w, P.e, P.s, Object.values(P).map(partLevel), garage.owned.includes(id) ? upsOf(id) : "", im ? im.src.length : 0].join(); }
@@ -11418,6 +11422,114 @@ for (const ev of ["pointerup", "pointercancel"]) garCv.addEventListener(ev, () =
 for (const b of document.querySelectorAll("[data-gar]")) b.addEventListener("click", () => garStep(+b.dataset.gar));
 window.addEventListener("keydown", e => { if (!garScreen() || g3.bad || !["ArrowLeft", "ArrowRight"].includes(e.key) || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName)) return; e.preventDefault(); garStep(e.key === "ArrowLeft" ? -1 : 1); });
 /*GARAGE3D1*/
+/*SIEGER3D0*/
+// ======================= 3D-Siegerehrung =======================
+// Grand Prix und Turnier: Die Autos springen nacheinander aufs Treppchen, der Sieger zuletzt, dann gibt es Pokal und Konfetti.
+// Zeichnet mit garRender() in das Bild des Fensters. Beim alten Look und ohne WebGL2 bleibt die gezeichnete Siegerehrung (gpStartAnim).
+const SG_H = [30, 23, 17, 0], SG_P = [[0, 0], [-37, 0], [37, 0], [71, -24]], SG_AT = [6.1, 3.5, 1.9, 0.5], SG_FLY = 1.25, SG_WIN = SG_AT[0] + SG_FLY, SG_END = SG_WIN + 1.6; // Höhe, Platz und Start je Rang, Flugdauer
+const SG_COL = ["#e0402f", "#ffd23f", "#2c6cd6", "#3cb043", "#ff7ac0", "#ffffff"];
+function sgModels(mk) {
+  // Himmel mit Verlauf, Wolken und Hügel
+  mk("sg_sky", b => {
+    const Z = [[-60, "#8fc4e4"], [10, "#8fc4e4"], [70, "#62a8dc"], [170, "#2f80cc"], [420, "#1c62b4"]], n = 40, N = [0, 0, -1]; b.mat("#ffffff", 1, 0, { glow: 0.55 });
+    for (let j = 0; j < Z.length - 1; j++) for (let i = 0; i < n; i++) { const P = (k, [z, c]) => b.v([Math.cos(k / n * 6.2832) * 400, Math.sin(k / n * 6.2832) * 400, z], N, [...hex3(c), 0]); b.q(P(i, Z[j]), P(i + 1, Z[j]), P(i + 1, Z[j + 1]), P(i, Z[j + 1])); }
+  });
+  mk("sg_cloud", b => { b.mat("#ffffff", 1, 0, { glow: 0.25 }); for (const [x, z, r] of [[-22, 0, 10], [-8, 6, 15], [10, 4, 13], [24, 0, 9], [0, -3, 12]]) b.sph(x, 0, z, r, r * 0.6, r * 0.85, 16); });
+  mk("sg_hill", b => { b.mat("#ffffff", 1, 0, { tint: true }).sph(0, 0, 0, 90, 40, 46, 30); });
+  // Platz: Boden in der Farbe der Welt, Zielmuster, roter Teppich
+  mk("sg_ground", b => { b.mat("#ffffff", 0.95, 0, { tint: true }).cyl(400, 400, -2, 0, 48); });
+  mk("sg_plaza", b => {
+    const K = g3PK(b), ring = (r0, r1, n, z, c) => { for (let k = 0; k < n; k++) { const P = (r, q) => [Math.cos(q / n * 6.2832) * r, Math.sin(q / n * 6.2832) * r, z]; K.C(c(k), 0.8).quad(P(r0, k), P(r1, k), P(r1, k + 1), P(r0, k + 1), [0, 0, 1]); } };
+    K.C("#d9dde2", 0.8).cyl(84, 84, 0, 0.5, 64); ring(74, 78, 72, 0.6, k => k % 2 ? "#f6f6f2" : "#24272c"); ring(78, 82, 72, 0.6, k => k % 2 ? "#24272c" : "#f6f6f2");
+    K.C("#f0c04a", 0.7).box(0, -60, 0.9, 34, 84, 1, 0.3); K.C("#cf2f2a", 0.9).box(0, -60, 1.1, 30, 84, 1.2, 0.3);
+  });
+  // Treppchen in Gold, Silber und Bronze
+  mk("sg_podium", b => {
+    const K = g3PK(b), N = [[[-1.9, 2.2], [0.5, 4.4], [0.5, -4.4]], [[-2.5, 2.3], [-1.7, 4], [0, 4.5], [1.9, 3.8], [2.3, 2.1], [1.4, 0.2], [-2.5, -4.4], [2.7, -4.4]], [[-2.4, 3.8], [0, 4.5], [2, 3.5], [2, 1.5], [-0.3, 0.3], [2.3, -1.1], [2.4, -3.1], [0.4, -4.5], [-2.5, -3.8]]];
+    [["#ffc928", "#e09a10"], ["#cfd8e2", "#9aa7b5"], ["#e08c4a", "#b0602a"]].forEach(([c, d], i) => {
+      const x = SG_P[i][0], h = SG_H[i]; K.C(d, 0.5).box(x, 0, 1.6, 39, 39, 3.2, 0.8); K.C(c, 0.4).box(x, 0, h / 2, 36, 36, h, 1.2); K.C(d, 0.5).box(x, 0, h - 2, 37.4, 37.4, 2, 0.7); K.C("#cf2f2a", 0.9).box(x, 0, h - 0.1, 33, 33, 0.9, 0.4);
+      const z = [20, 13.4, 9.2][i], k = [1.15, 1, 0.78][i]; K.C("#ffffff", 0.5).at(mMul(mT(x, -17.6, z), mRx(Math.PI / 2))).cyl(6.6 * k, 6.6 * k, 0, 1.2, 32); K.C(d, 0.5).tube(Array.from({ length: 32 }, (_, q) => [Math.cos(q / 32 * 6.2832) * 6.6 * k, Math.sin(q / 32 * 6.2832) * 6.6 * k, 1]), 0.6, 6, true); b.at(null);
+      K.C("#2a2d33", 0.5); const P = N[i].map(([a, e]) => [x + a * k, -19.2, z + e * k * 0.9]); b.tube(P, 0.85 * k, 8); for (const p of P) b.sph(p[0], p[1], p[2], 0.85 * k, 0.85 * k, 0.85 * k, 8);
+    });
+  });
+  // Tribüne im Halbkreis und Wimpel darüber
+  mk("sg_stand", b => {
+    const K = g3PK(b), A0 = 0.1, A1 = Math.PI - 0.1, n = 36;
+    for (let t = 0; t < 3; t++) { const r0 = 74 + t * 16, r1 = 90 + t * 16, z = 9 + t * 11; for (let k = 0; k < n; k++) { const P = (r, q, h) => { const a = A0 + (A1 - A0) * q / n; return [Math.cos(a) * r, Math.sin(a) * r, h]; }, m = A0 + (A1 - A0) * (k + 0.5) / n; K.C(k % 2 ? "#f4f1e8" : "#3f7fd0", 0.7).quad(P(r0, k, 0), P(r0, k + 1, 0), P(r0, k + 1, z), P(r0, k, z), [-Math.cos(m), -Math.sin(m), 0]); K.C("#c98f55", 0.8).quad(P(r0, k, z), P(r1, k, z), P(r1, k + 1, z), P(r0, k + 1, z), [0, 0, 1]); } }
+    for (const a of [0.1, 0.72, 1.3, 1.84, 2.42, 3.04]) { const x = Math.cos(a) * 124, y = Math.sin(a) * 124; K.C("#f4f1e8", 0.5).at(mT(x, y, 0)).cyl(1.5, 1.2, 0, 76, 10).sph(0, 0, 77, 2.6); b.at(null); }
+    const L = [0.1, 0.72, 1.3, 1.84, 2.42, 3.04].map(a => [Math.cos(a) * 124, Math.sin(a) * 124]); for (let i = 0; i < 5; i++) { const [p, q] = [L[i], L[i + 1]], at = u => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, 74 - 30 * u * (1 - u)]; K.C("#4a4f57", 0.6).tube(Array.from({ length: 9 }, (_, k) => at(k / 8)), 0.35, 5); for (let k = 0; k < 7; k++) { const a = at((k + 0.15) / 7), e = at((k + 0.85) / 7), m = at((k + 0.5) / 7); K.C(SG_COL[(k + i) % 5], 0.6).quad(a, e, [m[0], m[1], m[2] - 8], [m[0], m[1], m[2] - 8], v3n([-m[0], -m[1], 20])); } }
+  });
+  mk("sg_cup", b => { const K = g3PK(b); K.C("#7a4a26", 0.5).cyl(4.2, 3.8, 0, 3, 24); K.C("#ffc21a", 0.2).lathe([[0, 3], [3, 3], [2.6, 4], [1, 5], [0.9, 7.6], [2.6, 9], [4.8, 12], [5.6, 17], [5.9, 17], [5.9, 18], [5, 18], [4.2, 13], [0, 10.5]], 28); for (const s of [-1, 1]) b.tube([[s * 5.2, 0, 16.4], [s * 7.6, 0, 16.6], [s * 8.4, 0, 14.4], [s * 7, 0, 11.6], [s * 4, 0, 10.6]], 0.75, 8); K.C("#fff6c8", 0.3).at(mMul(mT(0, -4.5, 14.2), mRx(Math.PI / 2 - 0.16))).ext(Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 1.1 : 2.5; return [Math.cos(a) * r, Math.sin(a) * r]; }), 0, 1.3); b.at(null); });
+  mk("sg_conf", b => { b.mat("#ffffff", 0.7, 0, { tint: true, glow: 0.6 }).quad([-0.9, -0.6, 0], [0.9, -0.6, 0], [0.9, 0.6, 0], [-0.9, 0.6, 0], [0, 0, 1]); });
+  mk("sg_bal", b => { b.mat("#ffffff", 0.16, 0, { tint: true }).sph(0, 0, 0, 5, 5, 6, 18).cyl(0.4, 1.2, -7.2, -5.8, 10); b.mat("#f4f1e8", 0.6).tube([[0, 0, -7], [0.8, 0, -12], [-0.4, 0, -17], [0.4, 0, -22]], 0.18, 5); });
+}
+function sgStart(st, cid, snd) {
+  const G = game.gp, lv = cid === "gpCv" && G ? G.races[G.races.length - 1] : "1-1", gr = (THEMES[lv] || THEMES["1-1"]).ground, R = rng(77);
+  const fan = ["doll", "doll", "bunny", "doll", "teddy", "duck", "hen"], crowd = [];
+  for (let t = 0; t < 3; t++) { const n = 15 + t * 3; for (let k = 0; k < n; k++) { const a = 0.24 + (Math.PI - 0.48) * (k + 0.5 + (R() - 0.5) * 0.3) / n, r = 82 + t * 16; crowd.push({ m: fan[Math.floor(R() * fan.length)], x: Math.cos(a) * r, y: Math.sin(a) * r, z: 9 + t * 11, a: a - Math.PI / 2, p: R() * 6.28, v: 3.5 + R() * 2, c: hex3(SG_COL[Math.floor(R() * 6)]) }); } }
+  sg = { st, snd, cv: document.getElementById(cid), t: 0, last: 0, q: 1, ft: 16, n: 0, gr: hex3(/^#[0-9a-f]{6}$/i.test(gr) ? gr : "#62a24f"), crowd, conf: [], puff: [], seen: [0, 0, 0, 0], won: false, drum: false, joy: 0, cam: null, cv0: null, lab: [] };
+}
+function sgSnd(k) { // kleine Geräusche: Trommelwirbel und Landung
+  const a = sfxA(); if (!a) return; const t = a.currentTime;
+  if (k === "drum") for (let i = 0; i < 26; i++) noiseHit(a, t + i * 0.05, 0.07, "bandpass", 190 + (i & 1) * 40, 1.2, 0.05 + i * 0.006); else { noiseHit(a, t, 0.14, "lowpass", 420, 0.8, 0.22); tone(a, t, "sine", 170, 70, 0.2, 0.16); }
+}
+function sgBurst(n) { // Konfettikanonen links und rechts
+  if (!sg) return; const low = opts.fx === "low" ? 0.3 : 1; for (let i = 0; i < n * low; i++) { const s = i & 1 ? 1 : -1; sg.conf.push({ x: s * 52, y: -24, z: 2, vx: -s * (8 + Math.random() * 46), vy: (Math.random() - 0.3) * 30, vz: 62 + Math.random() * 62, a: Math.random() * 6, b: Math.random() * 6, w: 3 + Math.random() * 6, c: hex3(SG_COL[i % 6]) }); } if (sg.conf.length > 240) sg.conf.splice(0, sg.conf.length - 240); sg.joy = 1;
+}
+function sgTap() { if (!sg) return; if (sg.t < SG_WIN) { sg.t = SG_WIN; sg.seen = [1, 1, 1, 1]; sg.drum = true; } else if (sg.won) { sgBurst(70); sgSnd("hop"); } }
+for (const id of ["gpCv", "teCv"]) document.getElementById(id).addEventListener("click", sgTap);
+// Wo ein Auto gerade ist: erst auf dem Platz anfahren, dann im Bogen aufs Treppchen
+function sgCar(r, t) {
+  const e = sg.st[r], k = (t - SG_AT[r]) / SG_FLY; if (!e || k <= 0) return null;
+  const [x, y] = SG_P[r], h = SG_H[r], s = r === 3 || r === 2 ? 1 : -1, sc = Math.min(1, 19 / garHalf(e.look.id)), end = Math.PI + s * -0.5, drive = Math.PI / 2 * s + (s < 0 ? 2 * Math.PI : 0), o = { ...(e.me ? garExtra(e.look.id) : {}), still: 1, steer: 0, spin: 0 }; let px = x, py = y, pz = h, yaw = end, sh = h + 0.45;
+  if (k < 1) {
+    const g = 0.42, x0 = x + s * 82, xm = x + s * 30, ym = r === 3 ? y : -40; o.spin = k * 22;
+    if (k < g) { const u = k / g; px = x0 + (xm - x0) * u; py = ym; pz = 0.6; yaw = drive; sh = 0.75; o.nick = 0.03; }
+    else { const u = (k - g) / (1 - g), q = sstep(u), up = r === 3 ? 7 : 16 + (r === 0 ? 10 : 0); px = xm + (x - xm) * u; py = ym + (y - ym) * u; pz = 0.6 + (h - 0.6) * u + Math.sin(u * Math.PI) * up; yaw = drive + (end - drive) * q + (r === 0 ? -6.2832 * q : 0); o.nick = Math.cos(u * Math.PI) * 0.35; sh = Math.abs(px - x) < 18 && py > -18 ? h + 0.45 : 0.75; }
+  } else {
+    const l = t - SG_AT[r] - SG_FLY, sq = Math.exp(-l * 5) * Math.sin(l * 16); o.bz = -Math.abs(sq) * 1.3; o.roll = Math.sin(t * 2.3 + r) * 0.02; yaw += Math.sin(t * 1.6 + r * 1.9) * 0.14; o.steer = Math.sin(t * 1.6 + r) * 0.5; pz += 0.45;
+    if (r === 0 && t > SG_END) { pz += Math.abs(Math.sin((t - SG_END) * 4)) * 4; o.nick = Math.sin((t - SG_END) * 8) * 0.06; }
+  }
+  return { look: e.look, x: px, y: py, z: pz, yaw, s: sc, sh, o };
+}
+function sgDraw() {
+  const S = sg, box = S.cv, now = performance.now(), dt = S.last ? Math.min(0.05, (now - S.last) / 1000) : 0; S.last = now;
+  if (document.getElementById("ovGPEnd").hidden && document.getElementById("ovTourEnd").hidden) { sg = null; return false; }
+  if (g3.G && g3.G.gl.isContextLost()) g3.G = null; if (!garOk()) { const c = S.cv.id; sg = null; gpStartAnim(S.st, c, S.won ? null : S.snd); return true; }
+  const G = g3.G; if (!G.make.sg_sky) sgModels((k, f) => { G.make[k] = f; });
+  const low = opts.fx === "low", cw = box.clientWidth || 320, ch = Math.round(cw / 1.38), pr = Math.min(window.devicePixelRatio || 1, 2) * (g3.fix ? 1 : S.q), w = Math.round(cw * pr), h = Math.round(ch * pr); S.n++; S.t += dt; const t = S.t;
+  S.ft += (Math.min(80, dt * 1000) - S.ft) * 0.05; if (S.n - (S.qn || 20) > 60 && S.ft > 28 && S.q > 0.55) { S.q *= 0.84; S.qn = S.n; }
+  if (box.width !== w || box.height !== h) { box.width = w; box.height = h; }
+  const cars = []; for (let r = 3; r >= 0; r--) { const c = sgCar(r, t); if (!c) continue; cars.push(c); if (!S.seen[r] && t >= SG_AT[r] + SG_FLY) { S.seen[r] = 1; sgSnd("hop"); S.joy = Math.max(S.joy, 0.6); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; S.puff.push({ x: SG_P[r][0] + Math.cos(a) * 9, y: SG_P[r][1] + Math.sin(a) * 9, z: SG_H[r] + 1.5, vx: Math.cos(a) * 15, vy: Math.sin(a) * 15, l: 1 }); } } }
+  if (!S.drum && t > SG_AT[0] - 1.2) { S.drum = true; sgSnd("drum"); }
+  if (!S.won && t >= SG_WIN) { S.won = true; S.seen[0] = 1; sgBurst(130); if (S.snd) S.snd(); S.snd = null; }
+  // Konfetti: Kanonen, danach leichter Regen
+  if (S.won && S.conf.length < (low ? 24 : 110) && Math.random() < 0.7) S.conf.push({ x: (Math.random() - 0.5) * 150, y: (Math.random() - 0.5) * 70, z: 95, vx: 0, vy: 0, vz: -14, a: Math.random() * 6, b: Math.random() * 6, w: 3 + Math.random() * 5, c: hex3(SG_COL[Math.floor(Math.random() * 6)]) });
+  for (const p of S.conf) { const d = Math.exp(-1.3 * dt); p.vx *= d; p.vy *= d; p.vz = p.vz * d - 26 * dt; p.x += (p.vx + Math.sin(p.a) * 5) * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.a += p.w * dt; p.b += p.w * 0.7 * dt; } S.conf = S.conf.filter(p => p.z > 1);
+  for (const p of S.puff) { p.l -= dt * 1.9; p.x += p.vx * dt; p.y += p.vy * dt; p.z += 4 * dt; } S.puff = S.puff.filter(p => p.l > 0); S.joy = Math.max(S.won ? 0.45 : 0.12, S.joy - dt * 0.35);
+  // Kamera: federt von Auto zu Auto und fährt am Ende zurück. x, y, z, Drehung, Blickwinkel, halbe Breite
+  const sw = low ? 0 : Math.sin((t - SG_WIN) * 0.35), shot = t < 1.9 ? [60, -18, 12, -0.3, 0.2, 40] : t < 3.5 ? [38, -6, 20, -0.22, 0.17, 36] : t < 5.1 ? [-36, -6, 25, 0.24, 0.17, 36] : t < SG_WIN + 0.9 ? [0, -4, 36, 0, 0.13, 34] : [15, 0, 31, sw * 0.2, 0.2, 78 + sw * 2];
+  if (!S.cam) { S.cam = shot.slice(); S.vel = shot.map(() => 0); } const om = 4.2; for (let i = 0; i < 6; i++) { S.vel[i] += (om * om * (shot[i] - S.cam[i]) - 2 * om * S.vel[i]) * dt; S.cam[i] += S.vel[i] * dt; }
+  const [cx, cy, cz, az, el, hw] = S.cam, top = S.top || (S.top = (() => { try { return g3Height(G, S.st[0].look.id).max(0, 0, 8); } catch { return 14; } })());
+  const VP = garRender(w, h, cars, { hw, el, az, x: cx, y: cy, z: cz, D: 300, far: 1300, E: 190, room: 0, add: (add, root, bill) => {
+    const A = (k, M, c) => add(k, m4(root, M), c), gr = S.gr, mix = k => gr.map(v => v * k); A("sg_sky", mT(0, 0, 0)); A("sg_ground", mT(0, 0, 0), [...gr, 1]); A("sg_plaza", mT(0, 0, 0)); A("sg_podium", mT(0, 0, 0)); A("sg_stand", mT(0, 0, 0));
+    for (const [x, y, s, k] of [[-190, 270, 1.3, 0.9], [-60, 310, 1.1, 0.78], [90, 300, 1.5, 0.86], [230, 240, 1.2, 0.95]]) A("sg_hill", mMul(mT(x, y, 0), mS(s)), [...mix(k), 1]);
+    for (const [x, z, s, v] of [[-150, 118, 1.2, 1.2], [10, 150, 1, 0.8], [140, 122, 1.35, 1]]) A("sg_cloud", mMul(mT(x + Math.sin(t * 0.05 * v) * 30, 300, z), mS(s)));
+    for (const c of S.crowd) { const j = Math.abs(Math.sin(t * c.v + c.p)) * S.joy * 5, face = c.m === "doll" || c.m === "teddy" ? 0 : Math.PI, k = { doll: 1.35, teddy: 5.4, bunny: 1.9, duck: 1.05, hen: 1.8 }[c.m]; if (G.make[c.m]) A(c.m, mMul(mT(c.x, c.y, c.z + j), mRz(c.a + face + Math.sin(t * 2 + c.p) * 0.15), mS(k)), [...c.c, 1]); }
+    for (const p of S.conf) A("sg_conf", mMul(mT(p.x, p.y, p.z), mRx(p.a), mRy(p.b)), [...p.c, 1]);
+    for (const p of S.puff) bill(p.x * GAR_S, p.y * GAR_S, GAR_Z + p.z * GAR_S, 4 * (1.5 - p.l), [1, 1, 1], p.l * 0.6);
+    if (t > SG_WIN) { const u = t - SG_WIN; for (let i = 0; i < 8; i++) { const q = u * (9 + i % 3 * 2) - i * 5; if (q > 0) A("sg_bal", mT((i & 1 ? 1 : -1) * (48 + i * 7) + Math.sin(t + i) * 3, 34 + i % 3 * 12, 12 + q % 150), [...hex3(SG_COL[i % 5]), 1]); }
+      const d = Math.min(1, u / 1.3), z = SG_H[0] + top + 9 + (1 - sstep(d)) * 60 + Math.sin(t * 2.4) * 1.2; A("sg_cup", mMul(mT(0, 0, z), mRz(t * 1.5), mS(0.95)));
+      for (let i = 0; i < 6; i++) { const a = t * 1.3 + i * 1.047, f = Math.max(0, Math.sin(t * 4 + i * 2.1)); bill(Math.cos(a) * 13 * GAR_S, Math.sin(a) * 13 * GAR_S, GAR_Z + (z + 9 + Math.sin(t * 1.7 + i) * 7) * GAR_S, 1.7 * f, [1.7, 1.5, 0.7], f); } }
+  } });
+  // Ins Bild übernehmen, Namen scharf darüber schreiben
+  const g = box.getContext("2d"); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(G.c, 0, 0, w, h); const px = w / cw; S.lab = [];
+  for (let r = 3; r >= 0; r--) { const e = S.st[r]; if (!e || !S.seen[r]) continue; const p = [SG_P[r][0], r === 3 ? SG_P[r][1] - 12 : -20, r === 3 ? -10 : 2.5].map((v, i) => v * GAR_S + (i === 2 ? GAR_Z : 0)), q = [0, 1, 3].map(i => VP[i] * p[0] + VP[4 + i] * p[1] + VP[8 + i] * p[2] + VP[12 + i]);
+    const fs = 11, tx = r === 3 ? "4. " + e.n : e.n; g.setTransform(px, 0, 0, px, 0, 0); g.font = "800 " + fs + "px Figtree, sans-serif"; const tw = Math.min(g.measureText(tx).width, 88), bw = tw + 12, x = Math.max(bw / 2 + 3, Math.min(cw - bw / 2 - 3, (q[0] / q[2] * 0.5 + 0.5) * cw)), y = Math.min(ch - 12, (0.5 - q[1] / q[2] * 0.5) * ch); if (Math.abs(q[0] / q[2]) > 1.15) continue;
+    g.fillStyle = e.me ? "#ffd23f" : "rgba(20,28,36,.82)"; g.beginPath(); g.roundRect(x - bw / 2, y - 9, bw, 18, 9); g.fill(); g.fillStyle = e.me ? "#1c2833" : "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(tx, x, y + 0.5, 88); S.lab.push([r, x - bw / 2, x + bw / 2, y]); }
+  return true;
+}
+/*SIEGER3D1*/
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -12014,6 +12126,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 96, i: "🏆", t: "Große Siegerehrung", d: "Nach dem Grand Prix und dem Turnier springen die Autos jetzt in 3D aufs Treppchen. Das Publikum jubelt, und der Sieger bekommt den goldenen Pokal. Tipp ins Bild, dann fliegt noch mehr Konfetti!" },
   { v: 95, i: "🎨", t: "Das ganze Spiel in Comic-3D", d: "Alle Strecken und Autos sind jetzt in 3D! Jede Welt hat viele neue Sachen am Rand zu entdecken, vom Tintenfisch bis zur Mondbasis. Du siehst die Strecke von oben. Die Ansicht von hinten und den früheren Look findest du in den Optionen." },
   { v: 94, i: "🎢", t: "Loopings leichter erwischen", d: "Die Einfahrt ist jetzt fast so breit wie die Straße: Fahr einfach in den orangen Trichter! Außerdem stehen die Loopings nicht mehr gleich hinter einer Schanze, du fliegst also nicht mehr darüber hinweg." },
   { v: 93, i: "🐢", t: "Wähle dein Tempo", d: "Zu schnell? Im Startfenster gibt es jetzt große Knöpfe: Normal, Gemütlich oder Schnecke. Bei „Gemütlich“ hast du mehr Zeit zum Lenken. Und die weißen Striche auf der Straße sind länger, das ist ruhiger für die Augen." },
