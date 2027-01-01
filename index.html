@@ -268,6 +268,35 @@ td.sum { font-weight: 800; }
 .coin { width: 13px; height: 13px; border-radius: 50%; display: inline-block; flex: none; background: radial-gradient(circle at 35% 35%, #fff3b0, #f5c518 45%, #c58f00); box-shadow: inset 0 0 0 1.5px #a87400; vertical-align: -2px; }
 .coins-line { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; color: var(--ink) !important; font-variant-numeric: tabular-nums; }
 .cars { display: grid; gap: 8px; }
+.gar-stage { position: relative; height: clamp(190px, 36vh, 320px); border-radius: 14px; overflow: hidden; background: #3d8ca3; box-shadow: inset 0 0 0 2px rgba(0,0,0,.15); }
+.gar-stage[hidden], .gar-strip[hidden], .gar-info[hidden], .cars[hidden] { display: none; }
+.card > #tuneStage { padding-right: 0; }
+#tuneStage { position: sticky; top: -6px; z-index: 2; height: clamp(150px, 29vh, 260px); }
+.gar-cv { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.gar-cv:active { cursor: grabbing; }
+.gar-nav { position: absolute; top: 50%; width: 46px; height: 56px; margin-top: -28px; border: 0; border-radius: 14px; background: rgba(20,28,36,.55); color: #fff; font: 800 34px/1 var(--body); padding: 0 0 6px; cursor: pointer; }
+.gar-nav.l { left: 8px; } .gar-nav.r { right: 8px; }
+.gar-nav:active { background: var(--accent); color: var(--accent-ink); }
+.gar-nav:focus-visible, .gar-strip button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.gar-num { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); background: rgba(20,28,36,.6); color: #fff; border-radius: 999px; padding: 3px 11px; font: 800 13px var(--body); }
+.gar-strip { position: relative; display: flex; gap: 8px; overflow-x: auto; padding: 4px; min-width: 0; scrollbar-width: none; overscroll-behavior-x: contain; }
+.gar-strip::-webkit-scrollbar { display: none; }
+.gar-strip button { flex: none; width: 80px; height: 60px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #3d8ca3; cursor: pointer; position: relative; }
+.gar-strip canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.gar-strip .on { box-shadow: 0 0 0 4px var(--accent); }
+.gar-strip .locked canvas { filter: grayscale(.75) brightness(.75); }
+.gar-strip .locked::after { content: "🔒"; position: absolute; right: 4px; bottom: 2px; font-size: 14px; }
+.gar-info { display: grid; gap: 10px; }
+.gar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+@media (max-height: 700px) { .gar-strip button { width: 64px; height: 48px; } }
+.gar-txt b { display: block; font: 400 22px var(--display); }
+.gar-txt small { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.35; margin-top: 3px; }
+.gar-txt .need { font-weight: 700; color: var(--ink); }
+.gar-ups { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 4px 14px; align-items: center; font: 600 13px var(--body); }
+.gar-info .gar-act { justify-self: stretch; justify-content: center; text-align: center; }
+.gar-info .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gar-info .buy { display: flex; gap: 6px; align-items: center; }
+.tune-head.no-pv { grid-template-columns: minmax(0, 1fr); }
 .carrow { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
 .carrow canvas { width: 48px; height: 64px; cursor: default; background: #62a24f; border-radius: 8px; }
 .carrow b { display: block; font-size: 15px; }
@@ -705,7 +734,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v91</p>
+          <p class="game-ver" id="gameVer">v92</p>
         </div>
       </div>
 
@@ -780,8 +809,10 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
 
       <div class="overlay" id="ovGarage" hidden>
         <div class="card wide">
-          <h2>Garage</h2>
-          <p class="coins-line"><span class="coin"></span><b id="garCoins">0</b>&nbsp;Münzen</p>
+          <div class="gar-head"><h2>Garage</h2><p class="coins-line"><span class="coin"></span><b id="garCoins">0</b>&nbsp;Münzen</p></div>
+          <div class="gar-stage" id="garStage" hidden><button class="gar-nav l" data-gar="-1" type="button" aria-label="Voriges Auto">‹</button><button class="gar-nav r" data-gar="1" type="button" aria-label="Nächstes Auto">›</button><span class="gar-num" id="garNum"></span></div>
+          <div class="gar-strip" id="garStrip" hidden></div>
+          <div class="gar-info" id="garInfo" hidden></div>
           <div class="sp-shop" id="spShop"></div>
           <div id="hornShop"></div>
           <p class="note">Das nächste Auto lässt sich erst freischalten, wenn das vorige in allen vier Kategorien voll ausgebaut ist. Jedes Auto kostet mehr als das vorige.</p>
@@ -793,6 +824,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
 
       <div class="overlay" id="ovTune" hidden>
         <div class="card wide">
+          <div class="gar-stage" id="tuneStage" hidden><button class="gar-nav l" data-gar="-1" type="button" aria-label="Voriges Auto">‹</button><button class="gar-nav r" data-gar="1" type="button" aria-label="Nächstes Auto">›</button></div>
           <div class="tune-head">
             <div id="tunePv"></div>
             <div><h2 id="tuneName">–</h2><p id="tunePerk"></p></div>
@@ -1941,13 +1973,13 @@ function updateCoinUI() {
 function buyCar(id) {
   const c = carById(id);
   if (garage.owned.includes(id) || garage.coins < c.price || !unlockState(c).ok) return;
-  garage.coins -= c.price; garage.owned.push(id); kaching();
+  garage.coins -= c.price; garage.owned.push(id); kaching(); gar.pop = 1;
   saveGarage(); renderGarage(); fillCarSelects(); updateCoinUI();
 }
 function buyUpgrade(id, k) {
   const u = [...upsOf(id)], lvl = u[k];
   if (!garage.owned.includes(id) || lvl >= UP_MAX || garage.coins < UP_COST[lvl]) return;
-  garage.coins -= UP_COST[lvl]; u[k] = lvl + 1; garage.up[id] = u; kaching();
+  garage.coins -= UP_COST[lvl]; u[k] = lvl + 1; garage.up[id] = u; kaching(); garFocus(["e", "ram", "w", "w"][k]);
   saveGarage(); renderTune(); updateCoinUI();
 }
 function carPreview(c, w, h) {
@@ -1965,9 +1997,10 @@ function coinBtn(label, cost, enabled, onClick) {
   return b;
 }
 function renderGarage() {
+  if (document.getElementById("ovGarage").hidden) return; // showOv() zeichnet beim Öffnen neu
   renderSpeed();
-  const list = document.getElementById("garList"); list.textContent = "";
-  for (const c of ALL_CARS) {
+  const list = document.getElementById("garList"); list.textContent = ""; const d3 = garMount(); let sel = null; if (d3) { garPut("garStage"); if (!ALL_CARS.some(c => c.id === gar.id)) gar.id = garage.owned.includes(savedCars[0]) ? savedCars[0] : "cabrio"; }
+  for (const c of ALL_CARS) { if (d3 && c.id !== gar.id) continue;
     const row = document.createElement("div"); row.className = "carrow";
     const own = garage.owned.includes(c.id);
     if (!own) row.classList.add("locked");
@@ -2000,15 +2033,17 @@ function renderGarage() {
       if (!us.ok) { const need = document.createElement("small"); need.className = "need"; need.textContent = "Gesperrt: " + us.why; info.append(need); act.title = us.why; }
       else if (act.disabled) act.title = "Noch " + (c.price - garage.coins) + " Münzen sammeln";
     }
-    row.append(carPreview(dress(c), 24, 32), info, act); list.append(row);
+    if (d3) sel = [info, act]; else { row.append(carPreview(dress(c), 24, 32), info, act); list.append(row); }
   }
+  if (d3) garRender3D(sel);
   renderHorns();
 }
 let tuneId = null;
 function openTune(id) { tuneId = id; renderTune(); showOv("ovTune"); document.getElementById("tuneBack").focus({ preventScroll: true }); }
 function renderTune() {
+  if (!tuneId || document.getElementById("ovTune").hidden) return;
   const c = dress(carById(tuneId)), u = upsOf(c.id);
-  const pv = document.getElementById("tunePv"); pv.textContent = ""; pv.append(carPreview(c, 30, 40));
+  const pv = document.getElementById("tunePv"); pv.textContent = ""; if (garMount()) { garPut("tuneStage"); if (gar.id !== c.id) { gar.id = c.id; gar.slide = 0; } } else pv.append(carPreview(c, 30, 40));
   document.getElementById("tuneName").textContent = c.name;
   document.getElementById("tunePerk").textContent = c.perk;
   const list = document.getElementById("tuneList"); list.textContent = "";
@@ -3050,6 +3085,7 @@ const OVS = ["ovSeason", "ovTeam", "ovHelp", "ovFb", "ovNews", "ovTour", "ovTour
 function showOv(id) {
   if (id === "ovResult") { const rb = document.getElementById("resBoard"); if (rb) rb.hidden = !!(game.gp || game.tour || game.season) || !(game.players.length > 1 || game.rounds > 1); }
   for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
+  if (id === "ovGarage") renderGarage(); else if (id === "ovTune") renderTune();
   if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
   document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit";
   document.getElementById("edTop").hidden = document.getElementById("edTools").hidden = !(game.state === "edit" && !id);
@@ -3617,6 +3653,7 @@ function drawCoin(cn) {
   else flipText(String(cn.val), cn.x, cn.y, `800 ${cn.val === 30 ? 11 : 9}px Figtree, sans-serif`, T.ink, "center");
 }
 function draw() {
+  if (garScreen() && !g3.bad && garDraw()) return;
   if (game.state === "edit") { drawEditor(); return; }
   { const g = g3On(); if (g !== g3.was) { g3.was = g; resize(); } if (g && g3Draw()) { drawSteerHint(); drawTutorial(); drawTimer(); return; } }
   if (opts.cam === "chase") { drawChase(); drawSteerHint(); drawTutorial(); drawTimer(); return; }
@@ -5946,7 +5983,7 @@ function renderSets(c, box) {
   for (const S of PART_SETS) {
     const ids = PART_SLOTS.map(([sl]) => S.p[sl]), have = ids.filter(id => garage.inv.includes(id)).length;
     const b = partBtn(c, null, false, S.e + " " + S.name + (on === S ? " ✓" : ""), S.desc + " " + ids.map(id => (garage.inv.includes(id) ? "" : "🔒 ") + partById(id).name).join(" + "), on === S);
-    if (have === 3) { b.disabled = false; b.addEventListener("click", () => { garage.parts[c.id] = Object.assign({}, S.p); saveGarage(); renderTune(); whoosh(); }); }
+    if (have === 3) { b.disabled = false; b.addEventListener("click", () => { garage.parts[c.id] = Object.assign({}, S.p); garFocus("e"); saveGarage(); renderTune(); whoosh(); }); }
     grid.append(b);
   }
   box.append(grid);
@@ -5957,7 +5994,7 @@ function partBtn(c, slot, id, name, desc, on) {
   if (id === false) { b.disabled = true; return b; }
   b.addEventListener("click", () => {
     const cur = Object.assign({}, garage.parts[c.id] || {});
-    if (id) cur[slot] = id; else delete cur[slot];
+    if (id) { cur[slot] = id; garFocus(id === "ram" ? "ram" : slot); } else delete cur[slot];
     if (Object.keys(cur).length) garage.parts[c.id] = cur; else delete garage.parts[c.id];
     saveGarage(); renderTune(); if (id) whoosh();
   });
@@ -9440,7 +9477,7 @@ function g3Why() { // leer = 3D wird gezeichnet, sonst der Grund dagegen
   if (!ADMIN.on || opts.g3d !== true) return "aus";
   if (g3.bad) return g3.bad;
   if (!course || course.lv !== G3_LV || course.custom || game.season || game.state === "edit") return "strecke";
-  if (game.players.length && !["menu", "setup"].includes(game.state) && carOf(curPlayer()).id !== G3_CAR) return "auto";
+  
   return "";
 }
 function g3On() { return !g3Why(); }
@@ -9534,7 +9571,7 @@ function g3Builder() {
 
 // ---------- Modelle ----------
 function g3Models() {
-  const M = {}, mk = (k, f) => { const b = g3Builder(); f(b); M[k] = b; }, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const M = {}, mk = (k, f) => { M[k] = f; }, sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const arc = (r, a0, a1, n, f) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return f(Math.cos(a) * r, Math.sin(a) * r); });
   const CHR = ["#dfe5ec", 0.14, 1], WY = [8.1, -7.9], WR = 2.75;
   // Das Cabrio: 14 breit, 26 lang, wie im Spiel
@@ -9575,9 +9612,18 @@ function g3Models() {
   mk("wheel", b => { // Achse = x
     b.at(mRy(Math.PI / 2)).mat("#1b1c1e", 0.85).lathe([[1.75, -1.05], [2.5, -1.05], [2.72, -0.75], [2.78, 0], [2.72, 0.75], [2.5, 1.05], [1.75, 1.05]], 30);
     b.mat("#f4f1e8", 0.6).lathe([[1.8, 1.0], [1.8, 1.1], [2.25, 1.1], [2.25, 1.0]].reverse(), 30).lathe([[2.25, -1.0], [2.25, -1.1], [1.8, -1.1], [1.8, -1.0]].reverse(), 30);
-    b.mat("#8f969e", 0.35, 1).cyl(1.78, 1.78, -0.7, 0.7, 24);
-    for (const s of [-1, 1]) { b.mat(...CHR).at(mMul(mRy(Math.PI / 2), mT(0, 0, s * 0.8))); for (let k = 0; k < 5; k++) { const T = b.T; b.at(m4(T, mRz(k * Math.PI * 2 / 5))).box(1.0, 0, 0, 1.5, 0.5, 0.3, 0.12).at(T); } b.tube(arc(1.72, 0, Math.PI * 2, 28, (c, q) => [c, q, 0]).slice(0, 28), 0.16, 6, true).sph(0, 0, s * 0.15, 0.55, 0.55, 0.35, 10); }
+    b.mat("#a4a8ae", 0.35, 1, { tint: true }).cyl(1.78, 1.78, -0.7, 0.7, 24);
+    for (const s of [-1, 1]) { b.mat("#ffffff", 0.14, 1, { tint: true }).at(mMul(mRy(Math.PI / 2), mT(0, 0, s * 0.8))); for (let k = 0; k < 5; k++) { const T = b.T; b.at(m4(T, mRz(k * Math.PI * 2 / 5))).box(1.0, 0, 0, 1.5, 0.5, 0.3, 0.12).at(T); } b.tube(arc(1.72, 0, Math.PI * 2, 28, (c, q) => [c, q, 0]).slice(0, 28), 0.16, 6, true).sph(0, 0, s * 0.15, 0.55, 0.55, 0.35, 10); }
   });
+  mk("wheelg", b => { // Achse = x
+    b.at(mRy(Math.PI / 2)).mat("#1b1c1e", 0.85).lathe([[1.75, -1.05], [2.5, -1.05], [2.72, -0.75], [2.78, 0], [2.72, 0.75], [2.5, 1.05], [1.75, 1.05]], 30);
+    b.mat("#f4f1e8", 0.6).lathe([[1.8, 1.0], [1.8, 1.1], [2.25, 1.1], [2.25, 1.0]].reverse(), 30).lathe([[2.25, -1.0], [2.25, -1.1], [1.8, -1.1], [1.8, -1.0]].reverse(), 30);
+    b.mat("#a4a8ae", 0.35, 1, { tint: true }).cyl(1.78, 1.78, -0.7, 0.7, 24);
+    for (const s of [-1, 1]) { b.mat("#ffffff", 0.14, 1, { tint: true }).at(mMul(mRy(Math.PI / 2), mT(0, 0, s * 0.8))); for (let k = 0; k < 5; k++) { const T = b.T; b.at(m4(T, mRz(k * Math.PI * 2 / 5))).box(1.0, 0, 0, 1.5, 0.5, 0.3, 0.12).at(T); } b.tube(arc(1.72, 0, Math.PI * 2, 28, (c, q) => [c, q, 0]).slice(0, 28), 0.16, 6, true).sph(0, 0, s * 0.15, 0.55, 0.55, 0.35, 10); }
+    b.at(null).mat("#26272b", 0.9); for (let k = 0; k < 14; k++) b.at(mRx(k / 14 * 6.2832)).box(0, 0, 2.78, 2.1, 0.6, 0.7); b.at(null);
+  });
+  mk("stk", b => { b.mat("#ffffff", 0.5, 0, { pat: 12 }); for (let k = 0; k < 18; k++) { const z = k / 17; b.quad([-12, -24, z], [12, -24, z], [12, 24, z], [-12, 24, z], [0, 0, 1]); } });
+  mk("c_mud", b => { const R = rng(8); b.mat("#ffffff", 0.9, 0, { tint: true }); for (let k = 0; k < 24; k++) { const s = k % 2 ? 1 : -1, r = 0.6 + R() * 1; b.sph(s * 6.6, -11 + R() * 22, 2.4 + R() * 3.6, 0.5, r, r * 0.8, 7); } for (let k = 0; k < 8; k++) b.sph(-4 + R() * 8, (k % 2 ? 1 : -1) * (8 + R() * 3.4), 7, 0.9, 1, 0.5, 7); });
   mk("driver", b => {
     b.mat("#2c6cd6", 0.8).box(-2.15, -2.6, 6.4, 2.9, 1.9, 3.6, 0.85); b.mat("#f0c9a0", 0.7).sph(-2.15, -2.5, 8.5, 0.7);
     for (const s of [-1, 1]) b.mat("#2c6cd6", 0.8).tube([[-2.15 + s * 1.4, -2.4, 7.6], [-2.15 + s * 1.9, -0.6, 6.5], [-2.15 + s * 1.05, 1.3, 7.1]], 0.55, 8).mat("#ffffff", 0.8).sph(-2.15 + s * 1.05, 1.5, 7.2, 0.62);
@@ -9768,9 +9814,146 @@ function g3Models() {
   mk("xylo", b => { wood(b, "#e2b678"); for (const s of [-1, 1]) b.at(mMul(mT(s * 14, 0, 4), mRz(s * 0.09))).box(0, 0, 0, 5, 92, 8, 1.5); b.at(null); [RED, ORA, YEL, GRN, "#2aa7a0", BLU, "#7a4fb5", PNK].forEach((c, k) => { paint(b, c, 0.2).box(0, -38 + k * 11, 9.4, 50 - k * 3, 8.4, 2.4, 0.9); for (const s of [-1, 1]) b.mat("#dfe5ec", 0.2, 1).sph(s * (14 - k * 0.3), -38 + k * 11, 10.8, 1.3, 1.3, 0.8, 8); }); wood(b, "#e2b678").tube([[20, -46, 13], [-14, 10, 13]], 1.2, 7); paint(b, RED).sph(-14, 10, 13, 5); });
   mk("horse", b => { wood(b, "#e2b678"); for (const s of [-1, 1]) b.tube(arc(46, -2.35, -0.79, 16, (c, q) => [s * 11, c, 47 + q]), 2.2, 8); for (const s of [-1, 1]) for (const y of [-14, 14]) b.tube([[s * 11, y * 1.4, 6], [s * 6, y, 34]], 2.6, 8); b.mat(CRM, 0.5).sph(0, 0, 40, 11, 23, 11.5, 20).tube([[0, 15, 44], [0, 23, 58], [0, 26, 66]], 7, 12).sph(0, 33, 68, 6, 12, 7, 14); b.mat(RED, 0.5).sph(0, -1, 47, 11.6, 9, 6, 14); b.mat("#8a5a30", 0.9); for (let k = 0; k < 7; k++) b.sph(0, 12 + k * 2.2, 52 + k * 4, 2.6, 5, 4.4, 9); b.tube([[0, -21, 44], [0, -30, 38], [0, -30, 24]], 3.4, 8); eye(b, -5.4, 34, 71, 1.3); eye(b, 5.4, 34, 71, 1.3); b.mat(BLU, 0.4).tube([[-6.4, 36, 65], [0, 44, 64], [6.4, 36, 65]], 0.9, 6); });
   mk("marble", b => { b.mat("#ffffff", 0.05, 0.1, { tint: true }).sph(0, 0, 9, 9, 9, 9, 22); });
+  g3CarModels(mk); g3PartModels(mk); garModels(mk);
   return M;
 }
+/*CARS0*/
+// ---------- Baukasten in Kurzschrift ----------
+// Jede Funktion bekommt zuerst die Farbe. Zeichen vor der Farbe: ~ färbbar, * leuchtet, ^ Metall, ! glänzt, = Holz, % Dachziegel, : Stein, . Putz, & gerippt, + Autolack mit Aufkleber
+const G3_MK = { "=": 2, "%": 1, ":": 4, ".": 3, "&": 11, "+": 13 };
+function g3Kit(b) {
+  const K = { b }, T0 = mT(0, 0, 0);
+  const C = s => { const o = {}; let r = 0.55, m = 0, i = 0; for (; s[i] !== "#"; i++) { const k = s[i]; if (k === "~") o.tint = true; else if (k === "*") o.glow = 0.75; else if (k === "^") { r = 0.25; m = 1; } else if (k === "!") r = 0.16; else { o.pat = G3_MK[k]; r = k === "+" ? 0.3 : 0.75; } } b.mat(s.slice(i), r, m, o); return b; };
+  K.C = C;
+  K.g = (M, f) => { const q = b.T; b.at(m4(q, M)); f(); b.at(q); return K; };
+  K.p = (x, y, z, a, f, s = 1) => K.g(mMul(mT(x, y, z), mRz(a), mS(s)), f); // versetzt, um z gedreht, skaliert
+  K.bx = (c, x, y, z, sx, sy, h, r = 0) => { C(c).box(x, y, z + h / 2, sx, sy, h, r); return K; }; // z = Unterkante
+  K.sp = (c, x, y, z, r, ry = r, rz = r, n) => { C(c).sph(x, y, z, r, ry, rz, n || (r > 3 ? 16 : r > 1 ? 11 : r > 0.3 ? 9 : 7)); return K; };
+  K.cy = (c, x, y, z, h, r0, r1 = r0, n = 14) => { const q = b.T; C(c); b.at(m4(q, mT(x, y, z))); b.cyl(r0, r1, 0, h, n).at(q); return K; };
+  K.cn = (c, x, y, z, h, r, n = 14) => K.cy(c, x, y, z, h, r, r * 0.04, n);
+  K.ax = (c, p, q, r0, r1 = r0, n = 10) => { const t = b.T; C(c); b.at(m4(t, mSeg(p, q, 1))); b.cyl(r0, r1, 0, 1, n).at(t); return K; };
+  K.tb = (c, pts, r, n = 7) => { C(c).tube(pts, r, n); return K; };
+  K.rg = (c, x, y, z, R, r, M, n = 26) => { const t = b.T; C(c); b.at(mMul(t, mT(x, y, z), M || T0)); b.tube(Array.from({ length: n }, (_, i) => [Math.cos(i / n * 6.2832) * R, Math.sin(i / n * 6.2832) * R, 0]), r, 7, true).at(t); return K; };
+  K.la = (c, x, y, z, pr, n = 20, cols) => { const t = b.T; C(c); b.at(m4(t, mT(x, y, z))); b.lathe(pr, n, cols).at(t); return K; };
+  K.pf = (c, po, x, y, z, d) => { const t = b.T; C(c); b.at(mMul(t, mT(x, y, z), mRx(Math.PI / 2))); b.ext(po, 0, d).at(t); return K; }; // Umriss von vorn (x, z), Tiefe nach -y
+  K.ps = (c, po, x, y, z, d) => { const t = b.T; C(c); b.at(mMul(t, mT(x, y, z), mRz(Math.PI / 2), mRx(Math.PI / 2))); b.ext(po, -d / 2, d / 2).at(t); return K; }; // Umriss von der Seite (y, z), Breite d
+  K.pz = (c, po, x, y, z, h) => { const t = b.T; C(c); b.at(m4(t, mT(x, y, z))); b.ext(po, 0, h).at(t); return K; }; // Umriss von oben
+  K.rf = (c, x, y, z, w, d, h, e = 2) => { const k = h / (w / 2); for (const s of [-1, 1]) { C(c).quad([x + s * (w / 2 + e), y - d / 2 - e, z - e * k], [x + s * (w / 2 + e), y + d / 2 + e, z - e * k], [x, y + d / 2 + e, z + h], [x, y - d / 2 - e, z + h], v3n([s * h, 0, w / 2])); b.quad([x + s * (w / 2 + e), y - d / 2 - e, z - e * k - 1], [x + s * (w / 2 + e), y - d / 2 - e, z - e * k], [x, y - d / 2 - e, z + h], [x, y - d / 2 - e, z + h - 1.4], [0, -1, 0]); } return K; }; // Satteldach, Giebel nach vorn
+  K.ga = (c, x, y, z, w, d, h) => K.pf(c, [[w / 2, 0], [0, h], [-w / 2, 0]].reverse(), x, y + d / 2, z, d);
+  K.rs = (c, x, y, z, w, d, h, e = 2) => K.p(x, y, z, Math.PI / 2, () => K.rf(c, 0, 0, 0, d, w, h, e));
+  K.py = (c, x, y, z, w, h, t = 0.03) => K.g(mMul(mT(x, y, z), mRz(Math.PI / 4)), () => K.cy(c, 0, 0, 0, h, w * 0.7071, w * 0.7071 * t, 4));
+  K.wd = (x, y, z, w = 5, h = 6, c = "#fbf8f0", g = "!#5b93ba") => K.bx(c, x, y - 0.2, z, w, 1, h, 0.25).bx(g, x, y - 0.6, z + 0.7, w - 1.4, 0.5, h - 1.4).bx(c, x, y - 0.9, z + h / 2 - 0.2, w - 1, 0.3, 0.45).bx(c, x, y - 0.9, z + 0.6, 0.45, 0.3, h - 1.2);
+  K.dr = (x, y, w, h, c, f = "#fbf8f0") => { const p = [[-w / 2, 0], [w / 2, 0], ...Array.from({ length: 9 }, (_, i) => [Math.cos(i / 8 * Math.PI) * w / 2, h - w / 2 + Math.sin(i / 8 * Math.PI) * w / 2])]; return K.pf(f, p.map(([q, s]) => [q * 1.22, s * 1.07]), x, y, 0, 0.7).pf(c, p, x, y, 0, 1.2).sp("^#e6b422", x + w * 0.3, y - 1.5, h * 0.45, 0.5); };
+  K.ey = (x, y, z, r = 1, d = -1) => K.sp("!#ffffff", x, y, z, r, r, r, 10).sp("!#15161a", x, y + d * r * 0.62, z, r * 0.55, r * 0.55, r * 0.55, 8);
+  K.ed = (x, y, z, r = 0.5) => K.sp("!#15161a", x, y, z, r, r, r, 7); // Knopfauge
+  K.fl = (c, x, y, z, l = 8) => { K.cy("=#a87443", x, y, z, l + 5, 0.4, 0.3, 7); C(c).quad([x, y, z + l + 4.6], [x + l, y + 1.2, z + l + 2.6], [x + l, y + 1.2, z + l + 2.4], [x, y, z + l - 0.2], [0, -1, 0.2]); return K.sp("#f6c12f", x, y, z + l + 5.4, 0.8); };
+  K.ri = (n, f) => { for (let k = 0; k < n; k++) { const a = k / n * 6.2832; f(Math.cos(a), Math.sin(a), a, k); } return K; }; // im Kreis
+  K.st = (c, x, y, z, r, d, k = 0.45, n = 5) => K.pf(c, Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * k : r; return [Math.cos(a) * q, Math.sin(a) * q]; }), x, y + d / 2, z, d); // Stern von vorn
+  K.lp = (c, l) => { for (const [x, y, z, r, ry, rz] of l) K.sp(c, x, y, z, r, ry, rz); return K; }; // viele Kugeln
+  K.cr = (c, x, y, z, h, r, t = 0, a = 0) => K.g(mMul(mT(x, y, z), mRz(a), mRx(t)), () => K.cy(c, 0, 0, 0, h * 0.72, r * 0.72, r, 6).cn(c, 0, 0, h * 0.72, h * 0.28, r, 6)); // Kristall
+  return K;
+}
 
+// ---------- Autos ----------
+// Front zeigt nach +y, Maße wie im Spiel. w: Räder [x, y, Radius, Breite], die vorderen lenken. s: Fahrer sichtbar [x, y, z]
+const G3_CARS = {
+  cabrio: { m: "car", w: [[5.75, 8.1, 2.78, 1], [5.75, -7.9, 2.78, 1]] },
+  taxi: { w: [[6.4, 7.5, 2.8, 1], [6.4, -8, 2.8, 1]], rim: "#8ea6c4" },
+  polizei: { w: [[6.2, 8, 2.8, 1], [6.2, -8, 2.8, 1]], blink: [0, -1, 13.2] },
+  renner: { w: [[7, 8.6, 2.9, 1.3], [7, -8.4, 3.4, 1.6]], s: [0, -1.5, 5.2], rim: "#ffd23f" },
+  monster: { w: [[8.6, 8.4, 5.2, 2.1], [8.6, -8.4, 5.2, 2.1]], rim: "#f2c14e" },
+  bus: { w: [[6.5, 12, 2.9, 1], [6.5, -11.5, 2.9, 1]] },
+  feuerwehr: { w: [[6.5, 11, 2.9, 1], [6.5, -10.5, 2.9, 1]], blink: [0, 11, 14.6] },
+  pickup: { w: [[6.4, 9, 3.2, 1.2], [6.4, -9, 3.2, 1.2]] },
+  kaefer: { w: [[6, 7, 2.7, 1], [6, -7, 2.7, 1]] },
+  jeep: { w: [[7, 8, 3.6, 1.5], [7, -8, 3.6, 1.5]] },
+  eiswagen: { w: [[6.2, 8.4, 2.7, 1], [6.2, -8.4, 2.7, 1]] },
+  kranken: { w: [[6.2, 8.4, 2.7, 1], [6.2, -8.4, 2.7, 1]], blink: [0, 4, 14.4] },
+  bagger: { w: [] },
+  sport: { w: [[6.9, 8.2, 2.8, 1.3], [6.9, -8.2, 3, 1.5]] },
+  limo: { w: [[6.2, 12, 2.7, 1], [6.2, -12, 2.7, 1]] },
+  kart: { w: [[6.9, 6, 2.1, 1.3], [6.9, -6, 2.4, 1.7]], s: [0, -2.2, 3.4] },
+  dragster: { w: [[5.4, 14, 2, 0.8], [6.6, -10.5, 4.7, 2.3]], s: [0, -5.5, 4.4] },
+  hover: { w: [], z: 2.4 },
+  rakete: { w: [[6.2, 8, 2.5, 1], [6.2, -8.5, 2.8, 1.1]], fl: [[0, -15.5, 5.6, 1.5]] },
+  gold: { w: [[6.5, 8.2, 2.8, 1.2], [6.5, -8.2, 2.9, 1.3]], rim: "#ffe27a" },
+  wanne: { w: [[6.4, 9.6, 2.2, 1], [6.4, -9.6, 2.2, 1]], rim: "#ffd23f" },
+  traktor: { w: [[5.6, 8, 3, 1.3], [7.2, -6.2, 5.6, 2]], rim: "#f6c12f", s: [0, -6.5, 8.2] },
+  schiff: { w: [[6.4, 6.5, 2.2, 0.8], [6.4, -9, 2.2, 0.8]] },
+  zug: { w: [[6, 9.5, 2.5, 0.7], [6, 3.4, 2.5, 0.7, 1], [6, -3.5, 3.2, 0.7], [6, -12, 3.2, 0.7]], rim: "#e0402f" },
+  heli: { w: [] }, ufo: { w: [], z: 3 }, 
+  flugzeug: { w: [[3.6, 5.5, 2, 0.7]], z: 1.2 },
+  achter: { w: [[6.3, 8, 2.3, 0.8], [6.3, -8, 2.3, 0.8]], rim: "#ffd23f" },
+  shuttle: { w: [[3.4, 7, 1.8, 0.8], [4.4, -9, 1.8, 0.8]], z: 0.6, fl: [[-2.4, -17, 5, 1.3], [2.4, -17, 5, 1.3], [0, -17, 8, 1.3]] },
+  einhorn: { w: [[6.6, -6, 3, 0.7], [6.6, -15, 3.4, 0.7]], rim: "#e6b422" },
+  ultimativ: { w: [[7.4, 8.4, 3, 1.5], [7.4, -8.8, 3.5, 1.8]], rim: "#ffd23f", fl: [[-3.6, -15.6, 4.6, 1.6], [3.6, -15.6, 4.6, 1.6]] },
+  album: { w: [[6.6, 8.6, 2.9, 1.2], [6.6, -8.6, 2.9, 1.2]], rim: "#ff8ac4" },
+  glitzer: { w: [[6.8, 8.4, 2.9, 1.2], [6.8, -8.4, 2.9, 1.2]], rim: "#ffcf3f" },
+  schnee: { w: [[6.4, -7.5, 3.2, 1.6]], rim: "#ffffff" },
+  stern: { w: [[6.9, 8.6, 2.9, 1.3], [6.9, -8.6, 3, 1.4]], rim: "#fff6a8" },
+  bonbon: { w: [], m: "c_bonbon" },
+  mycar: { w: [[8, 9, 2.8, 1], [8, -10, 2.8, 1]], st: 1 }, echt: { w: [], st: 1 },
+};
+function g3CarModels(mk0) {
+  const mk = (k, f) => mk0("c_" + k, b => f(g3Kit(b), b)), GL = "!#6fb7e0", DK = "#26282d", CH = "^#dfe5ec", LT = "*#fff2c4", RL = "*#f02818", T = "+~#ffffff", T2 = "~#ffffff";
+  const sup = (a, n) => { const s = Math.sin(a); return Math.sign(s) * Math.pow(Math.abs(s), 2 / n); }, cup = (a, n) => Math.pow(Math.max(0, Math.cos(a)), 2 / n);
+  // Runde Karosserie: halbe Breite, hinten, vorn, Höhenverlauf [[y, z]…]
+  const shell = (K, c, hw, y0, y1, top, o = {}) => {
+    const H = y => { let i = 0; while (i < top.length - 2 && y > top[i + 1][0]) i++; const [a, p] = top[i], [d, q] = top[i + 1], t = Math.max(0, Math.min(1, (y - a) / (d - a))); return p + (q - p) * t * t * (3 - 2 * t); }, zb = o.zb || 1.6, n = o.n || 3.6, m = o.m || 3.4, my = (y0 + y1) / 2, hl = (y1 - y0) / 2;
+    K.C(c).grid(28, 44, (i, j) => { const th = (i - 0.5) * Math.PI, ph = (j - 0.5) * Math.PI, e = cup(ph, m), y = my + sup(ph, m) * hl; return [sup(th, n) * hw * (0.3 + 0.7 * Math.pow(e, 0.45)) * (o.w ? o.w(y) : 1), y, zb + (H(y) - zb) * Math.pow(cup(th, n), 0.9) * Math.pow(e, 0.55)]; }, 1);
+    return K.bx("#1a1a1c", 0, my, 1, hw * 1.55, hl * 1.8, 1.4, 0.5);
+  };
+  // Kabine: unten breiter als oben, rundum Glas, Dach oben drauf
+  const cab = (K, c, hw, y0, y1, z0, z1, rf = 2.6, rr = 1.6, k = 0.84) => {
+    const w = hw * k, a = [[-hw, y0, z0], [hw, y0, z0], [hw, y1, z0], [-hw, y1, z0]], d = [[-w, y0 + rr, z1], [w, y0 + rr, z1], [w, y1 - rf, z1], [-w, y1 - rf, z1]]; K.C(GL); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; K.b.quad(a[i], a[j], d[j], d[i]); }
+    for (let i = 0; i < 4; i++) K.ax(T2, a[i], d[i], 0.42, 0.42, 6); K.bx(c, 0, (y0 + rr + y1 - rf) / 2, z1 - 0.3, w * 2 + 0.9, y1 - rf - y0 - rr + 0.9, 1.1, 0.5); return K;
+  };
+  const lamps = (K, x, y, z, yb, zb = z, r = 1.1) => { for (const s of [-1, 1]) K.sp(LT, s * x, y, z, r, 0.6, r * 0.9).sp(RL, s * x, yb, zb, r * 0.9, 0.5, r * 0.7); return K; };
+  const bump = (K, y, yb, w = 5.6, z = 2.2) => K.bx(CH, 0, y, z, w * 2, 0.9, 1.1, 0.4).bx(CH, 0, yb, z, w * 2, 0.9, 1.1, 0.4);
+  const scheinw = (K, hl) => bump(lamps(K, 4.4, hl - 0.6, 5, -hl + 0.5), hl, -hl);
+  mk("taxi", K => { shell(K, T, 6.6, -13, 13.4, [[-13, 7], [-6, 8], [4, 7.6], [13, 5.6]]); cab(K, "#f7f4ec", 5.6, -7.5, 5, 7.4, 11.6); K.bx("#f7f4ec", 0, -1.3, 2.4, 13.6, 15, 3.6, 0.8).tb("#ef6a1a", [[-7, -9, 4], [-7.1, -3, 5], [-7, 3, 4]], 0.7).tb("#ef6a1a", [[7, -9, 4], [7.1, -3, 5], [7, 3, 4]], 0.7); K.bx("*#ffd23f", 0, -1.6, 12.2, 5.6, 2.2, 2.4, 0.5).bx(DK, 0, -2.8, 12.8, 4, 0.2, 1); scheinw(K, 13.2); });
+  mk("polizei", K => { shell(K, T, 6.5, -13, 13, [[-13, 6.6], [-6, 7.6], [4, 7.4], [13, 5.4]]); cab(K, "#ffffff", 5.5, -7, 5, 7, 11.2); K.bx("#ffffff", 0, -1, 2.4, 13.5, 9, 4, 0.6); for (const s of [-1, 1]) K.st("#f6c12f", 0, 0, -50, 0.1, 0.1).bx("!#e6b422", s * 6.8, -1, 4, 0.3, 2.2, 2.2, 0.1); K.bx(DK, 0, -1, 11.9, 8, 2.2, 0.8, 0.3); scheinw(K, 13); });
+  mk("renner", K => { shell(K, T, 4, -13, 15, [[-13, 6.6], [-5, 7.4], [1, 6.2], [8, 4.6], [15, 2.8]], { w: y => y > 6 ? 1 - (y - 6) * 0.045 : 1 }); for (const s of [-1, 1]) K.bx(T2, s * 4.6, -4, 2, 3.4, 11, 3.6, 1.2).ax(DK, [s * 2, 8.6, 3], [s * 7, 8.6, 3], 0.4).ax(DK, [s * 2, -8.4, 3.4], [s * 7, -8.4, 3.4], 0.5).bx("#ffffff", s * 7.2, -13.6, 7.4, 0.5, 4, 3.4, 0.2).bx("#ffffff", s * 7, 14, 1.6, 0.5, 3.6, 1.8, 0.2).bx(DK, s * 3, -13, 5, 0.6, 1, 4); K.bx(DK, 0, 14.4, 1.4, 14, 2.8, 0.7, 0.3).bx(T2, 0, -13.4, 9.2, 14.6, 3.2, 0.8, 0.3).cy("#111214", 0, -1.6, 5.8, 1.6, 2.5, 2.4).sp("#ffffff", 0, 6.4, 5.4, 1.9, 1.9, 0.5); });
+  mk("monster", K => { K.g(mT(0, 0, 4.8), () => { shell(K, T, 6.6, -13, 13, [[-13, 7], [-4, 7.4], [3, 7.6], [13, 6]]); cab(K, T2, 5.6, -3.4, 5.6, 7, 11.8, 2.4, 1); K.bx("#33353b", 0, -8.2, 6.9, 10.4, 7.6, 0.6).bx("#f2c14e", 0, -6, 2.6, 13.7, 1.6, 4).bx("#f2c14e", 0, 1, 2.6, 13.7, 1.6, 4); for (const s of [-1, 1]) { K.ax(CH, [s * 7.4, -6, 4], [s * 7.4, -6, 13], 0.7); K.sp(LT, s * 1.6, 1, 13.4, 0.9).sp(LT, s * 4, 1, 13.4, 0.9); } K.tb(CH, [[-5.6, -4, 7.5], [-5.2, -4, 13.4], [5.2, -4, 13.4], [5.6, -4, 7.5]], 0.5); lamps(K, 4.6, 12.4, 5, -12.4); K.bx(CH, 0, 13.4, 2, 12, 1, 2.6, 0.4); }); for (const y of [-8.4, 8.4]) K.ax("^#9aa3ad", [-8, y, 5.2], [8, y, 5.2], 0.9).ax("^#9aa3ad", [-4, y, 5], [-4, y * 0.5, 8], 0.5).ax("^#9aa3ad", [4, y, 5], [4, y * 0.5, 8], 0.5); });
+  mk("bus", K => { K.bx(T, 0, -0.6, 2, 14, 33, 5.6, 1.6).bx(GL, 0, -1.4, 7.4, 13.2, 30.4, 4.4, 0.8).bx(T, 0, -1.4, 11.6, 13.8, 31.4, 1.8, 0.8).bx(DK, 0, -0.6, 5.4, 14.3, 33, 0.7); for (const s of [-1, 1]) for (let k = 0; k < 7; k++) K.bx(T2, s * 6.7, -14.4 + k * 4.6, 7, 0.6, 1, 5); shell(K, T, 5.6, 13, 18.4, [[13, 7.2], [18, 5.6]]); K.bx("#e0402f", -7.8, 6, 6.4, 1.2, 0.4, 3, 0.1); lamps(K, 4.2, 18, 4.6, -17, 5); bump(K, 18.6, -17.4); for (const s of [-1, 1]) K.sp("*#ff9a2a", s * 4.5, 13.6, 13.4, 0.8).sp(RL, s * 4.5, -16.4, 13.4, 0.8); });
+  mk("feuerwehr", K => { K.bx(T, 0, 11.6, 2, 13.6, 9.4, 6, 1.2).bx(GL, 0, 11.4, 7.6, 12.8, 8.4, 4.4, 0.8).bx(T, 0, 11.2, 11.8, 13.4, 8.8, 1.4, 0.6).bx(T, 0, -5.4, 2, 13.6, 23.4, 9.4, 1).bx("#ffffff", 0, -5.4, 5, 14, 23.6, 1.2); for (const s of [-1, 1]) { K.bx("^#c9d0d6", s * 6.7, -5.4, 7, 0.5, 19, 3.4); for (let k = -4; k <= 4; k++) K.bx("#8b939c", s * 7, -5.4 + k * 2.1, 7.1, 0.2, 0.3, 3.2); K.bx("^#e4e8ec", s * 2, -3, 12.6, 0.8, 27, 1); } for (let k = 0; k < 12; k++) K.bx("^#e4e8ec", 0, -15.4 + k * 2.3, 12.8, 4, 0.6, 0.6); K.cy("#8b939c", 0, -12, 11.2, 1.6, 3, 2.6); lamps(K, 4.4, 16.4, 4.6, -17.1, 5); bump(K, 16.8, -17.4); });
+  mk("pickup", K => { shell(K, T, 6.6, -14, 14, [[-14, 6.8], [1, 6.9], [5, 7.4], [14, 5.8]]); cab(K, T2, 5.6, -3, 6.6, 7, 12, 2.6, 0.7); K.bx("#33353b", 0, -8.6, 6.7, 10.6, 9.4, 0.5); for (const s of [-1, 1]) K.bx(T2, s * 5.8, -8.6, 6.4, 1.1, 10.6, 2, 0.4); K.bx(T2, 0, -13.6, 6, 11, 1, 2.3, 0.4).bx("=#b9824a", -2.4, -8.4, 7.2, 4.4, 5, 3.4, 0.3).sp("#f08a2c", 2.8, -6.6, 8.6, 1.6).sp("#3f9a4a", 2.6, -10.2, 8.4, 1.5); scheinw(K, 14); });
+  mk("kaefer", K => { shell(K, T, 6, -12, 12, [[-12, 4.4], [-5, 8.6], [0, 9], [5, 7.2], [12, 4.2]], { n: 2.6, m: 2.5 }); K.g(mT(0, -1, 7.2), () => { K.b.at(m4(K.b.T, mT(0, 0, 0))); }); K.sp(GL, 0, -0.8, 7.6, 4.9, 6.2, 4.9).sp(T2, 0, -1.2, 9.6, 4.3, 5, 3.4); for (const s of [-1, 1]) for (const y of [7, -7]) K.sp(T, s * 5.7, y, 3, 2, 3.9, 3); for (const s of [-1, 1]) K.sp(CH, s * 4.5, 10.4, 5.2, 1.5, 1.1, 1.5).sp(LT, s * 4.5, 11, 5.3, 1.2).sp(RL, s * 4.3, -11, 4.6, 0.9); bump(K, 12.4, -12.4, 5); });
+  mk("jeep", K => { K.bx(T, 0, 0, 3, 12.6, 24, 4.6, 0.8).bx(T, 0, 7.8, 6.6, 11.4, 8.6, 2, 0.7).bx("#3a3f2a", 0, -4.4, 7.2, 10.8, 14, 0.5); for (const s of [-1, 1]) { K.bx(T2, s * 5.9, -4.6, 7, 0.8, 14.6, 2, 0.3); for (const y of [8, -8]) K.bx(DK, s * 7, y, 6.6, 3.6, 8, 0.7, 0.3); K.bx("#c9a26a", s * 2.8, -2, 7.4, 4.2, 4, 1.4, 0.5).bx("#c9a26a", s * 2.8, -4, 8, 4.2, 1.1, 4.4, 0.4); } K.g(mMul(mT(0, 3.2, 8.4), mRx(0.14)), () => K.bx(T2, 0, 0, 0, 11.6, 0.6, 5, 0.3).bx(GL, 0, -0.1, 0.7, 10.2, 0.8, 3.7)); for (const y of [-6, -10.6]) K.tb(DK, [[-5.6, y, 8], [-5.3, y, 14], [5.3, y, 14], [5.6, y, 8]], 0.55); for (const s of [-1, 1]) K.ax(DK, [s * 5.3, -10.6, 14], [s * 5.3, -6, 14], 0.5); K.g(mMul(mT(0, -12.8, 7), mRx(Math.PI / 2)), () => K.cy("#1b1c1e", 0, 0, 0, 2.2, 3.3).cy(CH, 0, 0, 2, 0.5, 1.5)); K.bx(DK, 0, 12.2, 4, 7, 0.4, 3); for (let k = -2; k <= 2; k++) K.bx(T2, k * 1.3, 12.3, 4.2, 0.4, 0.5, 2.6); lamps(K, 4.7, 12.2, 5.8, -12, 5); K.bx(DK, 0, 13, 2.8, 13, 1.4, 1.5, 0.5); });
+  const van = (K, c2) => { K.bx(T, 0, -2.6, 2, 13.4, 21, 10.2, 1.4); shell(K, T, 6.6, 2, 13.4, [[2, 7.6], [7, 7], [13, 5.4]]); K.g(mT(0, 0, 0), () => { K.C(GL).quad([-5.6, 9.8, 6.6], [5.6, 9.8, 6.6], [5.2, 7.2, 11.4], [-5.2, 7.2, 11.4]); }); for (const s of [-1, 1]) { K.C(GL).quad([s * 6.5, 3.4, 7], [s * 6.2, 9, 6.8], [s * 5.6, 7.4, 10.8], [s * 6.5, 3.4, 11], [s, 0, 0.1]); } K.bx(c2, 0, -2, 3.6, 13.7, 21, 1, 0.3); return scheinw(K, 13); };
+  mk("eiswagen", K => { van(K, "#ffffff"); K.bx(GL, 6.5, -4, 6.6, 0.7, 8.4, 4); for (let k = 0; k < 5; k++) K.C(k % 2 ? "#ffffff" : "#e0407f").quad([6.6, -8.6 + k * 2.3, 11.4], [6.6, -6.3 + k * 2.3, 11.4], [10, -6.3 + k * 2.3, 9.8], [10, -8.6 + k * 2.3, 9.8], [0.4, 0, 1]); K.cn("&#d9a35b", 0, 0, 0, 0, 0.01); K.g(mMul(mT(0, -4, 20), mRx(Math.PI)), () => K.cn("&#d9a35b", 0, 0, 0, 8, 3)); K.sp("#fff6f0", 0, -4, 20.6, 3.4).sp("#8a5a3b", -2, -4, 23, 2.6).sp("#ff8fb8", 1.9, -3.8, 23.2, 2.6).sp("!#e01828", 0, -4, 25.8, 1); });
+  mk("kranken", K => { van(K, "#ff8a00"); for (const s of [-1, 1]) K.bx("#e3262c", s * 6.7, -4, 6.8, 0.4, 5, 1.6).bx("#e3262c", s * 6.7, -4, 5.1, 0.4, 1.6, 5); K.bx("#e3262c", 0, -6, 12.2, 2, 7, 0.4).bx("#e3262c", 0, -6, 12.2, 7, 2, 0.4).bx(DK, 0, 4, 12.2, 8.4, 2.2, 0.8, 0.3); });
+  mk("bagger", K => { for (const s of [-1, 1]) { K.bx("#2b2c30", s * 6.6, 0, 0, 4, 22, 5, 2.3); for (let k = -4; k <= 4; k++) K.bx("#4a4d53", s * 6.6, k * 2.3, 4.7, 4.2, 1, 0.5); for (const y of [-7, 0, 7]) K.g(mMul(mT(s * 8.7, y, 2.5), mRy(Math.PI / 2)), () => K.cy("#f6c12f", 0, 0, -0.2, 0.4, 1.3)); } K.bx(T, 0, -3.4, 5.2, 11.6, 14, 4.4, 1).bx(T, 0, -8.6, 9, 10, 4, 3, 0.9).bx(GL, -2.8, -0.6, 9.4, 5, 6, 5.4, 0.4).bx(T, -2.8, -0.6, 14.6, 5.8, 7, 1, 0.4); K.ax(T2, [3, 1, 9], [3, 9.6, 15], 1.3, 1.1).ax(T2, [3, 9.6, 15], [3, 15.4, 7], 1.1, 0.9).ax(CH, [3, 2, 12], [3, 8, 16], 0.5).bx("^#6a6f77", 3, 16.4, 3.4, 6.6, 4, 3.4, 0.6); for (let k = -2; k <= 2; k++) K.bx("#dfe5ec", 3 + k * 1.3, 18.6, 3.2, 0.7, 1.4, 0.8); K.sp("*#ff9a2a", -2.8, -2.6, 16, 1); });
+  mk("sport", K => { shell(K, T, 7, -13, 13.4, [[-13, 6.6], [-7, 7.2], [2, 6.4], [8, 5.2], [13, 3.4]], { n: 3 }); cab(K, DK, 5.4, -7.4, 5.6, 6.2, 10, 4.6, 3, 0.74); for (const s of [-1, 1]) K.bx(DK, s * 7, -3.4, 3.4, 0.7, 4.6, 2, 0.3).bx(DK, s * 4.6, -12.2, 6.2, 0.7, 1.2, 2.4).sp(CH, s * 2, -13, 2.6, 0.9, 0.7, 0.9).bx(LT, s * 4.6, 11.2, 4.4, 3, 1.4, 0.6, 0.3).bx(RL, s * 4.4, -13, 5, 3, 0.5, 0.9, 0.2); K.bx(DK, 0, -12.6, 8.4, 13.6, 2.8, 0.7, 0.3).bx(DK, 0, 13.3, 1.6, 9, 0.8, 1, 0.3); });
+  mk("limo", K => { shell(K, T, 6.4, -17, 17, [[-17, 6.4], [-9, 7.4], [9, 7.4], [17, 5.6]]); cab(K, T2, 5.5, -11, 9.6, 7.2, 11.4, 2.6, 2); for (const s of [-1, 1]) for (const y of [-5, 0, 4.6]) K.bx(T2, s * 5.2, y, 7, 0.8, 0.9, 4.2); K.bx(CH, 0, 17, 2.6, 5, 0.7, 3, 0.3).fl("#e0402f", 4.6, 14, 5, 2.4).fl("#e0402f", -4.6, 14, 5, 2.4); for (const s of [-1, 1]) K.bx(CH, s * 6.4, 0, 4, 0.3, 24, 0.5); scheinw(K, 17); K.bx("#e6b422", 0, 17.4, 6, 0.6, 0.6, 1.4, 0.2); });
+  mk("kart", K => { K.bx("#33353b", 0, 0, 1.2, 9, 17, 0.9, 0.3).bx(T, 0, 6.6, 1.8, 6.4, 6, 2, 0.9).bx(T, 0, 9, 1.4, 11.6, 1.8, 1.7, 0.7).bx("#33353b", 0, -9, 1.6, 12, 1.4, 1.4, 0.6); for (const s of [-1, 1]) K.bx(T, s * 5, 0, 1.6, 2.4, 7, 1.8, 0.8); K.bx("#e0402f", 0, -2.4, 2, 5, 4.4, 1.2, 0.5).bx("#e0402f", 0, -4.8, 2.4, 5, 1.1, 5.4, 0.5).bx("^#9aa3ad", 3, -7, 2.2, 3.6, 3, 3, 0.5); K.g(mMul(mT(0, 2.4, 5.4), mRx(-0.9)), () => K.rg("#17181a", 0, 0, 0, 1.6, 0.25)).ax("#17181a", [0, 4.4, 2.6], [0, 2.5, 5.4], 0.25); });
+  mk("dragster", K => { shell(K, T, 2.7, -13, 18, [[-13, 6.4], [-6, 7.4], [2, 5.6], [18, 2.6]], { w: y => y > 0 ? 1 - y * 0.03 : 1 }); K.ax(DK, [-5.4, 14, 2], [5.4, 14, 2], 0.3).ax(DK, [-6, -10.5, 4.7], [6, -10.5, 4.7], 0.7).bx("^#c9ced6", 0, -10.6, 6, 5, 6, 3, 0.5).bx("^#8d96a0", 0, -10.6, 9, 3, 4, 2.4, 0.5); for (const s of [-1, 1]) { for (let k = 0; k < 3; k++) K.ax(CH, [s * 2.4, -12.4 + k * 1.9, 7.4], [s * 4.6, -13.4 + k * 1.9, 9.4], 0.45); K.bx(DK, s * 3.2, -16.6, 5, 0.6, 1, 8); } K.bx("#ffffff", 0, -17, 13, 15, 4, 0.8, 0.3).bx("#e0402f", 0, -17, 13.7, 15.1, 1, 0.3).sp("#ffffff", 0, 4, 5, 1.6, 1.6, 0.7).cy("#111214", 0, -5.6, 5.6, 1.6, 2, 2).tb(DK, [[-2.4, -7.6, 6], [-2, -7.6, 11.6], [2, -7.6, 11.6], [2.4, -7.6, 6]], 0.4); });
+  mk("hover", K => { K.sp(T, 0, 0, 4, 7, 13, 3.2).sp("#e9eef2", 0, 0, 3, 7.4, 13.4, 1.6).sp(GL, 0, 1, 6, 4.4, 7, 4).bx(T2, 0, -7.6, 6, 1, 6, 4.4, 0.4).bx(T2, 0, -9.6, 9.8, 8, 2.6, 0.8, 0.3); for (const s of [-1, 1]) for (const y of [-7.5, 7.5]) K.la("^#8d96a0", s * 6.6, y, 0.6, [[0, 0], [2.8, 0], [3.2, 1.6], [2.4, 2.4], [0, 2.4]]).cy("*#7ff4ff", s * 6.6, y, 0.3, 0.4, 2.4); K.sp(LT, -3, 12, 4.4, 1).sp(LT, 3, 12, 4.4, 1).sp(RL, -3.4, -12, 4.6, 0.9).sp(RL, 3.4, -12, 4.6, 0.9); });
+  mk("rakete", K => { K.g(mMul(mT(0, 0, 5.6), mRx(-Math.PI / 2)), () => K.la(T, 0, 0, -15, [[0, 0], [3.4, 0], [5, 4], [5.4, 14], [4.6, 22], [2.4, 28], [0, 31]], 24).rg("#e3262c", 0, 0, -1, 5.4, 0.6).cy("^#6a6f77", 0, 0, -16.6, 2, 3.6, 3)); for (const s of [-1, 1]) K.pz("#e3262c", [[s * 4.6, -4], [s * 9.4, -13], [s * 9.4, -15.6], [s * 4, -12.5]], 0, 0, 4.4, 0.9); K.ps("#e3262c", [[-4, 10], [-13, 15.4], [-15.6, 15.4], [-12.6, 9.4]], 0, 0, 0, 0.9).sp(GL, 0, 5, 9, 2.9, 4.2, 2.6).sp("#e3262c", 0, 15.4, 5.6, 1.4, 1.6, 1.4).rg(CH, 0, 5, 9, 3, 0.4, mS(1, 1.4, 1)); });
+  mk("gold", K => { shell(K, T, 6.8, -13, 13.4, [[-13, 6.6], [-6, 7.6], [3, 6.8], [13, 4.4]], { n: 3 }); cab(K, T2, 5.4, -7, 5.4, 6.6, 10.8, 3.6, 2.4, 0.78); for (const s of [-1, 1]) K.bx("#fff6c8", s * 1.9, 9, 5, 1.3, 7, 0.6, 0.2).bx("^#fff1a8", s * 6.9, -1, 3.4, 0.5, 13, 0.9, 0.2); K.g(mT(0, -1.4, 11), () => K.ri(5, (c, s) => K.cn("^#ffd94a", c * 2, s * 2, 0, 2.6, 0.9, 6).sp("!#e0402f", c * 2, s * 2, 2.8, 0.45)).cy("^#ffd94a", 0, 0, 0, 1.1, 2.6)); scheinw(K, 13.2); });
+  mk("wanne", K => { K.C(T).grid(36, 12, (i, j) => { const a = i * 6.2832, t = Math.min(1, j * 1.25), q = j > 0.8 ? 1 - (j - 0.8) * 1 : 1, r = (0.62 + 0.38 * Math.sin(t * 1.57)) * q; return [Math.cos(a) * 7.6 * r, Math.sin(a) * 13.6 * r, 3 + 7.4 * Math.pow(t, 1.3) - (j > 0.8 ? (j - 0.8) * 2 : 0)]; }); K.rg(T2, 0, 0, 10.2, 7.4, 0.8, mS(1, 1.8, 1)); K.sp("!#7fd0f5", 0, 0, 8.6, 6.6, 12.2, 1); const R = rng(4); for (let k = 0; k < 20; k++) { const a = R() * 6.28, q = 0.4 + R() * 0.5; K.sp("#ffffff", Math.cos(a) * 6 * q, Math.sin(a) * 11 * q, 9.4, 1.2 + R() * 0.9); } K.ax(CH, [0, -13, 9], [0, -13, 14], 0.7).ax(CH, [0, -13, 14], [0, -10.6, 13.4], 0.7).sp("!#e0402f", -2, -13, 11.6, 0.9).sp("!#2c6cd6", 2, -13, 11.6, 0.9); });
+  mk("duck2", K => K.sp("#ffd23f", 0, 0, 0, 3.2, 4, 2.6).sp("#ffd23f", 0, 2.4, 3.6, 2.2).sp("#ff8a1a", 0, 4.6, 3.3, 1.1, 1.4, 0.5).ed(-1, 4, 4.3, 0.4).ed(1, 4, 4.3, 0.4).sp("#ffd23f", 0, -3.8, 1.2, 1.4, 1.6, 1.2));
+  mk("traktor", K => { K.bx(T, 0, 6, 5, 6.6, 13, 6, 1.3).bx(T, 0, -5.4, 4.4, 8, 10, 4, 0.8).bx(DK, 0, 12.6, 5.6, 5, 0.6, 4.4); for (const s of [-1, 1]) { K.sp(LT, s * 2.2, 12.8, 9.6, 0.9); K.C(T).tube(Array.from({ length: 11 }, (_, i) => { const a = 0.1 + i / 10 * 2.9; return [s * 7.2, -6.2 + Math.cos(a) * 6.4, 5.6 + Math.sin(a) * 6.4]; }), 1.2, 7); for (const y of [-9.4, -1.4]) K.bx(T2, s * 4.4, y, 9, 0.7, 0.7, 9.4); } K.bx(T, 0, -5.4, 18, 10.6, 10.6, 1.3, 0.6).ax("^#55595f", [2.2, 7, 10.6], [2.2, 7, 17], 0.7).ax("^#55595f", [2.2, 7, 17], [2.2, 6.2, 18.4], 0.7); for (let k = 0; k < 4; k++) K.bx(DK, 0, 2 + k * 2.3, 10.9, 5, 0.8, 0.3); });
+  mk("schiff", K => { const h = k => [[0, 19 * k], [5 * k, 13 * k], [7.6 * k, 4 * k], [7.4 * k, -15 * k], [5.4 * k, -18 * k], [-5.4 * k, -18 * k], [-7.4 * k, -15 * k], [-7.6 * k, 4 * k], [-5 * k, 13 * k]]; K.C(T).grid(36, 6, (i, j) => { const P = h(0.72 + 0.28 * j), n = P.length, q = i * n, a = Math.floor(q) % n, f = q - Math.floor(q), p = P[a], o = P[(a + 1) % n]; return [p[0] + (o[0] - p[0]) * f, p[1] + (o[1] - p[1]) * f, 1.4 + 6 * j + (p[1] + (o[1] - p[1]) * f > 8 ? j * 1.4 : 0)]; }); K.pz("=#c8a26a", h(0.94), 0, 0, 6.2, 0.6).bx("#ffffff", 0, -6.6, 6.8, 9.6, 12, 4.6, 0.8).bx("#ffffff", 0, -4.6, 11.2, 7.6, 7, 3.4, 0.6).bx(GL, 0, -4.4, 12.2, 7.9, 7.3, 1.6, 0.3).bx("#2f6fc4", 0, -4.6, 14.4, 8.6, 8, 0.8, 0.3); K.cy("#e0402f", 0, -10, 11, 6, 1.9).cy("#ffffff", 0, -10, 13.4, 1.4, 2).cy(DK, 0, -10, 16.6, 0.8, 2); for (const s of [-1, 1]) for (const y of [-9, -5, -1]) K.sp(GL, s * 4.9, y, 9.4, 0.3, 1, 1); K.g(mMul(mT(0, 7.5, 8.2), mRx(-0.3)), () => K.rg("#ffffff", 0, 0, 0, 1.7, 0.6).rg("#e0402f", 0, 0, 0.1, 1.7, 0.55, null, 4)); K.fl("#e0402f", 0, 14.6, 8, 3); });
+  mk("zug", K => { K.bx("#2a2d33", 0, -1.4, 3.4, 9.6, 34, 1.8, 0.5); K.g(mMul(mT(0, 0, 8.8), mRx(-Math.PI / 2)), () => K.cy("#3a3f48", 0, 0, -6, 20, 4.2).cy("^#e6b422", 0, 0, -3, 1, 4.5).cy("^#e6b422", 0, 0, 3, 1, 4.5).cy("^#e6b422", 0, 0, 9, 1, 4.5).cy("#2a2d33", 0, 0, 14, 1, 4.4).sp("^#e6b422", 0, 0, 15, 1.2)); K.bx(T, 0, -12.4, 4.6, 12.4, 12, 9.4, 0.8).bx(GL, 0, -12.4, 10, 12.8, 7, 3.4, 0.3).bx(GL, 0, -12.4, 10, 7, 12.4, 3.4, 0.3).bx("#2a2d33", 0, -12.4, 14.6, 14.2, 14, 1.4, 0.6); K.la("#2a2d33", 0, 9.6, 12.4, [[0, 0], [1.6, 0], [1.6, 3.4], [2.8, 5.8], [2.2, 6.6], [0, 6.6]]).sp("^#e6b422", 0, 2, 13.2, 1.9); K.pz("#e0402f", [[-5.6, 14.6], [5.6, 14.6], [0, 20]], 0, 0, 1, 3).sp(LT, 0, 14.6, 13.6, 1.5); for (const s of [-1, 1]) K.ax(CH, [s * 7.2, 9.5, 2.5], [s * 7.2, -3.5, 3.2], 0.45); });
+  mk("heli", K => { K.sp(T, 0, 2.4, 8.4, 6.2, 9.4, 5.6).sp(GL, 0, 6.4, 9, 5, 6, 4.6).ax(T2, [0, -5, 9.6], [0, -20, 11], 1.9, 0.9).ps(T2, [[-18, 11], [-21, 17], [-23, 17], [-21.4, 10]], 0, 0, 0, 0.8).cy(DK, 0, 1, 13.4, 2.6, 0.8).bx("#ffffff", 0, -2, 7.6, 12.3, 5, 1.6, 0.6); for (const s of [-1, 1]) { K.tb("#5f6368", [[s * 6, 12, 2.4], [s * 6, 10, 1], [s * 6, -8, 1]], 0.55).ax("#5f6368", [s * 6, 6, 1], [s * 3.6, 5, 5], 0.4).ax("#5f6368", [s * 6, -4, 1], [s * 3.6, -3, 5], 0.4); } K.sp(RL, 0, -21.6, 12, 0.7); });
+  mk("rotor", K => { K.cy("#33353b", 0, 0, 0, 1, 1.4); for (let k = 0; k < 2; k++) K.g(mRz(k * Math.PI / 2), () => K.bx("#3f434b", 0, 0, 0.3, 36, 2, 0.5, 0.2).bx("#f6c12f", 17, 0, 0.35, 2.4, 2.1, 0.5).bx("#f6c12f", -17, 0, 0.35, 2.4, 2.1, 0.5)); });
+  mk("ufo", K => { K.la(T, 0, 0, 2, [[0, 0], [5, 0], [11.8, 3], [11.8, 4], [5.6, 6.4], [0, 6.4]], 30).la("^#8d96a0", 0, 0, 0.4, [[0, 0], [3.4, 0], [5, 1.7], [0, 1.7]], 20).sp("#5ed16a", 0, 0, 9.6, 2.5, 2.3, 2.9).ey(-1.1, 2, 10.2, 0.85, 1).ey(1.1, 2, 10.2, 0.85, 1).tb("#5ed16a", [[-0.8, 0, 12], [-1.6, 0, 13.6]], 0.25).tb("#5ed16a", [[0.8, 0, 12], [1.6, 0, 13.6]], 0.25).sp("*#ffd23f", -1.6, 0, 13.8, 0.5).sp("*#ffd23f", 1.6, 0, 13.8, 0.5).rg(CH, 0, 0, 8.5, 5, 0.45); });
+  mk("dome", (K, b) => b.mat("#aef0ff", 0.05, 0, { pat: 5 }).sph(0, 0, 8.4, 5.1, 5.1, 6.4, 20));
+  mk("flugzeug", K => { K.g(mMul(mT(0, 0, 6), mRx(-Math.PI / 2)), () => K.la(T, 0, 0, -17, [[0, 0], [1, 0.4], [3, 12], [3.4, 24], [2.9, 32], [1.6, 34.4], [0, 34.6]], 20)); for (const c of [0]) K.pz(T, [[-16, 5], [-16, 0.6], [-3, -2], [3, -2], [16, 0.6], [16, 5]], 0, 0, 5, 1).pz("#e0402f", [[-16.2, 5.2], [-16.2, 0.5], [-12.6, -0.1], [-12.6, 5.2]], 0, 0, 4.9, 1.2).pz("#e0402f", [[12.6, 5.2], [12.6, -0.1], [16.2, 0.5], [16.2, 5.2]], 0, 0, 4.9, 1.2); K.pz(T, [[-6.6, -12], [-6.6, -15.6], [6.6, -15.6], [6.6, -12]], 0, 0, 6.4, 0.8).ps("#e0402f", [[-11.6, 7], [-15, 13.4], [-17.4, 13.4], [-16.8, 6.6]], 0, 0, 0, 0.8).sp(GL, 0, 5.4, 8.6, 2.3, 4.4, 2.5).bx("#e0402f", 0, -6, 2.9, 6.4, 1.6, 6.2, 2.9).sp("#e0402f", 0, 17.4, 6, 1.3, 1.6, 1.3); for (const s of [-1, 1]) K.ax("#5f6368", [s * 1.6, 5, 4], [s * 3.4, 5.5, 1.2], 0.35); K.ax("#5f6368", [0, -15, 5], [0, -16, 1], 0.3).sp(DK, 0, -16, 0.9, 0.4, 0.9, 0.9); });
+  mk("prop", K => K.g(mRx(Math.PI / 2), () => K.bx("#3a3d44", 0, 0, 0, 13.4, 1.5, 0.4, 0.15).cy("#e0402f", 0, 0, -0.3, 1, 0.9)));
+  mk("achter", K => { shell(K, T, 6.5, -13, 14, [[-13, 7.4], [6, 7.4], [10, 7], [14, 5]]); K.bx(DK, 0, -2.6, 7, 10.6, 17, 0.8); const P = (x, y, h) => { K.bx("#2a2d33", x, y - 1.8, 7, 4.4, 1.2, 5.4, 0.5).sp("~#ffffff", x, y, 9, 0.01).bx(["#2f6fc4", "#3f9a4a", "#f08bb0", "#f08a2c"][h], x, y, 7.2, 2.6, 1.8, 3.4, 0.7).sp("#f0c9a0", x, y, 12, 1.5).sp(["#8a5a2b", "#f4c430", "#3a2a20", "#c0502a"][h], x, y - 0.4, 12.6, 1.5, 1.4, 1.3).ed(x - 0.5, y + 1.35, 12.2, 0.22).ed(x + 0.5, y + 1.35, 12.2, 0.22); for (const s of [-1, 1]) K.ax("#f0c9a0", [x + s * 1.2, y, 10.2], [x + s * 2, y + 1.6, 14.6], 0.45); }; P(-2.7, 3, 0); P(2.7, 3, 1); P(-2.7, -6, 2); P(2.7, -6, 3); for (const y of [4.6, -4.4]) K.ax("#ffd23f", [-5.2, y, 9], [5.2, y, 9], 0.55); for (const s of [-1, 1]) K.bx("#ffd23f", s * 6.6, -1, 4, 0.4, 20, 1.2, 0.2); K.sp("#ffd23f", 0, 13.6, 4.4, 1.4, 0.8, 1.4); lamps(K, 4, 13, 4.4, -12.8); });
+  mk("shuttle", K => { K.g(mMul(mT(0, 0, 6), mRx(-Math.PI / 2)), () => K.la(T, 0, 0, -16, [[0, 0], [4, 0], [4.2, 2], [4.2, 23], [3, 30], [1.4, 34], [0, 35]], 22)); K.pz(T2, [[-11.6, -15], [11.6, -15], [11.6, -12], [3.6, 7], [-3.6, 7], [-11.6, -12]], 0, 0, 3.6, 1.1).pz("#2a2d33", [[-11.8, -15.2], [11.8, -15.2], [11.8, -13.2], [-11.8, -13.2]], 0, 0, 3.5, 1.4).ps(T2, [[-6, 9.6], [-13.4, 16], [-17, 16], [-15.6, 9]], 0, 0, 0, 1).sp("#2a2d33", 0, 15.6, 5.2, 2.6, 3.8, 2.2).bx(GL, 0, 9.4, 8.2, 4.6, 3, 1.8, 0.7).bx("#2c6cd6", 0, -1, 9.6, 3.4, 9, 0.8, 0.2).bx("#e0402f", 0, -5, 9.7, 3.5, 2, 0.8, 0.2); for (const [x, z] of [[-2.4, 5], [2.4, 5], [0, 8]]) K.ax("^#6a6f77", [x, -15, z], [x, -17.6, z], 1, 1.6); });
+  mk("einhorn", K => { K.C(T).grid(26, 10, (i, j) => { const a = i * 6.2832, t = j, r = 1 - 0.35 * (1 - t) * (1 - t); return [Math.cos(a) * 6.4 * r, -11 + Math.sin(a) * 8.6 * r, 3.4 + 6 * t]; }); K.rg("^#e6b422", 0, -11, 9.4, 6.5, 0.6, mS(1, 1.33, 1)).bx("#ffd6ec", 0, -12.6, 6, 9, 5, 2.4, 1).bx("#ffd6ec", 0, -16.6, 7, 9, 2, 6, 0.9).sp("^#e6b422", 0, -18.6, 13.6, 1.3); for (const s of [-1, 1]) K.ax("=#8a5a2b", [s * 3.4, -3.4, 5], [s * 3.2, 9, 7], 0.4); K.lp("#ffffff", [[0, 8, 9.4, 3.2, 6, 3.2], [0, 14, 13.4, 1.9, 2.4, 3], [0, 16.6, 15.6, 1.7, 2.8, 1.7]]); for (const [x, y] of [[-1.8, 4.6], [1.8, 4.6], [-1.8, 11.4], [1.8, 11.4]]) K.ax("#ffffff", [x, y, 8], [x, y + (x > 0 ? 1.4 : -1.4), 1.4], 0.9, 0.7).cy("#b07aff", x, y + (x > 0 ? 1.4 : -1.4), 0, 1.5, 1); K.cn("^#ffd23f", 0, 0, 0, 0, 0.01); K.ax("^#ffd23f", [0, 16.6, 17], [0, 19, 22.6], 0.8, 0.08).ed(-1.5, 17.4, 16.2, 0.4).ed(1.5, 17.4, 16.2, 0.4).cn("#ffffff", -1, 14.6, 16.8, 2, 0.6).cn("#ffffff", 1, 14.6, 16.8, 2, 0.6); ["#ff4f4f", "#ffb13b", "#ffe14a", "#6fdc6f", "#5aa0ff", "#b07aff"].forEach((c, i) => K.sp(c, 0, 14 - i * 0.9, 16.8 - i * 1.3, 0.9, 1.3, 1.4).tb(c, [[-1.6 + i * 0.64, 2.6, 11], [-1.9 + i * 0.76, 0.2, 10], [-2.1 + i * 0.84, -1.6, 6]], 0.5)); });
+  mk("ultimativ", K => { shell(K, T, 7.4, -15, 15.6, [[-15, 7.4], [-7, 8.2], [3, 7], [15, 3.6]], { n: 3 }); cab(K, T2, 5, -7.6, 5.6, 7, 11.4, 4.6, 3, 0.72); for (const s of [-1, 1]) { K.bx("#ff4f9a", s * 1.6, 9.4, 5, 1.2, 10, 1.1, 0.2).bx("!#ffd23f", s * 7.5, -1, 3.6, 0.5, 16, 1, 0.2).bx("#ffd23f", s * 5.4, -14, 7, 0.8, 1.4, 5).ax("^#9aa3ad", [s * 3.6, -13, 4.6], [s * 3.6, -16, 4.6], 1.5, 2).sp("!#ffd23f", s * 6.6, 13.4, 4.4, 1.2).bx(LT, s * 4.6, 13.6, 4.2, 2.8, 1.4, 0.8, 0.3); } K.bx("!#ffd23f", 0, -14.6, 12, 18, 3.6, 0.9, 0.3).bx("#e0402f", 0, -14.6, 12.8, 18.1, 1, 0.3).tb("#ff4f9a", [[-6.6, 13.4, 4.4], [-3, 16.6, 4.2], [0, 17.4, 4.2], [3, 16.6, 4.2], [6.6, 13.4, 4.4]], 0.7); K.g(mMul(mT(0, -1.2, 11.9), mRx(-Math.PI / 2)), () => K.st("*#ffd23f", 0, 0, 0, 2.8, 0.8)); });
+  mk("album", K => { shell(K, T, 7, -14, 14, [[-14, 7], [-6, 7.8], [3, 7.2], [14, 5]]); cab(K, T2, 5.6, -7.6, 5, 7, 11.4); const c = ["#e0402f", "#2f6fc4", "#f6c12f", "#3f9a4a", "#b06cff", "#ff8ac4"]; for (const s of [-1, 1]) for (let k = 0; k < 5; k++) K.sp(c[(k + (s > 0 ? 2 : 0)) % 6], s * 6.9, -10 + k * 5, 4.9, 0.4, 1.5, 1.5); K.sp("#f6c12f", -3, 10, 5.9, 1.7, 1.7, 0.6).sp("#ff8ac4", 3, 8.6, 6.3, 1.7, 1.7, 0.6).sp("#3fd0e8", 0, 12, 5.3, 1.3, 1.3, 0.6).sp("#3f9a4a", -2.6, -10.6, 7.3, 1.6, 1.6, 0.6).sp("#b06cff", 2.8, -11, 7.3, 1.6, 1.6, 0.6); K.g(mMul(mT(0, -1.6, 12), mRx(-Math.PI / 2)), () => K.st("#ff4f9a", 0, 0, 0, 2.8, 0.7)); scheinw(K, 13.8); });
+  mk("glitzer", K => { shell(K, T, 7, -13.6, 13.6, [[-13, 6.8], [-6, 7.8], [3, 7], [13, 4.6]], { n: 2.8 }); cab(K, T2, 5.4, -7.2, 5.2, 6.8, 11, 3.4, 2.4, 0.78); const c = ["#ff5fa2", "#ffcf3f", "#5fd3ff", "#7ee081"], R = rng(9); for (let k = 0; k < 4; k++) K.bx("*" + c[k], -4.2 + k * 2.8, -11.4, 6.6, 2.6, 4, 0.9, 0.3); for (let k = 0; k < 26; k++) { const s = k % 2 ? 1 : -1; K.sp("*" + c[k % 4], s * (6.3 + R() * 0.5), -11 + R() * 22, 3 + R() * 2.6, 0.5); } for (let k = 0; k < 9; k++) K.sp("*#ffffff", -4 + R() * 8, 6.5 + R() * 5, 6.1 - 0.3 * 0, 0.45); scheinw(K, 13.4); });
+  mk("schnee", K => { shell(K, T, 6.4, -12.6, 13, [[-12, 7], [-5, 8], [3, 7.4], [13, 4.8]]); cab(K, "#ffffff", 5.4, -7, 4.8, 7, 11.2); for (const s of [-1, 1]) K.tb("#e0402f", [[s * 6.4, 1, 0.8], [s * 6.4, 13, 0.8], [s * 6.4, 16.4, 2.4], [s * 6.4, 17, 4.4]], 0.9).ax(CH, [s * 6.4, 9, 1], [s * 5, 8, 4], 0.5); K.lp("#ffffff", [[0, -1.4, 12, 4.4, 4.6, 1], [-3, 9, 6.4, 2, 3, 0.7], [3.2, 7.6, 6.7, 1.8, 2.4, 0.7], [0, -10.6, 7.4, 4.8, 2, 0.8]]); K.g(mMul(mT(0, -1.4, 13), mRx(-Math.PI / 2)), () => K.st("*#bfefff", 0, 0, 0, 2.6, 0.5, 0.35, 6)); scheinw(K, 13); });
+  mk("stern", K => { shell(K, T, 7, -14, 14, [[-14, 6.8], [-6, 7.6], [3, 6.8], [14, 4]], { n: 2.8 }); cab(K, T2, 5.2, -7.4, 5, 6.6, 10.8, 4, 2.6, 0.76); for (const s of [-1, 1]) K.pz("#ff8a1a", [[s * 6.4, -5], [s * 10, -14], [s * 6, -12.4]], 0, 0, 5.4, 0.9); K.g(mMul(mT(0, -1.4, 11.4), mRx(-Math.PI / 2)), () => K.st("*#fff6a8", 0, 0, 0, 4, 1)); K.g(mMul(mT(0, 9.4, 5.9), mRx(-Math.PI / 2)), () => K.st("#ffffff", 0, 0, 0, 2.4, 0.9)); lamps(K, 4.6, 12.8, 4.6, -13.6, 5); bump(K, 13.8, -14); });
+  mk("bonbon", K => { K.sp(T, 0, 0, 7, 7, 11, 5.6); for (let k = -2; k <= 2; k++) { const q = Math.sqrt(1 - (k * 3.6 / 11.2) ** 2); K.rg("#ffffff", 0, k * 3.6, 7, 6.9 * q, 0.75, mMul(mRx(Math.PI / 2), mRz(0.01), mS(1.01, 0.82, 1))); } for (const s of [-1, 1]) { K.g(mMul(mT(0, s * 10.4, 7), mRx(-s * Math.PI / 2)), () => { K.cy(T2, 0, 0, 0, 5.4, 1.2, 5.6, 18).rg("#ffffff", 0, 0, 0.6, 1.6, 0.6); }); } K.sp(GL, 0, 3.4, 10, 4.6, 4.4, 3.4); for (const s of [-1, 1]) K.sp(LT, s * 3.6, 9, 6, 1.1); });
+  mk("keks", K => { K.g(mRy(Math.PI / 2), () => { K.cy("#c98f4e", 0, 0, -1.5, 3, 3.3); for (const s of [-1, 1]) K.ri(5, (c, q) => K.sp("#4a2a18", c * 1.8, q * 1.8, s * 1.5, 0.6, 0.6, 0.35)).sp("#4a2a18", 0, 0, s * 1.5, 0.6, 0.6, 0.35); }); });
+}
+/*CARS1*/
 // ---------- Shader ----------
 const G3_LIB = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
@@ -9837,7 +10020,7 @@ void main(){
   w = W.xyz; L = p; N = mat3(i) * (n / vec3(dot(i[0], i[0]), dot(i[1], i[1]), dot(i[2], i[2])));
   C = vec4(c.a > .5 ? c.rgb * t.rgb : c.rgb, t.a); if (pt == 8.) { vec2 P = i[3].xy; float a = textureLod(uN, P / 410., 0.).r, b = textureLod(uN, P / 410., 0.).b, e = textureLod(uN, P / 97., 0.).r; C.rgb *= (.80 + .34 * a + .22 * e) * mix(vec3(1.), vec3(1.25, 1.06, .80), smoothstep(.46, .78, b)) * (mod(floor(P.y / 75.), 2.) < .5 ? 1.05 : .95); } M = vec4(m.xyz, pt); A = 1.; gl_Position = uVP * W;
 }`;
-const G3_FS = G3_LIB + `in vec3 w, N, L; in vec4 C; flat in vec4 M; in float A; out vec4 o;
+const G3_FS = G3_LIB + `in vec3 w, N, L; in vec4 C; flat in vec4 M; in float A; out vec4 o; uniform sampler2D uDec; uniform vec3 uCar;
 void main(){
   float cd = length(uCam - w); if (cd < 92. && (cd - 50.) / 42. < fract(52.9829 * fract(dot(floor(gl_FragCoord.xy), vec2(.06711, .00584))))) discard; // was dicht vor der Kamera steht, blendet aus und verdeckt das Auto nicht
   vec3 n = normalize(N), V = normalize(uCam - w), al = lin(C.rgb), T = abs(n.z) > .95 ? vec3(1,0,0) : normalize(cross(vec3(0,0,1), n)); float ro = M.x, me = M.y, ao = 1., coat = 0., al4 = C.a; int pt = int(M.w + .5); vec3 glow = al * M.z * 1.5;
@@ -9857,10 +10040,13 @@ void main(){
     if (top > .5) { ln = max(ln, (1. - smoothstep(fy, fy * 2., abs(L.y - 5.4))) * step(ax, 4.7)); ln = max(ln, (1. - smoothstep(fy, fy * 2., abs(L.y + 6.9))) * step(ax, 4.4)); ln = max(ln, (1. - smoothstep(fy, fy * 2., abs(ax - 4.6))) * max(step(5.4, L.y), step(L.y, -6.9)) * step(abs(L.y), 11.5)); }
     al *= 1. - ln * .8; coat = 1. - in1; if (in1 > .5) { al = vec3(.09, .035, .02); ro = .8; } if (ax < 4.3 && top < .5 && L.z < 6. && abs(L.y) < 11.5) { al = vec3(.01); coat = 0.; } ao = clamp(.45 + L.z * .12, .4, 1.);
   }
+  else if (pt == 12) { vec4 k = texture(uDec, vec2(L.x / 24. + .5, .5 - L.y / 48.)); if (k.a < .5) discard; al = lin(k.rgb / k.a) * mix(.62, 1., smoothstep(.93, .96, L.z)); n = L.z > .95 ? vec3(0., 0., 1.) : normalize(vec3(V.xy, .2)); }
+  else if (pt == 13) { coat = .8; ao = clamp(.5 + L.z * .1, .45, 1.); }
   else if (pt == 9) { float g = texture(uN, L.xy * .9).r, a = atan(L.y, L.x), r = length(L.xy); al *= .45 + .9 * g + .25 * texture(uN, L.xy * 3.).b; al = mix(al, lin(vec3(.35,.5,.25)), smoothstep(.8, 1., r) * .6);
     float ve = 0.; for (int k = 0; k < 4; k++) { float q = a - (float(k) * 1.6 + .4 + .35 * sin(r * 7. + float(k))); q = abs(atan(sin(q), cos(q))) * r; ve = max(ve, (1. - smoothstep(.02, .05, q)) * smoothstep(.95, .6 - .1 * float(k % 2), r)); } ve = max(ve, step(r, .245)); glow += ve * vec3(3.2, .55 + .35 * sin(uT * 2.5 + r * 14.), .05) * (.8 + .5 * texture(uN, L.xy * 2. - uT * .03).r); ao = .75 + .25 * L.z; }
   else if (pt == 10) { float e = abs(L.x); al *= .9 + .2 * texture(uN, L.xy * .03).r; if (e > 22.) al = vec3(.8); }
   else if (pt == 11) { float f = fract(w.y / 1.6); al *= .7 + .5 * smoothstep(0., .5, f) * smoothstep(1., .5, f); }
+  if ((pt == 13 || pt == 7) && n.z > .35 && distance(w.xy, uCar.xy) < 30.) { vec4 k = texture(uDec, vec2(L.x / 24. + .5, .5 - L.y / 48.)); al = mix(al, lin(k.rgb), k.a); }
   float sh = shad(w, n); vec3 c;
   if (pt == 5) { float nv = abs(dot(n, V)), fr = .05 + .95 * pow(1. - nv, 4.); vec3 R = reflect(-V, n); fr *= smoothstep(-1.2, .3, R.z) * .8; c = skyC(vec3(R.xy, abs(R.z))) * fr + pow(max(0., dot(R, uSun)), 300.) * 5. + al * .08; al4 = clamp(fr + .07, 0., 1.) * C.a; o = vec4(fin(c / max(al4, .2), w), al4); return; }
   if (uToon > .5 && pt == 8) c = al * (vec3(.50,.58,.74) + vec3(1.42, 1.25, .95) * (smoothstep(.2, .6, sh) * .75 + .25 * sh)) * mix(.8, 1.12, smoothstep(2.6, 3., L.z));
@@ -10020,11 +10206,7 @@ function g3Init() {
     gl.bindBuffer(gl.ARRAY_BUFFER, ib); for (let k = 0; k < 5; k++) { gl.enableVertexAttribArray(4 + k); gl.vertexAttribPointer(4 + k, 4, gl.FLOAT, false, 80, k * 16); gl.vertexAttribDivisor(4 + k, 1); }
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.eb); gl.bindVertexArray(null); return v;
   };
-  for (const [k, b] of Object.entries(g3Models())) {
-    const n = b.p.length / 3, ab = new ArrayBuffer(n * 44), f = new Float32Array(ab), u = new Uint8Array(ab);
-    for (let i = 0; i < n; i++) { f.set([b.p[i * 3], b.p[i * 3 + 1], b.p[i * 3 + 2], b.n[i * 3], b.n[i * 3 + 1], b.n[i * 3 + 2], ...b.c.slice(i * 4, i * 4 + 4)], i * 11); for (let j = 0; j < 4; j++) u[i * 44 + 40 + j] = Math.round(Math.max(0, Math.min(1, b.m[i * 4 + j])) * 255); }
-    const m = { n: b.ix.length, vb: buf(ab), ib: gl.createBuffer(), q: [], qa: [] }; gl.bindVertexArray(null); m.eb = buf(new Uint32Array(b.ix), gl.ELEMENT_ARRAY_BUFFER); m.v = G.vao(m, m.ib); G.mesh[k] = m;
-  }
+  G.make = g3Models(); G.dec = gl.createTexture();
   // Rauschen für Flor, Asphalt, Holz, Wasser und Wolken
   const S = 256, d = new Uint8Array(S * S * 4), R = rng(1234), lay = oct => { const o = new Float32Array(S * S); let amp = 1, sum = 0; for (const n of oct) { const g = Float32Array.from({ length: n * n }, () => R()); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const fx = x / S * n, fy = y / S * n, i = fx | 0, j = fy | 0, a = sstep(fx - i), b = sstep(fy - j), q = (p, r) => g[(r % n) * n + p % n]; o[y * S + x] += amp * ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b); } sum += amp; amp *= 0.55; } return o.map(v => Math.max(0, Math.min(1, (v / sum - 0.5) * 1.5 + 0.5))); };
   const A = lay([4, 8, 16, 32, 64]), E = lay([16, 32, 64, 128]); for (let i = 0; i < S * S; i++) { d[i * 4] = A[i] * 255; d[i * 4 + 1] = R() * 255; d[i * 4 + 2] = E[i] * 255; d[i * 4 + 3] = 255; }
@@ -10040,6 +10222,156 @@ function g3Init() {
   return G;
 }
 
+// Modell holen. Gebaut wird es erst, wenn es zum ersten Mal gebraucht wird
+function g3Mesh(G, k) {
+  let m = G.mesh[k]; if (m) return m; const gl = G.gl, b = g3Builder(); if (!G.make[k]) throw new Error("Modell fehlt: " + k); G.make[k](b);
+  const n = b.p.length / 3, ab = new ArrayBuffer(n * 44), f = new Float32Array(ab), u = new Uint8Array(ab);
+  for (let i = 0; i < n; i++) { const o = i * 11, a = i * 3, c = i * 4; f[o] = b.p[a]; f[o + 1] = b.p[a + 1]; f[o + 2] = b.p[a + 2]; f[o + 3] = b.n[a]; f[o + 4] = b.n[a + 1]; f[o + 5] = b.n[a + 2]; f[o + 6] = b.c[c]; f[o + 7] = b.c[c + 1]; f[o + 8] = b.c[c + 2]; f[o + 9] = b.c[c + 3]; for (let j = 0; j < 4; j++) u[i * 44 + 40 + j] = Math.round(Math.max(0, Math.min(1, b.m[c + j])) * 255); }
+  gl.bindVertexArray(null); m = { n: b.ix.length, vb: G.buf(ab), ib: gl.createBuffer(), q: [], qa: [] }; gl.bindVertexArray(null); m.eb = G.buf(new Uint32Array(b.ix), gl.ELEMENT_ARRAY_BUFFER); m.v = G.vao(m, m.ib); return G.mesh[k] = m;
+}
+const G3_TR = new Set(["glass", "bubble", "loopb", "c_dome"]); // durchsichtige Modelle
+const g3Add = G => (k, m, c = G3_W) => { const M = G.mesh[k] || g3Mesh(G, k); (c[3] < 1 || G3_TR.has(k) ? M.qa : M.q).push(...m, c[0], c[1], c[2], c[3]); };
+// Aufkleber, „Mein Auto“ und „Echtes Auto“ liegen als Bild von oben auf dem Auto (24 x 48 Einheiten)
+function g3Decal(G, look) {
+  const id = look.id, im = id === "mycar" ? myImg : id === "echt" ? echtImg : null, key = id + "|" + (im ? im.src.length : 0); if (G.decK === key) return; G.decK = key;
+  const c = document.createElement("canvas"); c.width = 256; c.height = 512; const g = c.getContext("2d"), k = 256 / 24; g.setTransform(k, 0, 0, -k, 128, 256);
+  if (id === "mycar") { g.save(); g.beginPath(); g.rect(-7.9, -16, 15.8, 32); g.clip(); drawMyCar(g, 0); g.restore(); } else if (id === "echt") { g.save(); drawEcht(g); g.restore(); }
+  const gl = G.gl; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, G.dec); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v);
+}
+// Ein Auto an Matrix M setzen (Boden, Mitte, Front nach +y). look wie aus carOf() oder dress().
+// o: steer, spin (Raddrehung), al (Deckkraft), bz, nick, roll (Federung), t (Sekunden), bill (leuchtende Punkte), dirt (Farbe der Flecken)
+function g3Car(add, look, M, o = {}) {
+  const id = G3_CARS[look.id] ? look.id : "gold", D = G3_CARS[id], al = o.al == null ? 1 : o.al, t = o.t || 0, P = look.parts || {}, W1 = [1, 1, 1, al], big = P.w === "monster" ? 1.45 : 1, up = (D.z ? D.z + Math.sin(t * 2.6) * 0.5 : 0) + (big > 1 && D.w.length ? 2.2 : 0), st = o.steer || 0;
+  const Q = mMul(M, mT(0, 0, (o.bz || 0) + up), mRx(o.nick || 0), mRy(o.roll || 0), mS(1.06)), body = [...hex3(/^#[0-9a-f]{6}$/i.test(look.body || "") ? look.body : "#e0402f"), al], at = (...m) => mMul(Q, ...m);
+  const V = VEH[id], S0 = SHAPES[id], hl = id === "echt" ? echtDim.l / 2 : id === "mycar" ? 15 : V ? V.hl + (["schiff", "zug", "flugzeug", "shuttle"].includes(id) ? 2 : 0) : S0 ? S0.l / 2 : 13;
+  const glow = (x, y, z, r, c, a) => { if (!o.bill) return; const p = [0, 1, 2].map(i => Q[i] * x + Q[4 + i] * y + Q[8 + i] * z + Q[12 + i]); o.bill(p[0], p[1], p[2], r, c, a); };
+  if (D.st) add(g3ImgKey(id), Q, W1); else add(D.m || "c_" + id, Q, body);
+  for (const [x, y, r, w, fest] of D.w) for (const s of [-1, 1]) { const R = r * big, rim = P.w ? "#ffffff" : D.rim || "#dfe5ec", wm = mMul(M, mT(s * (x + (big - 1) * 3) * 1.06, y * 1.06, R * 1.06 + (D.z && up < 2 ? D.z : 0)), mRz(y > 0 && !fest ? st * 0.45 : 0), mRx(-(o.spin || 0) * 2.78 / r), mS(w * (P.w === "slick" ? 1.45 : big), R / 2.62, R / 2.62)); add(G3_WP[P.w] || "wheel", wm, [...hex3(rim), al]); const lv = P.w && o.lv ? o.lv(P.w) : 1; if (lv > 1) add("g_lvring", wm, [...hex3(G3_LVC[lv - 1]), al]); }
+  if (id === "cabrio") { if (al === 1) add("glass", Q, W1); add("driver", Q, W1); add("head", at(mT(-2.15, -2.5, 8.2), mRz(st * 0.35), mRy(-st * 0.12)), W1); }
+  if (D.s) { add("driver", at(mT(D.s[0] + 2.15, D.s[1] + 2.6, D.s[2] - 4.6)), W1); add("head", at(mT(D.s[0], D.s[1] + 0.1, D.s[2] + 3.6), mRz(st * 0.35)), W1); }
+  if (D.blink) { const q = Math.floor(t * 5.5) % 2; for (const s of [-1, 1]) { const on = (s > 0) === !!q; add("spark", at(mT(D.blink[0] + s * 2.4, D.blink[1], D.blink[2] - 0.6), mS(1.3, 1, 0.9)), [...(s > 0 ? [0.25, 0.5, 1] : [1, 0.15, 0.12]).map(v => v * (on ? 1 : 0.45)), al]); if (on) glow(s * 2.4, D.blink[1], D.blink[2], 6, s > 0 ? [0.3, 0.6, 1.6] : [1.6, 0.3, 0.2], 0.55); } }
+  for (const [x, y, z, r] of D.fl || []) for (let k = 0; k < 4; k++) { const f = 0.8 + 0.3 * Math.sin(t * 47 + k * 2 + x); glow(x, y - k * r * 1.2, z, r * (1.5 - k * 0.27) * f, k ? [1.5, 0.55, 0.1] : [1.6, 1.3, 0.7], 0.9 - k * 0.18); }
+  if (id === "wanne") add("c_duck2", at(mT(0, 1.4, 10.6 + Math.sin(t * 4) * 0.4), mRy(Math.sin(t * 3) * 0.12)), W1);
+  if (id === "heli") { add("c_rotor", at(mT(0, 1, 14), mRz(t * 21)), W1); add("c_rotor", at(mT(0.9, -21.8, 13.6), mRy(Math.PI / 2), mRz(t * 30), mS(0.24)), W1); }
+  if (id === "flugzeug") add("c_prop", at(mT(0, 18.6, 6), mRy(t * 26)), W1);
+  if (id === "ufo") { if (al === 1) add("c_dome", Q, W1); for (let k = 0; k < 8; k++) { const a = k * 0.7854 + t * 1.6, c = hex3(["#ff4f9a", "#ffd23f", "#3fd0e8", "#7dff7a"][(k + Math.floor(t * 4)) % 4]); add("spark", at(mT(Math.cos(a) * 9.2, Math.sin(a) * 9.2, 7.2), mS(1)), [...c, al]); } }
+  if (id === "bonbon") for (const s of [-1, 1]) for (const y of [-6.5, 6.5]) add("c_keks", mMul(M, mT(s * 7.2, y * 1.06, 3.5), mRz(y > 0 ? st * 0.45 : 0), mRx(-(o.spin || 0) * 0.85)), W1);
+  if (D.w.length === 0 && id === "echt") for (const s of [-1, 1]) for (const y of [-0.62, 0.62]) add("wheel", mMul(M, mT(s * echtDim.w * 0.46, y * hl, 2.2), mRx(-(o.spin || 0)), mS(0.8, 0.8, 0.8)), [0.87, 0.9, 0.93, al]);
+  if (id === "zug" || id === "traktor" || id === "schiff") for (let k = 0; k < 3; k++) { const u = (t * 1.1 + k / 3) % 1, p = { zug: [0, 9.6, 19], traktor: [2.2, 6.4, 18], schiff: [0, -10, 18] }[id]; glow(p[0], p[1] - u * 9, p[2] + u * 11, 1.4 + u * 3.6, [0.95, 0.95, 0.97], 0.6 * (1 - u) * al); }
+  g3Parts(add, look, id, Q, o); // Teile und Ausbau aus der Werkstatt
+  if (o.dirt) add("c_mud", Q, [...o.dirt, al]);
+}
+/*PARTS3D0*/
+// ======================= Sichtbare Werkstatt-Teile =======================
+// Räder, Motor, Spoiler und die vier Ausbaustufen als 3D-Modelle, auf der Strecke und in der Garage gleich.
+// Sie sitzen dort, wo die Karosserie wirklich ist: g3Height() tastet jedes Auto von oben ab. Gefärbte Stellen zeigen die Stufe (G3_LVC).
+const G3_LVC = ["#aeb7c0", "#3cb043", "#2f7fe8", "#9a4fe0", "#ffc928"]; // Stufe 1 bis 5: grau, grün, blau, lila, gold
+const g3Ring = (n, r, f) => Array.from({ length: n }, (_, i) => f(Math.cos(i / n * 6.28318) * r, Math.sin(i / n * 6.28318) * r, i));
+// Kurzschrift: P = gefärbte Stelle, C = feste Farbe, M = Metall, two = beide Seiten
+const g3PK = b => ({ b, P: (k = 1, r = 0.28) => { b.mat("#ffffff", r, 0, { tint: true }); b.C = [k, k, k, 1]; return b; }, C: (c, r = 0.5, o) => b.mat(c, r, 0, o), M: (c = "#dfe5ec", r = 0.14) => b.mat(c, r, 1), two: f => { f(-1); f(1); } });
+const G3_PARTS = {
+  ...Object.fromEntries(Object.entries({ // Reifen, Felge, Speichen, Flankenfarbe, Stollen
+    slick: ["#1b1c1e", "#3a3f47", 6, "#ffd23f", 0], grip: ["#26282b", "#c9ced6", 8, "#ffffff", 1], lug: ["#1b1c1e", "#f2c14e", 6, null, 2], gold: ["#1b1c1e", "#f2b81c", 5, "#fff1c0", 0]
+  }).map(([k, [ty, ri, sp, wl, tr]]) => ["w_" + k, K => { const b = K.b, R = mRy(Math.PI / 2); b.at(R); K.C(ty, 0.85).lathe([[1.7, -1.02], [2.45, -1.05], [tr === 2 ? 2.5 : 2.72, -0.8], [tr === 2 ? 2.5 : 2.78, 0], [tr === 2 ? 2.5 : 2.72, 0.8], [2.45, 1.05], [1.7, 1.02]], 30);
+    if (tr) for (let i = 0; i < (tr === 2 ? 14 : 22); i++) for (const s of [-1, 1]) b.at(mMul(R, mRz((i + (s > 0 ? 0.5 : 0)) / (tr === 2 ? 14 : 22) * 6.2832), mT(tr === 2 ? 2.58 : 2.74, 0, s * 0.55), mRx(s * 0.35))).box(0, 0, 0, tr === 2 ? 0.5 : 0.28, tr === 2 ? 0.62 : 0.4, 1, 0.08);
+    b.at(R); if (wl) for (const s of [-1, 1]) { if (k === "grip") for (let i = 0; i < 12; i++) K.C(wl, 0.6).at(mMul(R, mRz(i * 0.5236), mT(2.1, 0, s * 1.06))).box(0, 0, 0, 0.28, 0.62, 0.1); else K.C(wl, 0.5).tube(g3Ring(28, 2.1, (c, q) => [c, q, s * 1.04]), 0.15, 5, true); } b.at(R);
+    K.M(ri, 0.3).lathe([[0, -0.5], [1.75, -0.5], [1.75, 0.5], [0, 0.5]], 24); for (const s of [-1, 1]) { b.at(R); K.M(ri, 0.22).tube(g3Ring(26, 1.68, (c, q) => [c, q, s * 0.95]), 0.17, 6, true); K.C("#15171a", 0.7).at(mMul(R, mT(0, 0, s * 0.52))).cyl(1.6, 1.6, -0.03, 0.03, 20); K.M(ri, 0.22); for (let i = 0; i < sp; i++) b.at(mMul(R, mRz(i / sp * 6.2832), mT(0.95, 0, s * 0.72))).box(0, 0, 0, 1.5, 0.5, 0.35, 0.12); b.at(R).sph(0, 0, s * 0.8, 0.5, 0.5, 0.4, 10); } b.at(null); }])),
+  g_lvring: K => { const b = K.b; b.at(mRy(Math.PI / 2)); K.P(1, 0.15); for (const s of [-1, 1]) b.tube(g3Ring(30, 1.86, (c, q) => [c, q, s * 1.06]), 0.2, 6, true); b.at(null); },
+  c_p_turbo: K => { const b = K.b; K.M("#8d96a0", 0.25).at(mMul(mT(0, 0, 1.5), mRy(Math.PI / 2))).tube(g3Ring(20, 1.5, (c, q) => [c, q, 0]), 1, 9, true).cyl(1.3, 1.3, -1.2, 1.2, 16); K.P(1, 0.2).cyl(0.9, 0.9, 1.2, 1.7, 14).cyl(0.9, 0.9, -1.7, -1.2, 14).at(null); K.M(); K.two(s => b.tube([[s * 1, -0.6, 1.4], [s * 2.6, -1.4, 1.5], [s * 3, -3.4, 0.6]], 0.6, 8)); K.C("#e0402f", 0.35).tube([[0, 1.4, 1.6], [0, 3, 1], [0, 3.8, 0]], 0.6, 8); },
+  c_p_jet: K => { const b = K.b; b.at(mRx(Math.PI / 2)); K.M("#8d96a0", 0.22).lathe([[0.7, -1.6], [1.1, -1.6], [1.15, 0.6], [1.5, 1.6], [1.15, 1.6], [0.8, 0.4]], 18); K.P(1, 0.2).lathe([[1.14, -0.7], [1.36, -0.5], [1.36, 0.1], [1.14, 0.3]], 18); K.C("#15171a", 0.8).cyl(0.8, 0.8, -0.2, 0.3, 14).at(null); },
+  c_p_v8: K => { const b = K.b; K.M("#8b949e", 0.3).box(0, 0, 1.1, 5.4, 5.8, 2.4, 0.5); K.two(s => { b.at(mMul(mT(s * 1.9, 0, 2.6), mRy(s * 0.6))); K.C("#e0402f", 0.3).box(0, 0, 0, 2, 5.6, 1.3, 0.45); K.M(); for (let k = 0; k < 4; k++) b.sph(0, -2 + k * 1.35, 0.8, 0.35, 0.35, 0.25, 7); b.at(null); K.M(); for (let k = 0; k < 4; k++) b.tube([[s * 2.6, -2.1 + k * 1.4, 1.8], [s * 3.9, -2.3 + k * 1.4, 2], [s * 4.3, -2.9 + k * 1.4, 3.6]], 0.38, 6); }); K.P(1, 0.2).box(0, 0, 3.6, 2.6, 4.2, 1.4, 0.4); K.M().box(0, 0.8, 4.9, 3, 2.8, 1.5, 0.5); K.C("#15171a", 0.7).box(0, 2.1, 5, 2.4, 0.4, 0.9, 0.2); },
+  c_p_rocket: K => { const b = K.b; b.at(mRx(Math.PI / 2)); K.C("#eef1f4", 0.3).lathe([[0, -7], [0.9, -6.2], [2.2, -3.4], [2.5, 0], [2.3, 2.2], [0, 2.2]], 22); K.C("#e0402f", 0.3).lathe([[0, -7.1], [0.95, -6.2], [1.75, -4.5], [0, -4.5]], 22); K.P(1, 0.2).cyl(2.62, 2.62, -1.6, -0.4, 22); K.C("#5d6670", 0.35).lathe([[1.3, 2], [1.7, 2], [2.4, 3.8], [1.9, 3.8]], 20).at(null); K.C("#e0402f", 0.3); for (const a of [0.9, -0.9, 3.14159]) b.at(mMul(mRy(a), mT(0, -0.6, 3))).box(0, -0.6, 0, 0.5, 3, 2, 0.2); b.at(null); },
+  c_p_eco: K => { const b = K.b; K.C("#3cb043", 0.3).box(0, 0, 1.3, 5, 4.4, 2.6, 0.6); K.C("#e9ffe0", 0.35).box(0, 0, 1.3, 5.15, 3, 1.1, 0.1); K.P(1, 0.2); K.two(s => b.at(mT(s * 1.4, 0, 2.5)).cyl(0.6, 0.6, 0, 0.8, 12).at(null)); K.C("#6fdc6f", 0.4); for (const s of [-1, 1]) b.at(mMul(mT(0, 0, 2.6), mRz(s * 0.9 + 0.3), mRx(0.7))).sph(0, 1.7, 0, 0.9, 1.8, 0.28, 10); b.at(null).tube([[0, 0, 2.5], [0, 0.1, 3.4]], 0.2, 5); },
+  c_p_wing: K => { const b = K.b; K.C("#26282c", 0.35).at(mMul(mT(0, 0, 3.8), mRx(-0.12))).box(0, 0, 0, 14.6, 3, 0.55, 0.25); K.P(1, 0.2).box(0, -1.3, 0.1, 14.7, 0.5, 0.7, 0.2).at(null); K.two(s => { K.C("#26282c", 0.35).box(s * 7.3, 0, 3.7, 0.4, 3.6, 1.7, 0.15); K.M("#5d6670", 0.35).box(s * 3.9, 0.3, 1.8, 0.45, 1.5, 4, 0.15); }); },
+  c_p_bigwing: K => { const b = K.b; K.C("#ffd23f", 0.3).at(mMul(mT(0, 0, 6.4), mRx(-0.16))).box(0, 0, 0, 18.4, 4.2, 0.7, 0.3); K.C("#e0402f", 0.3).box(0, 0, 0.06, 18.5, 1.2, 0.75, 0.3).at(null); K.C("#ffd23f", 0.3).at(mMul(mT(0, 0.4, 4.2), mRx(-0.16))).box(0, 0, 0, 16, 2.4, 0.5, 0.2).at(null); K.two(s => { K.P(1, 0.2).box(s * 9.2, 0, 5.8, 0.55, 5, 4, 0.25); K.M("#5d6670", 0.35).tube([[s * 3.6, 1.4, 0], [s * 4.4, 0, 6.3]], 0.45, 7); }); },
+  c_p_fin: K => { const b = K.b; b.at(mMul(mRz(Math.PI / 2), mRx(Math.PI / 2))); const P = [[5.4, -0.6], [2.6, 3], [-0.6, 6.4], [-3, 7.6], [-2.2, 4.6], [-2.6, 2], [-3.4, -0.6]]; K.C("#3d4a5a", 0.35).ext(P, -0.45, 0.45); K.P(1, 0.2).tube(P.slice(0, 4).map(([x, y]) => [x, y, 0]), 0.5, 7).at(null); },
+  c_p_ram: K => { const b = K.b; K.M("#9aa5b1", 0.25); for (const z of [0, 2.4]) b.tube(Array.from({ length: 11 }, (_, i) => { const u = i / 5 - 1; return [u * 7.2, 1.2 - 1.8 * u * u * u * u, z]; }), 0.7, 8); K.P(1, 0.2); for (const x of [-3.6, 0, 3.6]) b.box(x, 1.2, 1.2, 1, 1, 3.4, 0.3); K.M("#5d6670", 0.35); K.two(s => b.tube([[s * 3.6, 1, 0.4], [s * 3.6, -1.6, 0.4]], 0.5, 6)); },
+  u_pipe: K => { const b = K.b; b.at(mRx(Math.PI / 2)); K.M("#dfe5ec", 0.12).lathe([[0.55, -2.4], [0.8, -2.4], [0.8, 1], [1, 1.5], [0.72, 1.5], [0.6, 0.6]], 16); K.C("#15171a", 0.9).cyl(0.62, 0.62, 0.2, 0.5, 12).at(null); },
+  u_lip: K => { const b = K.b; K.C("#26282c", 0.4).tube(Array.from({ length: 11 }, (_, i) => { const u = i / 5 - 1; return [u * 7, -1.9 * u * u * u * u, 0]; }), 0.42, 6); K.P(1, 0.2); K.two(s => b.at(mMul(mT(s * 6.9, -2.2, 1), mRy(s * 0.25))).box(0, 0, 0, 0.5, 3, 2.2, 0.2).at(null)); },
+  u_nitro: K => { const b = K.b; b.at(mRx(Math.PI / 2)); K.P(1, 0.15).lathe([[0, -2.6], [0.6, -2.5], [0.95, -1.9], [0.95, 1.6], [0, 1.7]], 16); K.M().cyl(0.4, 0.5, 1.6, 2.5, 12); K.C("#ffffff", 0.3).cyl(0.99, 0.99, -0.6, 0.3, 16).at(null); },
+  u_bar: K => { const b = K.b; K.M("#8b949e", 0.25).tube([[0, -5, 0], [0, 5, 0]], 0.5, 8).tube([[0, -5, 0], [-0.8, -5.8, 0]], 0.5, 8).tube([[0, 5, 0], [-0.8, 5.8, 0]], 0.5, 8); },
+  g_flame: K => { const b = K.b; b.at(mRx(Math.PI / 2)).mat("#ffffff", 0.9, 0, { tint: true, glow: 1 }).lathe([[0, 0], [1.5, 0.1], [1.9, 1.4], [1.3, 4], [0, 7.4]], 14); b.mat("#fff2b0", 0.9, 0, { glow: 1 }).lathe([[0, -0.1], [1.56, 0], [1.3, 0.5], [0, 0.6]], 14).at(null); },
+};
+function g3PartModels(mk) { for (const k in G3_PARTS) mk(k, b => G3_PARTS[k](g3PK(b))); }
+// Maße, die sich nicht ablesen lassen: y0 Heck, y1 Front, hw halbe Breite, zb Stoßstange, ey Platz für den Motor
+const G3_FIT = { zug: { y0: -18 }, heli: { y0: -9, y1: 12, hw: 5.6, zb: 5 }, ufo: { y0: -9.6, y1: 9.6, hw: 9, zb: 5, ey: -7 }, einhorn: { y0: -19.6, y1: 3, ey: -11.5 }, monster: { zb: 7 }, jeep: { zb: 3.4 }, dragster: { ey: -13, hw: 4.6 }, flugzeug: { hw: 3.6, zb: 5 }, shuttle: { hw: 4, zb: 4 }, wanne: { zb: 4 }, schiff: { zb: 4 }, bagger: { y1: 11, zb: 3 }, bonbon: { zb: 4 }, hover: { zb: 4 }, kart: { zb: 1.9 }, kaefer: { ey: -7 } };
+// Selbst gemaltes Auto und Foto-Auto: das Bild wird zu einem gewölbten Spielzeugauto aufgeblasen
+function g3FromImage(K, id) {
+  const ec = id === "echt", im = ec ? echtImg : myImg, D = ec ? echtDim : { w: 18, l: 31 }, nx = 72, ny = 112, cv2 = document.createElement("canvas"), b = K.b; cv2.width = nx; cv2.height = ny; const g = cv2.getContext("2d", { willReadFrequently: true });
+  if (im) g.drawImage(im, 0, 0, nx, ny); else { g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(6, 7, nx - 12, ny - 14, 20); g.fill(); g.fillStyle = "#5d6f7e"; g.font = "800 44px Figtree, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; if (ec) { g.fillRect(18, 46, 36, 24); g.fillRect(28, 40, 16, 8); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(36, 58, 8, 0, 7); g.fill(); } else g.fillText("?", nx / 2, ny / 2); }
+  let d; try { d = g.getImageData(0, 0, nx, ny).data; } catch { d = new Uint8ClampedArray(nx * ny * 4).fill(255); }
+  const A = (x, y) => x < 0 || y < 0 || x >= nx || y >= ny ? 0 : d[(y * nx + x) * 4 + 3] > 90 ? 1 : 0, q = new Float32Array(nx * ny).fill(99), at = (x, y) => x < 0 || y < 0 || x >= nx || y >= ny ? 0 : q[y * nx + x];
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) q[y * nx + x] = A(x, y) ? Math.min(at(x - 1, y) + 1, at(x, y - 1) + 1, at(x - 1, y - 1) + 1.4, at(x + 1, y - 1) + 1.4) : 0;
+  for (let y = ny - 1; y >= 0; y--) for (let x = nx - 1; x >= 0; x--) if (A(x, y)) q[y * nx + x] = Math.min(q[y * nx + x], at(x + 1, y) + 1, at(x, y + 1) + 1, at(x + 1, y + 1) + 1.4, at(x - 1, y + 1) + 1.4);
+  const H = (x, y) => { let s = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) s += at(x + i, y + j); s /= 9; const v = 1 - Math.max(0, Math.min(1, y / ny * 1)), cab = sstep((s - 9) / 9) * sstep((v - 0.18) / 0.14) * sstep((0.72 - v) / 0.16); return 1.6 + 4.9 * Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, s / 7)) ** 2)) + cab * 2.6; }, sx = D.w / nx, sy = D.l / ny, P = (x, y) => [(x + 0.5) * sx - D.w / 2, D.l / 2 - (y + 0.5) * sy];
+  K.C("#ffffff", 0.35, { pat: 13 }); const id2 = new Int32Array(nx * ny).fill(-1), cl = (x, y) => { let bx = x, by = y; if (q[y * nx + x] < 3) for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) if (at(x + i, y + j) > at(bx, by) && at(x + i, y + j) < 4) { bx = x + i; by = y + j; } const i = (by * nx + bx) * 4; return [d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, 0]; };
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (A(x, y)) { const [a, c] = P(x, y), n = v3n([(H(x - 1, y) - H(x + 1, y)) / (2 * sx), (H(x, y + 1) - H(x, y - 1)) / (2 * sy), 1]); id2[y * nx + x] = b.v([a, c, H(x, y)], n, cl(x, y)); }
+  // Flächen aus je 4 oder 3 Punkten, der Rand bekommt eine glatte Seitenwand
+  const ed = new Map(), N2 = (x, y) => x < nx && y < ny ? id2[y * nx + x] : -1, pos = []; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) if (id2[y * nx + x] >= 0) pos[id2[y * nx + x]] = [x, y];
+  for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) { const f = [N2(x, y), N2(x, y + 1), N2(x + 1, y + 1), N2(x + 1, y)].filter(k => k >= 0); if (f.length < 3) continue; if (f.length > 3) b.q(f[0], f[1], f[2], f[3]); else b.ix.push(f[0], f[1], f[2]); f.forEach((k, i) => ed.set(k + "," + f[(i + 1) % f.length], [k, f[(i + 1) % f.length]])); }
+  const wall = ([x, y]) => { let u = 0, v = 0; for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) if (!A(x + i, y + j)) { u += i; v -= j; } const [px, py] = P(x, y), n = v3n([u, v, 0.001]), c = cl(x, y); return [b.v([px, py, 1.2], n, c), b.v([px, py, H(x, y)], n, c)]; };
+  for (const [k, [a, e]] of ed) if (!ed.has(e + "," + a)) { const [p0, p1] = wall(pos[a]), [r0, r1] = wall(pos[e]); b.q(p0, r0, r1, p1); }
+}
+// Name des Modells zum Bild; ein neues Bild bekommt ein neues Modell
+function g3ImgKey(id) {
+  const im = id === "echt" ? echtImg : myImg; if (im && !im.g3) im.g3 = g3.imN = (g3.imN || 0) + 1; const k = "c_" + id + (im ? im.g3 : 0), G = g3.G; if (!G.make[k]) G.make[k] = b => g3FromImage(g3PK(b), id); return k;
+}
+const g3Hf = {};
+function g3Height(G, id) { // Höhe der Karosserie von oben, Raster 0,25
+  const im = id === "mycar" || id === "echt", key = im ? g3ImgKey(id) : "c_" + id; if (g3Hf[key]) return g3Hf[key];
+  const NX = 104, NY = 192, Q = 0.25, z = new Float32Array(NX * NY), la = new Uint8Array(NX * NY), D = G3_CARS[id] || {};
+  { const m = g3Builder(); G.make[D.m || key](m); const p = m.p;
+    for (let i = 0; i < m.ix.length; i += 3) {
+      const a = m.ix[i] * 3, b = m.ix[i + 1] * 3, c = m.ix[i + 2] * 3, lo = (k, o) => Math.max(0, Math.floor((Math.min(p[a + k], p[b + k], p[c + k]) + o) / Q)), hi = (k, o, n) => Math.min(n - 1, Math.ceil((Math.max(p[a + k], p[b + k], p[c + k]) + o) / Q)), d = (p[b + 1] - p[c + 1]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 1] - p[c + 1]); if (Math.abs(d) < 1e-6) continue;
+      for (let y = lo(1, 24), y1 = hi(1, 24, NY); y <= y1; y++) for (let x = lo(0, 13), x1 = hi(0, 13, NX); x <= x1; x++) { const X = x * Q - 13 - p[c], Y = y * Q - 24 - p[c + 1], u = ((p[b + 1] - p[c + 1]) * X + (p[c] - p[b]) * Y) / d, v = ((p[c + 1] - p[a + 1]) * X + (p[a] - p[c]) * Y) / d; if (u < -0.02 || v < -0.02 || u + v > 1.02) continue; const h = u * p[a + 2] + v * p[b + 2] + (1 - u - v) * p[c + 2], q = y * NX + x; if (h > z[q]) { z[q] = h; la[q] = m.c[m.ix[i] * 4 + 3] > 0.5 || im ? 1 : 0; } }
+    } }
+  const ix = (x, y) => Math.max(0, Math.min(NY - 1, Math.round((y + 24) / Q))) * NX + Math.max(0, Math.min(NX - 1, Math.round((x + 13) / Q))), at = (x, y) => z[ix(x, y)], H = { at, paint: (x, y) => la[ix(x, y)], max: (x, y, r) => { let m = 0; for (let i = -r; i <= r; i += 0.5) for (let j = -r; j <= r; j += 0.5) m = Math.max(m, at(x + i, y + j)); return m; } };
+  const on = y => Math.max(at(0, y), at(2, y), at(-2, y)) > 2.2; let y0 = -23.5, y1 = 23.5, hw = 12; while (y0 < 0 && !on(y0)) y0 += 0.25; while (y1 > 0 && !on(y1)) y1 -= 0.25; while (hw > 2 && at(hw, 0) < 2.2 && at(hw, 3) < 2.2 && at(hw, -3) < 2.2) hw -= 0.25;
+  H.d = Object.assign({ y0, y1, hw, zb: 2.4 }, G3_FIT[id]); return g3Hf[key] = H;
+}
+// Aufkleber legen sich auf die Motorhaube oder das Dach
+function g3Sticker(G, K, id, kind) {
+  const b = K.b, H = g3Height(G, id), d = H.d; let sx = 0, sy = 0, q = 0.85; const put = (x, y, h) => [x, y, H.at(x, y) + h], nrm = (x, y) => v3n([(H.at(x - 0.5, y) - H.at(x + 0.5, y)), (H.at(x, y - 0.5) - H.at(x, y + 0.5)), 1]);
+  { let best = -99; for (let y = d.y1 - 3; y > d.y0 + 3; y -= 0.5) { let n = 0, mi = 99, ma = 0; for (let x = -3; x <= 3; x += 0.5) for (let k = -3; k <= 3; k += 0.5) { const h = H.at(x, y + k); n += H.paint(x, y + k); mi = Math.min(mi, h); ma = Math.max(ma, h); } const v = n / 169 - (ma - mi) * 0.12; if (v > best + 0.02) { best = v; sy = y; } } } // glatteste lackierte Stelle, vorne zuerst
+  const fan = (P, h, col) => { K.C(col, 0.35); const R = 5, N = P.length, c = P.reduce((a, p) => [a[0] + p[0] / N, a[1] + p[1] / N], [0, 0]), L = []; P.forEach((p, i) => { const r = P[(i + 1) % N]; for (let k = 0; k < 3; k++) L.push([p[0] + (r[0] - p[0]) * k / 3, p[1] + (r[1] - p[1]) * k / 3]); }); const M = L.length, k0 = b.p.length / 3; for (let j = 0; j <= R; j++) for (const p of L) { const x = sx + (c[0] + (p[0] - c[0]) * j / R) * q, y = sy + (c[1] + (p[1] - c[1]) * j / R) * q; b.v(put(x, y, h), nrm(x, y)); } for (let j = 0; j < R; j++) for (let i = 0; i < M; i++) b.q(k0 + j * M + i, k0 + j * M + (i + 1) % M, k0 + (j + 1) * M + (i + 1) % M, k0 + (j + 1) * M + i); };
+  const grow = (P, e) => { const c = P.reduce((a, p) => [a[0] + p[0] / P.length, a[1] + p[1] / P.length], [0, 0]); return P.map(p => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1; return [p[0] + (p[0] - c[0]) / l * e, p[1] + (p[1] - c[1]) / l * e]; }); }, rim = (P, c, e = 0.5) => { fan(grow(P, e), 0.14, "#ffffff"); fan(P, 0.24, c); };
+  if (kind === "star") rim([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const a = Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 1.9 : 4.2; return [Math.cos(a) * r, Math.sin(a) * r]; }), "#ffd23f", 0.7);
+  else if (kind === "heart") rim(Array.from({ length: 28 }, (_, i) => { const a = i / 28 * 6.2832; return [3.6 * Math.sin(a) ** 3, 0.22 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]; }), "#ff3f8e");
+  else if (kind === "bolt") { const P = [[1.6, 4.6], [-2.8, -0.6], [-0.3, -0.6], [-1.6, -4.6], [2.8, 0.8], [0.4, 0.8]]; rim(P, "#ffd91a", 0.7); }
+  else if (kind === "seven") { fan(g3Ring(28, 4.2, (x, y) => [x, y]), 0.14, "#1c2833"); fan(g3Ring(28, 3.8, (x, y) => [x, y]), 0.22, "#ffffff"); const bar = (a, c, w) => { const d = v3n([c[0] - a[0], c[1] - a[1], 0]), n = [-d[1] * w, d[0] * w]; fan([[a[0] + n[0], a[1] + n[1]], [a[0] - n[0], a[1] - n[1]], [c[0] - n[0], c[1] - n[1]], [c[0] + n[0], c[1] + n[1]]], 0.32, "#1c2833"); }; bar([-1.9, 2], [1.9, 2], 0.5); bar([1.55, 2.2], [-0.5, -2.5], 0.5); }
+  else { // Rennstreifen und Flammen laufen über das ganze Auto, aber nur auf Lack
+    const strip = (fx, w, y0, y1, c) => { K.C(c, 0.35); for (let y = y0; y < y1 - 0.01; y += 0.25) for (let i = 0; i < 4; i++) { const e = Math.min(y1, y + 0.25), X = [fx(y) + w(y) * (i / 2 - 1), fx(y) + w(y) * ((i + 1) / 2 - 1), fx(e) + w(e) * ((i + 1) / 2 - 1), fx(e) + w(e) * (i / 2 - 1)], Y = [y, y, e, e], Z = X.map((x, k) => H.at(x, Y[k])); if (Math.max(...Z) - Math.min(...Z) > 0.9 || X.some((x, k) => !H.paint(x, Y[k])) || Math.min(...Z) < 2.5) continue; const v = X.map((x, k) => b.v([x, Y[k], Z[k] + 0.14], nrm(x, Y[k]))); b.q(...v); } };
+    if (kind === "stripes") for (const s of [-1, 1]) strip(() => s * 1.75, () => 0.85, d.y0, d.y1, "#ffffff");
+    else if (kind === "flame") { const hw = d.hw - 1.6, y1 = d.y1 - 1.4; for (const [col, k] of [["#ff7a1a", 1], ["#ffd23f", 0.55]]) for (const [x, l] of [[-hw + 0.9, 9], [-hw * 0.45, 6.5], [0, 8], [hw * 0.45, 6.5], [hw - 0.9, 9]]) strip(y => x + Math.sin((y1 - y) * 0.7) * 0.35 * k, y => 1.45 * k * Math.sqrt(Math.max(0.01, 1 - ((y1 - y) / (l * k)))), y1 - l * k, y1 + (k < 1 ? 0 : 0), col); }
+  }
+}
+function g3StickerKey(id, kind) { const k = "s_" + (id === "mycar" || id === "echt" ? g3ImgKey(id) : id) + "_" + kind, G = g3.G; if (!G.make[k]) G.make[k] = b => g3Sticker(G, g3PK(b), id, kind); return k; }
+const G3_WP = { slick: "w_slick", grip: "w_grip", monster: "w_lug", goldrim: "w_gold" }; // Räder aus der Werkstatt
+// Teile und Ausbau an ein Auto setzen. T = Lage der Karosserie. o: al, t, lv (Stufe je Teil-Nummer), up (Ausbau [Tempo, Lenkung, Schub, Robust])
+function g3Parts(add, look, id, T, o) {
+  if (look.sticker && (o.al == null || o.al === 1)) add(g3StickerKey(id, look.sticker), T);
+  const pa = look.parts || {}, u = o.up || [0, 0, 0, 0]; if (!pa.e && !pa.s && !u.some(x => x)) return;
+  const al = o.al == null ? 1 : o.al, t = o.t || 0, G = g3.G, H = g3Height(G, id), d = H.d, lv = k => o.lv ? o.lv(pa[k]) : 1, lc = n => [...hex3(G3_LVC[Math.max(0, Math.min(4, n - 1))]), al], W1 = [1, 1, 1, al], put = (k, M, c) => add(k, M, c || W1);
+  const gw = k => 1 + 0.06 * (lv(k) - 1), hwk = Math.max(0.75, Math.min(1.25, d.hw / 7)), ey = d.ey || d.y0 + 4.6, zE = H.max(0, ey, 1.5), zS = y => Math.max(H.max(-d.hw * 0.5, y, 0.8), H.max(d.hw * 0.5, y, 0.8), H.max(0, y, 0.8)), fl = 1 + 0.2 * Math.sin(t * 42), fire = M => put("g_flame", M, [1, 0.62, 0.1, al]);
+  if (pa.e === "turbo") { put("c_p_turbo", mMul(T, mT(0, ey, zE - 0.3), mS(gw("e"))), lc(lv("e"))); for (const s of [-1, 1]) { const M = mMul(T, mT(s * 3.4 * hwk, d.y0 - 0.8, d.zb + 1.4), mS(gw("e"))); put("c_p_jet", M, lc(lv("e"))); fire(mMul(M, mT(0, -1.5, 0), mS(0.55, 0.5 * fl + (o.boost || 0), 0.55))); } }
+  else if (pa.e === "v8") put("c_p_v8", mMul(T, mT(0, ey, zE - 0.4), mS(gw("e") * 0.95)), lc(lv("e")));
+  else if (pa.e === "rocket") { const M = mMul(T, mT(0, d.y0 + 0.6, zS(d.y0 + 3) + 2.2), mS(gw("e"))); put("c_p_rocket", M, lc(lv("e"))); fire(mMul(M, mT(0, -3.6, 0), mS(1.1, 0.95 * fl + (o.boost || 0), 1.1))); }
+  else if (pa.e === "eco") put("c_p_eco", mMul(T, mT(0, ey, zE - 0.2), mS(gw("e") * 0.9)), lc(lv("e")));
+  const up3 = pa.e === "rocket" ? 2.6 : pa.e === "v8" ? 1.2 : 0;
+  if (pa.s === "wing") put("c_p_wing", mMul(T, mT(0, d.y0 + 1.4, zS(d.y0 + 2) - 0.4), mS(hwk * gw("s"), gw("s"), gw("s") + up3 * 0.45)), lc(lv("s")));
+  else if (pa.s === "bigwing") put("c_p_bigwing", mMul(T, mT(0, d.y0 + 1.6, zS(d.y0 + 2) - 0.4), mS(hwk * gw("s"), gw("s"), gw("s") + up3 * 0.22)), lc(lv("s")));
+  else if (pa.s === "fin") { const y = pa.e ? ey + 5.6 : ey + 2.4; put("c_p_fin", mMul(T, mT(0, y, H.max(0, y, 1) - 0.3), mS(gw("s"))), lc(lv("s"))); }
+  else if (pa.s === "ram") put("c_p_ram", mMul(T, mT(0, d.y1 + 0.6, d.zb), mS(hwk * gw("s"), gw("s"), gw("s"))), lc(lv("s")));
+  // Ausbaustufen: Auspuff (Tempo), Frontlippe (Lenkung), Schub-Flaschen (Beschleunigung), Seitenschutz (Robustheit)
+  
+  const edge = (x, s) => { let y = s > 0 ? d.y1 : d.y0; while (y * s > 2 && Math.max(H.at(x, y), H.at(-x, y)) < 2.2) y -= s * 0.25; return y; }; // Kante der Karosserie
+  if (u[0]) for (const s of [-1, 1]) for (let k = 0; k < (u[0] > 3 ? 2 : 1); k++) put("u_pipe", mMul(T, mT(s * (d.hw - 1.7 - k * 1.9) * (d.hw > 9 ? 0.4 : 1), edge(Math.min(d.hw - 1.7 - k * 1.9, 5), -1) - 0.5, d.zb - 0.9), mS(0.7 + u[0] * 0.1)), lc(u[0]));
+  if (u[1]) put("u_lip", mMul(T, mT(0, Math.min(d.y1, edge(d.hw * 0.6, 1) + 1.6) + 0.6, Math.max(0.7, d.zb - 1.5)), mS(hwk * (0.86 + u[1] * 0.035), 0.9 + u[1] * 0.06, 0.55 + u[1] * 0.16)), lc(u[1]));
+  const side = y => { let x = d.hw + 2; while (x > 2 && H.at(x, y) < d.zb) x -= 0.25; return x; };
+  if (u[2]) { const y = d.y0 * 0.28, x = side(y); for (const s of [-1, 1]) for (let k = 0; k < (u[2] > 3 ? 2 : 1); k++) put("u_nitro", mMul(T, mT(s * (x + 0.45), y, d.zb + 2.2 + k * 1.5), mS(0.55 + u[2] * 0.07)), lc(u[2])); }
+  if (u[3]) { const x = side(0); for (const s of [-1, 1]) put("u_bar", mMul(T, mT(s * (x + 0.35), 0.1, d.zb - 0.5), mRz(s < 0 ? Math.PI : 0), mS(0.7 + u[3] * 0.09, 0.9, 0.7 + u[3] * 0.09)), lc(u[3])); }
+}
+/*PARTS3D1*/
 // ---------- Szene ----------
 // Die Wiese wechselt alle 75 m das Thema. Ein Abschnitt bestimmt Häuser, Bäume, Tiere, Blumen und Bodenfarbe.
 // Nur das Aussehen: Ort und Größe der Hindernisse kommen weiter aus der Strecke.
@@ -10076,15 +10408,15 @@ function g3Meadow(G, i) {
     if (Z.n === "Spielzeugdorf" || Z.n === "Ritterland") for (let k = 0; k < 3; k++) { const y = i * CH + 40 + k * 100, x = roadX(course, y) + (k % 2 ? 48 : -48); if (free(x, y, 8)) dz.push({ k: "lamp", x, y }); }
     if (Z.n === "Bauernhof" || Z.n === "Blütengarten") for (const x of [EDGE + 7, W - EDGE - 7]) for (let k = 0; k < 24; k++) { const y = i * CH + 6 + k * 12; if (Math.floor(k / 8 + i) % 3 && Math.abs(x - roadX(course, y)) > ROAD_HALF + 16 && items.every(o => o.type === "river" ? Math.abs(y - o.y) > o.h / 2 + 8 : o.type === "house" ? x < o.x - 3 || x > o.x + o.w + 3 || Math.abs(y - o.y - o.h / 2) > o.h / 2 + 7 : o.type === "critter" || Math.hypot(x - o.x, y - o.y) > (o.r || 10) + 5)) dz.push({ k: "fence", x, y }); }
   }
-  m = { at: g3.n, d: dz, l: [["grass", gr], ...Object.entries(fl)].map(([k, a]) => { const ib = G.buf(new Float32Array(a)); return { k, n: a.length / 20, ib, v: G.vao(G.mesh[k], ib) }; }) };
+  m = { at: g3.n, d: dz, l: [["grass", gr], ...Object.entries(fl)].map(([k, a]) => { const ib = G.buf(new Float32Array(a)); return { k, n: a.length / 20, ib, v: G.vao(g3Mesh(G, k), ib) }; }) };
   G.ch.set(key, m); if (G.ch.size > 8) for (const [a, b] of G.ch) if (b.at !== g3.n) { for (const q of b.l) { G.gl.deleteBuffer(q.ib); G.gl.deleteVertexArray(q.v); } G.ch.delete(a); }
   return m;
 }
 const g3Cam = { x: W / 2, y: 0, z: 0, lift: 0, f: 1, t: 0, roll: 0, sp: 0, bz: 0, bv: 0, pt: 0, v: 0, hz: 0 };
 let g3Dust = [], g3Spin = 0, g3Skid = [], g3SkAt = [0, 0];
-const g3Top = () => opts.cam === "top" && !rp;
+const g3Top = () => opts.cam === "top" && !rp && !g3.show;
 function g3Scene(G, now, dt) {
-  const M = G.mesh, t = now / 1000, add = (k, m, c = G3_W) => { const a = c[3] < 1 || ["glass", "bubble", "loopb"].includes(k) ? M[k].qa : M[k].q; a.push(...m, c[0], c[1], c[2], c[3]); }, spr = [], txt = [];
+  const t = now / 1000, add = g3Add(G), spr = [], txt = [];
   const S = { spr, txt, riv: [], pud: [], lin: [], tgt: null, fin: -1, add };
   const rdA = y => Math.atan2(roadX(course, y + 5) - roadX(course, y - 5), 10);
   const live = ["aim", "fly", "done", "paused"].includes(game.state), cam = g3Cam, ci = rp && cine, up = g3Top(), cc = a => Math.cos(chaseCam.h + a), y0 = up ? cam.y - 420 : cam.y - (ci ? Math.max(170, -980 * Math.min(cc(0), cc(0.45), cc(-0.45))) : 170), y1 = up ? cam.y + 1050 : cam.y + (ci ? Math.max(170, 980 * Math.max(cc(0), cc(0.45), cc(-0.45))) : 980), fly3 = game.state === "fly" || rpLive();
@@ -10092,12 +10424,7 @@ function g3Scene(G, now, dt) {
   const bill = (x, y, z, r, c, a) => spr.push([x, y, z, cam.R[0] * r, cam.R[1] * r, cam.R[2] * r, cam.U[0] * r, cam.U[1] * r, cam.U[2] * r, c[0], c[1], c[2], a, 1]);
   const say = (s, x, y, z, h, col, a = 1, nf = 0) => { const T = g3Text(G, s, col); txt.push({ T, a: [x, y, z], r: [cam.R[0] * h * T.r, cam.R[1] * h * T.r, cam.R[2] * h * T.r], u: [cam.U[0] * h, cam.U[1] * h, cam.U[2] * h], al: a, nf }); };
   // ---- Auto ----
-  const carAt = (x, y, z, ang, steer, body, al, o = {}) => {
-    const T = mMul(mT(x, y, z + (o.bz || 0)), mRz(-ang), mRx((o.pitch || 0) + (o.nick || 0)), mRy(o.roll || 0)), c = [...body, al], w = [1, 1, 1, al], f = 1.06;
-    const Q = m4(T, mS(f)); add("car", Q, c); if (al === 1) add("glass", Q, [1, 1, 1, 1]);
-    for (const s of [-1, 1]) for (const [wy, fr] of [[8.1, 1], [-7.9, 0]]) add("wheel", mMul(mT(x, y, z), mRz(-ang), mRx(o.pitch || 0), mS(f), mT(s * 5.75, wy, 2.78), mRz(fr ? steer * 0.45 : 0), mRx(-(o.spin || 0))), w);
-    add("driver", Q, w); add("head", mMul(Q, mT(-2.15, -2.5, 8.2), mRz(steer * 0.35), mRy(-steer * 0.12)), w);
-  };
+  const carAt = (x, y, z, ang, steer, look, al, o = {}) => g3Car(add, look, mMul(mT(x, y, z), mRz(-ang), mRx(o.pitch || 0)), { ...o, steer, al, t, bill: o.pitch ? null : bill });
   const items = []; for (let i = Math.max(0, Math.floor(y0 / CH)); i <= Math.floor(y1 / CH); i++) items.push(...liveChunk(course, i));
   const pose = chasePose(); S.lit = [];
   let pz = 0;
@@ -10114,11 +10441,11 @@ function g3Scene(G, now, dt) {
     { // Federung: Aufsetzen, Beschleunigen und Bremsen bewegen die Karosserie, die Räder bleiben am Boden
       const acc = Math.max(-1500, Math.min(2600, (v - cam.v) / dt)), rough = game.state === "fly" && !pose.hz && Math.abs(pose.x - roadX(course, pose.y)) > ROAD_HALF ? 1 : 0; cam.v = v; if (cam.hz > 4 && z < 0.5) cam.bv -= 60; cam.hz = pose.hz; cam.bv += (-cam.bz * 420 - cam.bv * 13) * dt; cam.bz = Math.max(-1.5, Math.min(2.2, cam.bz + cam.bv * dt)); if (rough && v > 60) cam.bv += (Math.random() - 0.5) * 34;
       const np = game.state === "fly" && !pose.hz ? Math.max(-0.05, Math.min(0.09, acc * 0.00005)) : 0; cam.pt += (np - cam.pt) * Math.min(1, dt * 7); }
-    const body = hex3(/^#[0-9a-f]{6}$/i.test(pose.col.body) ? pose.col.body : "#e0402f");
-    carAt(x, y, z, ang, pose.steer || 0, body, 1, { pitch, roll: -cam.roll, spin: g3Spin, bz: cam.bz, nick: cam.pt }); S.car = [x, y, z];
+    g3Decal(G, pose.col);
+    carAt(x, y, z, ang, pose.steer || 0, pose.col, 1, { pitch, dirt: car.gum > simTime && game.state !== "aim" ? [1, 0.5, 0.75] : car.dirty ? [0.36, 0.24, 0.13] : null, roll: -cam.roll, spin: g3Spin, bz: cam.bz, nick: cam.pt }); S.car = [x, y, z]; g3.carP = S.car;
     if (game.state === "fly" && brakeOn()) for (const q of [-4.8, 4.8]) bill(x - Math.sin(ang) * 15 + Math.cos(ang) * q, y - Math.cos(ang) * 15 - Math.sin(ang) * q, z + 5, 4.5, [1, 0.12, 0.05], 0.75); // Bremslichter
     if (z < 30) blob(x, y, 11, 15, 0.55 * (1 - z / 30));
-    { const fx = Math.sin(ang), fy = Math.cos(ang); txt.push({ T: g3Text(G, "FLITZ 1", "#1c2833", "rgba(255,255,255,0)"), a: [x - fx * 14.15, y - fy * 14.15, z + 4.45 + cam.bz - cam.pt * 13], r: [fy * 2.3, -fx * 2.3, 0], u: [0, 0, 0.72], al: pitch ? 0 : 1 }); }
+    if (pose.col.id === "cabrio") { const fx = Math.sin(ang), fy = Math.cos(ang); txt.push({ T: g3Text(G, "FLITZ 1", "#1c2833", "rgba(255,255,255,0)"), a: [x - fx * 14.15, y - fy * 14.15, z + 4.45 + cam.bz - cam.pt * 13], r: [fy * 2.3, -fx * 2.3, 0], u: [0, 0, 0.72], al: pitch ? 0 : 1 }); }
     { const fx = Math.sin(ang), fy = Math.cos(ang), on = fly3, low = !pose.hz && !L && z < 12, sl = on && low && v > 190 && (Math.abs(pose.steer || 0) > 0.7 || brakeOn());
       if (sl && Math.hypot(x - g3SkAt[0], y - g3SkAt[1]) > 5) { g3SkAt = [x, y]; for (const q of [-5.6, 5.6]) { const sx = x - fx * 8 + fy * q, sy = y - fy * 8 - fx * q; g3Skid.push({ x: sx, y: sy, fx, fy, t }); if (opts.fx !== "low") g3Dust.push({ x: sx, y: sy, z: 1.5, vx: car.vx * 0.1, vy: car.vy * 0.1, vz: 14, l: 0, m: 0.8, g: false, w: 1, s: 2.6 + Math.random() * 2 }); } }
       if (on && v > 620 && low) for (const q of [-3.1, 3.1]) for (let k = 0; k < 3; k++) { const fl = 0.8 + Math.random() * 0.4; bill(x - fx * (15 + k * 3.2) + fy * q, y - fy * (15 + k * 3.2) - fx * q, z + 2.3, (2.3 - k * 0.55) * fl, k ? [1.5, 0.55, 0.1] : [1.6, 1.3, 0.7], 0.85 - k * 0.2); } }
@@ -10132,7 +10459,7 @@ function g3Scene(G, now, dt) {
   for (const p of g3Skid) spr.push([p.x, p.y, 0.1, p.fy * 1.5, -p.fx * 1.5, 0, p.fx * 5.2, p.fy * 5.2, 0, 0.03, 0.03, 0.035, 0.6 * Math.min(1, (14 - t + p.t) / 4)]);
   // Was in der Luft schwebt: Pollen, im Blütengarten Blütenblätter, im Ritterland Herbstlaub
   if (opts.fx !== "low") { const zn = g3Zn(cam.y + 200).n, lf = zn === "Blütengarten" ? ["#ffb3d0", "#ffd9e8"] : zn === "Ritterland" ? ["#e8a02c", "#d8702c"] : null; for (let k = 0; k < 46; k++) { const h = n => { const v = Math.sin(k * 127.1 + n * 311.7) * 43758.5; return v - Math.floor(v); }, big = lf && k % 2, sp = big ? 9 : 2.5, x = EDGE + ((h(1) * 400 + t * (big ? 7 : 3)) % 400), y = y0 + 150 + (((h(2) * 620 - y0 - 150 + Math.sin(t * 0.4 + k) * 14) % 620) + 620) % 620, z = big ? 74 - ((h(3) * 74 + t * sp) % 74) : 8 + h(3) * 52 + Math.sin(t * 0.8 + k) * 5, a = Math.min(1, z / 8); if (big) add("petal", mMul(mT(x + Math.sin(t * 1.3 + k) * 8, y, z), mRz(t + k), mRx(t * 2.1 + k * 2), mS(1.5)), [...hex3(lf[k % 4 > 1 ? 1 : 0]), 1]); else bill(x, y, z, 0.5 + h(4) * 0.5, [1.5, 1.35, 0.95], 0.55 * a * (0.6 + 0.4 * Math.sin(t * 2 + k * 3))); } }
-  for (const gp of [ghostPos(), ...gpPos()]) if (gp) { const lk = gp.look && /^#[0-9a-f]{6}$/i.test(gp.look.body || "") ? hex3(gp.look.body) : [1, 1, 1]; if (gp.y > y0 && gp.y < y1) { carAt(gp.x, gp.y, gp.hz, gp.ang, 0, lk, gp.look ? 0.8 : 0.4, { spin: simTime * 60 }); if (gp.name) say(gp.name, gp.x, gp.y, gp.hz + 24, 4, "#ffffff"); } }
+  for (const gp of [ghostPos(), ...gpPos()]) if (gp) { if (gp.y > y0 && gp.y < y1) { carAt(gp.x, gp.y, gp.hz, gp.ang, 0, gp.look || GHOST_LOOK, gp.look ? 0.8 : 0.4, { spin: simTime * 60 }); if (gp.name) say(gp.name, gp.x, gp.y, gp.hz + 24, 4, "#ffffff"); } }
   // ---- Strecke ----
   for (const o of items) {
     if (o.type === "puddle") { if (S.pud.length < 20) S.pud.push([o.x, o.y, o.rx, o.ry]); continue; }
@@ -10278,9 +10605,9 @@ function g3Draw() {
   gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.noise);
   gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, 2048, 2048); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.P.dep.p); gl.uniformMatrix4fv(G.P.dep.u.uVP, false, SM); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-  for (const m of Ms) if (m.a) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
+  for (const m of Ms) if (m.a && m !== G.mesh.stk) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
   gl.disable(gl.POLYGON_OFFSET_FILL); if (G.hdr) g3Targets(G, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, G.hdr ? G.T.ms : null); gl.viewport(0, 0, w, h); gl.clearColor(0.6, 0.8, 0.95, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.sh);
-  const use = p => { gl.useProgram(p.p); const u = p.u; gl.uniformMatrix4fv(u.uVP || null, false, VP); gl.uniform3fv(u.uCam || null, C); gl.uniform3fv(u.uSun || null, sun); gl.uniformMatrix4fv(u.uSM || null, false, SM); gl.uniform1i(u.uN || null, 0); gl.uniform1i(u.uSh || null, 1); gl.uniform1f(u.uT || null, now / 1000 % 3600); gl.uniform1f(u.uFar || null, up ? 1e5 : far); gl.uniform1f(u.uHdr || null, G.hdr ? 1 : 0); gl.uniform1f(u.uToon || null, g3.toon ? 1 : 0); return u; };
+  const use = p => { gl.useProgram(p.p); const u = p.u; gl.uniformMatrix4fv(u.uVP || null, false, VP); gl.uniform3fv(u.uCam || null, C); gl.uniform3fv(u.uSun || null, sun); gl.uniformMatrix4fv(u.uSM || null, false, SM); gl.uniform1i(u.uN || null, 0); gl.uniform1i(u.uSh || null, 1); gl.uniform1i(u.uDec || null, 7); gl.uniform3fv(u.uCar || null, g3.carP || [0, -9999, 0]); gl.uniform1f(u.uT || null, now / 1000 % 3600); gl.uniform1f(u.uFar || null, up ? 1e5 : far); gl.uniform1f(u.uHdr || null, G.hdr ? 1 : 0); gl.uniform1f(u.uToon || null, g3.toon ? 1 : 0); return u; };
   use(G.P.main); for (const m of Ms) if (m.a) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
   for (const m of S.lit) for (const l of m.l) if (l.n) { gl.bindVertexArray(l.v); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh[l.k].n, gl.UNSIGNED_INT, 0, l.k === "grass" ? Math.floor(l.n * (g3.toon ? 0.12 : g3.q < 0.7 ? 0.4 : 1)) : l.n); }
   { const u = use(G.P.gnd), pad = (a, n) => { const o = new Float32Array(n * 4); a.forEach((v, i) => o.set(v.slice(0, 4), i * 4)); return o; }; gl.uniform2f(u.uAB, course.a, course.b); gl.uniform4fv(u.uRiv, pad(S.riv, 4)); gl.uniform4fv(u.uPud, pad(S.pud, 20)); gl.uniform1i(u.uNR, S.riv.length); gl.uniform1i(u.uNP, S.pud.length); gl.uniform1i(u.uNL, Math.min(5, S.lin.length)); gl.uniform4fv(u.uLin, pad(S.lin.slice(0, 5).map(l => [l[0], l[1], l[2], 0]), 5)); const lc = new Float32Array(15); S.lin.slice(0, 5).forEach((l, i) => lc.set(l[3], i * 3)); gl.uniform3fv(u.uLiC, lc); gl.uniform3fv(u.uTgt, S.tgt || [0, 0, 0]); gl.uniform1f(u.uFinish, S.fin); gl.uniform1f(u.uZo, g3Zo()); gl.bindVertexArray(G.vg); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -10291,7 +10618,7 @@ function g3Draw() {
   const sprites = l => { if (!l.length) return; const d = new Float32Array(l.length * 13); l.forEach((a, i) => { d.set(a.slice(0, 13), i * 13); d[i * 13 + 12] *= Math.max(0, Math.min(1, (far * 0.85 - dep(a)) / (far * 0.35))); }); use(G.P.spr); gl.bindVertexArray(G.vs); gl.bindBuffer(gl.ARRAY_BUFFER, G.sb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length); };
   sprites(S.spr.filter(a => a.length === 13)); sprites(S.spr.filter(a => a.length === 14).sort((a, b) => dep(b) - dep(a)));
   { const u = use(G.P.txt); gl.uniform1i(u.uTx, 2); gl.activeTexture(gl.TEXTURE2); gl.bindVertexArray(G.vq); for (const x of S.txt.sort((a, b) => dep(b.a) - dep(a.a))) { const z = dep(x.a); if (x.nf) x.al *= Math.max(0, Math.min(1, (z - 190) / 90)); if (z < 20 || z > far * 0.7 || x.al <= 0) continue; gl.bindTexture(gl.TEXTURE_2D, x.T.t); gl.uniform3fv(u.a, x.a); gl.uniform3fv(u.r, x.r); gl.uniform3fv(u.u, x.u); gl.uniform1f(u.al, x.al * Math.min(1, (far * 0.7 - z) / 150)); gl.depthMask(!!G.hdr && z > 300 && x.al > 0.5); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
-  use(G.P.main); [true, false].forEach(pre => { gl.colorMask(!pre, !pre, !pre, !pre); gl.depthMask(pre); for (const [k, m] of Object.entries(G.mesh)) if (m.b && !(pre && ["glass", "bubble", "ring", "loopb"].includes(k))) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); } });
+  use(G.P.main); [true, false].forEach(pre => { gl.colorMask(!pre, !pre, !pre, !pre); gl.depthMask(pre); for (const [k, m] of Object.entries(G.mesh)) if (m.b && !(pre && (G3_TR.has(k) || k === "ring"))) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); } });
   gl.bindVertexArray(null); gl.depthMask(true); gl.colorMask(true, true, true, true);
   G.cz = C[2]; G.ht = [cam.R[2] * as / f, cam.U[2] / f, Fw[2]];
   if (G.hdr) g3Post(G, w, h, f, as, near, far * 1.6, sstep((cam.sp - 0.35) / 0.6) * (opts.fx === "low" || up ? 0 : 1), now / 1000);
@@ -10315,6 +10642,122 @@ function g3Render() {
 for (const b of document.querySelectorAll("#g3Look button")) b.addEventListener("click", () => { g3.toon = b.dataset.v === "comic" ? 1 : 0; g3Render(); });
 for (const b of document.querySelectorAll("#g3Seg button")) b.addEventListener("click", () => { opts.g3d = b.dataset.v === "true"; g3.q = 1; g3.ft = 16; g3.qn = g3.n; saveOpts(); if (opts.g3d && !g3.G && !g3.bad) { try { g3.G = g3Init(); } catch (e) { g3.err = String(e && e.message || e); g3.bad = "gerät"; } } g3Render(); });
 
+/*GARAGE3D0*/
+// ======================= 3D-Garage =======================
+// Zeigt Autos auf einer Drehbühne, in der Garage und in der Werkstatt. Eigene Zeichenfunktion, nutzt Modelle und Shader der Strecke.
+// Ohne WebGL2 (g3.bad) bleibt die alte Liste mit den gezeichneten Autos.
+const GAR_S = 1.6, GAR_Z = 20; // Die Szene ist vergrößert und angehoben, damit auch kleine Kanten eine Umrisslinie bekommen
+const gar = { id: "", yaw: 2.55, vy: 0, want: null, pop: 0, slide: 0, dir: 1, old: null, drag: null, hw: 24, n: 0, thumbs: new Map(), idle: 0, lift: 0 };
+function garOk() { if (g3.bad || opts.g3d === "2d") return false; if (!g3.G) { try { g3.G = g3Init(); } catch (e) { g3.err = String(e && e.message || e); g3.bad = "gerät"; return false; } } return true; }
+function garScreen() { return !document.getElementById("ovGarage").hidden ? "ovGarage" : !document.getElementById("ovTune").hidden ? "ovTune" : ""; }
+function garModels(mk) {
+  // Der Raum: Fliesen, Holzwand, Werkzeugtafel, Regal, Werkzeugwagen, Reifenstapel
+  mk("gar_room", b => {
+    const K = g3PK(b), TL = ["#d9b98a", "#c49f6c"];
+    for (let x = -8; x < 8; x++) for (let y = -6; y < 4; y++) K.C(TL[(x + y) & 1], 0.5).quad([x * 12, y * 12, 0], [x * 12 + 12, y * 12, 0], [x * 12 + 12, y * 12 + 12, 0], [x * 12, y * 12 + 12, 0], [0, 0, 1]);
+    K.C("#4fa3b8", 0.8).box(0, 49, 40, 200, 2, 80); K.C("#d8ccb4", 0.8).box(0, 47.8, 3, 200, 1.4, 6); K.C("#e0402f", 0.6).box(0, 47.4, 6.6, 200, 2.4, 1.4, 0.5); K.C("#3d8ca3", 0.8); for (let x = -9; x <= 9; x++) b.box(x * 11, 47.9, 42, 0.7, 0.5, 70);
+    
+    // Werkzeugtafel und Regal hängen so tief, dass man sie hinter dem Auto sieht
+    const sh = (x, z, f) => { const at = b.at, L = mT(x, 0, z); b.at = T => at(T ? m4(L, T) : L); b.at(null); f(); b.at = at; b.at(null); };
+    sh(11, -17, () => {
+    b.at(mT(-27, 46.6, 33)); K.C("#8a5a2b", 0.7).box(0, 0, 0, 33, 1.6, 22, 0.5); K.C("#e0a654", 0.7).box(0, -0.5, 0, 31, 1.4, 20, 0.3);
+    K.M("#c9d1da", 0.25).box(-10, -1.8, -1, 1.6, 1, 10, 0.4); b.at(mMul(mT(-37, 44.8, 38), mRx(Math.PI / 2))).tube(Array.from({ length: 12 }, (_, i) => { const a = 2.2 + i * 0.44; return [Math.cos(a) * 1.9, Math.sin(a) * 1.9, 0]; }), 0.75, 7);
+    b.at(mT(-27, 46.6, 33)); K.C("#a86a34", 0.6).box(-4, -1.8, -2, 1.3, 1.2, 9, 0.5); K.M("#8b949e", 0.3).box(-4, -1.9, 4, 5.4, 1.9, 2.4, 0.6); K.C("#e0402f", 0.4).box(2, -1.8, -3, 2, 1.8, 6, 0.8); K.M("#c9d1da", 0.25).box(2, -1.8, 3, 0.8, 0.8, 7, 0.3); K.C("#2c6cd6", 0.4).box(6.4, -1.8, -3, 2, 1.8, 6, 0.8); K.M("#c9d1da", 0.25).box(6.4, -1.8, 2.4, 1.2, 0.7, 6, 0.2); K.C("#ffd23f", 0.4).box(11, -1.8, -3.4, 1.5, 1.4, 7, 0.5).box(12.4, -1.8, 2.6, 4, 1.2, 1.6, 0.5); K.M("#c9d1da", 0.25).box(11.5, -1.8, 3.4, 5, 0.9, 1, 0.3);
+    b.at(null); });
+    // Regal
+    sh(-10, -8, () => { K.C("#a86a34", 0.7); for (const z of [14, 27, 40]) b.box(33, 42.6, z, 34, 9, 1.4, 0.4); for (const x of [16.6, 49.4]) b.box(x, 42.6, 21, 1.6, 8.6, 42, 0.4);
+    for (const [x, c] of [[21, "#e0402f"], [26, "#3cb043"], [31, "#2c6cd6"]]) { K.C(c, 0.35).at(mT(x, 41.6, 27.7)).cyl(2, 2, 0, 5, 16); K.M("#dfe5ec", 0.2).cyl(2.1, 2.1, 4.6, 5.3, 16); K.C("#fff4dc", 0.5).cyl(2.06, 2.06, 1.4, 3.2, 16); } b.at(null);
+    K.C("#ffd23f", 0.4).box(41.5, 41.6, 30.6, 9, 6, 5.8, 0.8); K.C("#2a2d33", 0.5).tube([[38.5, 41.6, 33.6], [38.5, 41.6, 35.6], [44.5, 41.6, 35.6], [44.5, 41.6, 33.6]], 0.5, 6);
+    for (const x of [22.4, 31, 39.6]) { b.at(mMul(mT(x, 42, 19), mRy(0.0), mRx(Math.PI / 2))); K.C("#26282c", 0.85).lathe([[2, -2.2], [4, -2.2], [4.3, 0], [4, 2.2], [2, 2.2]], 24); K.M("#dfe5ec", 0.25).cyl(2.1, 2.1, -1.4, 1.5, 18); K.C("#e0402f", 0.4).cyl(0.8, 0.8, 1.4, 2, 12); } b.at(null);
+    K.C("#d9a86a", 0.7).box(24, 42, 44, 8, 6, 6.4, 0.4); K.C("#fff4dc", 0.5).box(24, 38.9, 44, 4, 0.3, 2.4); K.C("#8ec9f0", 0.3).sph(35, 42, 43.6, 3.1); K.C("#ff6fb5", 0.3).sph(42, 42, 43, 2.5); K.C("#3cb043", 0.6).sph(47, 42, 43, 2.2, 2.2, 2.6);
+    });
+    // Werkzeugwagen und Reifenstapel
+    b.at(mMul(mT(-45, 30, 0), mRz(0.25))); K.C("#26282c", 0.8); for (const x of [-7, 7]) for (const y of [-4, 4]) b.sph(x, y, 1.3, 1.3); K.C("#d8262b", 0.3).box(0, 0, 11, 18, 11, 18, 1); for (let k = 0; k < 4; k++) { K.C("#f04a3c", 0.3).box(0, -5.6, 4.6 + k * 4.2, 15.6, 0.7, 3.5, 0.3); K.M("#dfe5ec", 0.2).box(0, -6.2, 5.4 + k * 4.2, 8, 0.7, 0.7, 0.3); } K.C("#26282c", 0.7).box(0, 0, 20.5, 18.6, 11.6, 1, 0.3); K.C("#ffd23f", 0.4).at(mMul(mT(-45, 30, 21), mRz(0.25))).cyl(1.6, 1.6, 0, 6, 14).cyl(0.5, 0.2, 6, 8.4, 10); K.M("#c9d1da", 0.25).box(4, 0, 0.6, 1.2, 8, 1, 0.3); b.at(null);
+    for (let k = 0; k < 3; k++) { b.at(mT(52 + (k & 1), 27, 2.4 + k * 4.6)); K.C("#26282c", 0.85).lathe([[3.4, -2.2], [7, -2.2], [7.8, -1], [7.8, 1], [7, 2.2], [3.4, 2.2]], 28); K.M(k === 1 ? "#f2b81c" : "#dfe5ec", 0.25).cyl(3.6, 3.6, -1.4, 1.2, 20); } b.at(null);
+    K.C("#26282c", 0.9).box(-60, 8, 0.6, 11, 11, 1.2, 0.5).at(mT(-60, 8, 1)); K.C("#ff6a12", 0.5).lathe([[4.2, 0], [3.1, 4.6], [2.4, 7.4], [1.5, 11], [0.8, 13.6], [0, 13.6]], 20, ["#ff6a12", "#ffffff", "#ff6a12", "#ffffff", "#ff6a12"]); b.at(null);
+    // Wimpel und Lampen
+    for (let k = 0; k < 15; k++) { const x = -70 + k * 10, z = 62 + 4 * Math.cos(k * 1.05); K.C(["#e0402f", "#ffd23f", "#3cb043", "#ff6fb5", "#f4f4f2"][k % 5], 0.6).quad([x - 4, 46, z], [x + 4, 46, z], [x, 45.6, z - 8], [x, 45.6, z - 8], [0, -1, 0]); }
+  });
+  mk("gar_disc", b => { const K = g3PK(b); K.C("#4a515b", 0.5).lathe([[0, 0], [25, 0], [25, 1.1], [24.4, 1.5], [0, 1.5]], 64); for (let k = 0; k < 32; k++) { const a = k / 32 * 6.2832, c = (k + 1) / 32 * 6.2832, P = (r, q, z) => [Math.cos(q) * r, Math.sin(q) * r, z]; K.C(k % 2 ? "#ffd23f" : "#26282c", 0.4).quad(P(21.6, a, 1.56), P(24.2, a, 1.56), P(24.2, c, 1.56), P(21.6, c, 1.56), [0, 0, 1]); } K.C("#aab4c0", 0.5).at(mT(0, 0, 1.5)).cyl(21, 21, 0, 0.1, 64).at(null); });
+}
+// Ein Bild der Bühne zeichnen. cars: [{ look, yaw, x, o }], F: { hw = halbe Breite im Bild, room, el = Blickwinkel, z = Blickhöhe }
+function garRender(w, h, cars, F) {
+  const G = g3.G, gl = G.gl, now = performance.now(), t = now / 1000 % 3600; if (G.c.width !== w || G.c.height !== h) { G.c.width = w; G.c.height = h; }
+  const add = g3Add(G), spr = [], root = mMul(mT(0, 0, GAR_Z), mS(GAR_S)), as = w / h, el = F.el, D = 250, f = D * as / (F.hw * GAR_S), ce = Math.cos(el), se = Math.sin(el), tg = [0, 0, GAR_Z + F.z * GAR_S], C = [0, -D * ce, tg[2] + D * se], R = [1, 0, 0], U = [0, se, ce], Fw = [0, ce, -se], near = 20, far = 900;
+  const bill = (x, y, z, r, c, a) => spr.push([x, y, z, R[0] * r * GAR_S, 0, 0, 0, U[1] * r * GAR_S, U[2] * r * GAR_S, c[0], c[1], c[2], a]);
+  for (const c of cars) { g3.carP = [c.x * GAR_S, 0, GAR_Z]; g3Decal(G, c.look); g3Car(add, c.look, mMul(root, mT(c.x, 0, (F.room ? 1.6 : 0) + (c.z || 0)), mRz(c.yaw), mS(c.s || 1)), { t, bill, ...c.o }); spr.unshift([c.x * GAR_S, 0, GAR_Z + (F.room ? 1.75 : 0.05) * GAR_S, 12 * GAR_S * Math.cos(c.yaw), 12 * GAR_S * Math.sin(c.yaw), 0, -17 * GAR_S * Math.sin(c.yaw), 17 * GAR_S * Math.cos(c.yaw), 0, 0.05, 0.05, 0.1, 0.5]); }
+  if (F.room) { add("gar_room", root); add("gar_disc", m4(root, mRz(cars[0].yaw))); }
+  for (const p of F.fx || []) bill(...p);
+  const V = m4(new Float32Array([R[0], U[0], -Fw[0], 0, R[1], U[1], -Fw[1], 0, R[2], U[2], -Fw[2], 0, 0, 0, 0, 1]), mT(-C[0], -C[1], -C[2])), VP = m4(new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far + near) / (far - near), -1, 0, 0, -2 * far * near / (far - near), 0]), V);
+  const sun = v3n([-0.5, -0.62, 0.82]), sr = v3n(v3x([0, 0, 1], sun)), su = v3x(sun, sr), E = F.room ? 125 : 60, SM = m4(new Float32Array([sr[0] / E, su[0] / E, -sun[0] / 700, 0, sr[1] / E, su[1] / E, -sun[1] / 700, 0, sr[2] / E, su[2] / E, -sun[2] / 700, 0, 0, 0, 0, 1]), mT(0, 0, -GAR_Z));
+  const Ms = Object.values(G.mesh); for (const m of Ms) { m.a = m.q.length / 20; m.b = m.qa.length / 20; if (m.a + m.b) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.q.concat(m.qa)), gl.DYNAMIC_DRAW); } m.q = []; m.qa = []; }
+  if (!G.flat) { G.flat = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([165, 128, 128, 255])); } // drinnen gibt es keine Wolkenschatten
+  gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, null); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.flat);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, 2048, 2048); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.P.dep.p); gl.uniformMatrix4fv(G.P.dep.u.uVP, false, SM); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
+  for (const m of Ms) if (m.a) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
+  gl.disable(gl.POLYGON_OFFSET_FILL); if (G.hdr) g3Targets(G, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, G.hdr ? G.T.ms : null); gl.viewport(0, 0, w, h); gl.clearColor(0.19, 0.47, 0.56, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.sh); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, G.dec);
+  const use = p => { gl.useProgram(p.p); const u = p.u; gl.uniformMatrix4fv(u.uVP || null, false, VP); gl.uniform3fv(u.uCam || null, C); gl.uniform3fv(u.uSun || null, sun); gl.uniformMatrix4fv(u.uSM || null, false, SM); gl.uniform1i(u.uN || null, 0); gl.uniform1i(u.uSh || null, 1); gl.uniform1i(u.uDec || null, 7); gl.uniform3fv(u.uCar || null, g3.carP); gl.uniform1f(u.uT || null, t); gl.uniform1f(u.uFar || null, 1e5); gl.uniform1f(u.uHdr || null, G.hdr ? 1 : 0); gl.uniform1f(u.uToon || null, 1); };
+  use(G.P.main); for (const m of Ms) if (m.a) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  if (spr.length) { const d = new Float32Array(spr.length * 13); spr.forEach((a, i) => d.set(a, i * 13)); use(G.P.spr); gl.bindVertexArray(G.vs); gl.bindBuffer(gl.ARRAY_BUFFER, G.sb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, spr.length); }
+  use(G.P.main); for (const m of Ms) if (m.b) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); }
+  gl.bindVertexArray(null); gl.depthMask(true); G.cz = C[2]; G.ht = [0, U[2] / f, Fw[2]];
+  const to = g3.toon; g3.toon = 1; g3.show = 1; if (G.hdr) g3Post(G, w, h, f, as, near, far, 0, t); g3.toon = to; g3.show = 0;
+}
+const garLook = id => dress(carById(id)), garExtra = id => garage.owned.includes(id) ? { up: upsOf(id), lv: partLevel } : {};
+function garKey(id) { const c = garLook(id), P = c.parts || {}, im = id === "mycar" ? myImg : id === "echt" ? echtImg : null; return [id, c.body, c.sticker, P.w, P.e, P.s, Object.values(P).map(partLevel), garage.owned.includes(id) ? upsOf(id) : "", im ? im.src.length : 0].join(); }
+const garHalf = id => { const L = { zug: 23, bus: 21, feuerwehr: 21, limo: 20, dragster: 21, eiswagen: 20, monster: 20, traktor: 20, einhorn: 24, schiff: 21, flugzeug: 21, shuttle: 20, heli: 23, rakete: 19 }[id]; return L || 18; };
+// Kleines Standbild eines Autos für die Auswahlleiste
+function garThumb(id) {
+  const k = garKey(id), e = gar.thumbs.get(id); if (e && e.k === k) return e.c; const w = Math.max(2, g3.G.c.width), h = Math.max(2, g3.G.c.height), as = w / h, hw = garHalf(id) * 1.02, asp = 96 / 72;
+  const q = as > asp ? [h * asp, h] : [w, w / asp]; garRender(w, h, [{ look: garLook(id), yaw: 2.5, x: 0, o: { ...garExtra(id), still: 1, steer: 0 } }], { hw: hw * w / q[0], el: 0.42, z: { eiswagen: 10, heli: 8, traktor: 8, monster: 7.5, schiff: 7.5, zug: 7.5, achter: 7 }[id] || 5.8, room: 0 });
+  const c = e ? e.c : document.createElement("canvas"); c.width = 192; c.height = 144; const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(g3.G.c, (w - q[0]) / 2, (h - q[1]) / 2, q[0], q[1], 0, 0, 192, 144); gar.thumbs.set(id, { k, c }); return c;
+}
+const garCv = document.createElement("canvas"), garG = garCv.getContext("2d"); garCv.className = "gar-cv"; garCv.setAttribute("aria-label", "Auto in 3D, zum Drehen ziehen");
+// Wird statt der Strecke gezeichnet, solange Garage oder Werkstatt offen sind
+function garDraw() {
+  const box = garCv.parentNode, now = performance.now(), dt = Math.min(0.05, (now - (gar.last || now)) / 1000); gar.last = now; gar.n++; if (!box || !box.clientWidth) return false;
+  if (g3.G && g3.G.gl.isContextLost()) { g3.G = null; gar.thumbs.clear(); } if (!garOk()) { garFail(); return true; }
+  const cw = box.clientWidth, ch = box.clientHeight, pr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(1.1e6 / (cw * ch))) * (g3.fix ? 1 : gar.q || 1), w = Math.round(cw * pr), h = Math.round(ch * pr); if (garCv.width !== w || garCv.height !== h) { garCv.width = w; garCv.height = h; }
+  gar.ft = (gar.ft || 16) + (Math.min(80, dt * 1000) - (gar.ft || 16)) * 0.05; if (gar.n - (gar.qn || 0) > 60 && gar.ft > 28 && (gar.q || 1) > 0.55) { gar.q = (gar.q || 1) * 0.84; gar.qn = gar.n; }
+  // Drehen: mit dem Finger, mit Schwung, zu einem Teil hin oder langsam von selbst
+  if (!gar.drag) { if (gar.want != null) { const d = Math.atan2(Math.sin(gar.want - gar.yaw), Math.cos(gar.want - gar.yaw)); gar.yaw += d * Math.min(1, dt * 5); gar.vy = 0; if (Math.abs(d) < 0.01) { gar.want = null; gar.idle = -2.5; } } else { gar.idle += dt; const a = gar.idle > 1.2 && opts.fx !== "low" ? 0.28 : 0; gar.vy += (a - gar.vy) * Math.min(1, dt * 2.2); gar.yaw += gar.vy * dt; } }
+  gar.slide = Math.max(0, gar.slide - dt / 0.5); gar.pop = Math.max(0, gar.pop - dt / 0.55); const k = gar.slide * gar.slide * (3 - 2 * gar.slide), id = gar.id, cars = [], gap = 95; gar.hw += (garHalf(id) + 3.5 - gar.hw) * Math.min(1, dt * 6); if (gar.n < 3) gar.hw = garHalf(id) + 3.5;
+  const hw = Math.max(gar.hw, 17.5 * cw / ch), pz = Math.sin((1 - gar.pop) * Math.PI) * (gar.pop ? 2.6 : 0), fx = [];
+  cars.push({ look: garLook(id), yaw: gar.yaw, x: gar.dir * gap * k, z: pz, s: 1 + 0.05 * Math.sin(gar.pop * Math.PI), o: { ...garExtra(id), still: 1, steer: gar.slide ? 0 : Math.sin(now / 1300) * 0.35, spin: gar.slide * 9 } });
+  if (gar.slide && gar.old && !["mycar", "echt"].includes(gar.old)) cars.unshift({ look: Object.assign({}, garLook(gar.old), { sticker: null }), yaw: gar.yaw, x: -gar.dir * gap * (1 - k), o: { ...garExtra(gar.old), still: 1 } });
+  if (gar.pop) for (let i = 0; i < 14; i++) { const a = i * 2.4, r = (1 - gar.pop) * 26 + 6, c = [[1.5, 1.2, 0.3], [1.5, 1.5, 1.4], [0.5, 1.2, 1.6]][i % 3]; fx.push([Math.cos(a) * r * GAR_S, Math.sin(a) * r * GAR_S, GAR_Z + (6 + (i % 5) * 3 + (1 - gar.pop) * 8) * GAR_S, 1.5 * gar.pop, c, gar.pop]); }
+  garRender(w, h, cars, { hw, el: 0.34, z: 7.4, room: 1, fx }); garG.drawImage(g3.G.c, 0, 0, w, h);
+  // Vorschaubilder nach und nach, nur was in der Leiste zu sehen ist
+  if (!gar.slide && !gar.drag && gar.n % 5 === 0 && garScreen() === "ovGarage") { const s = document.getElementById("garStrip"), a = s.scrollLeft - 100, z = s.scrollLeft + s.clientWidth + 100; for (const b of s.children) if (b.offsetLeft + b.offsetWidth > a && b.offsetLeft < z && b.dataset.k !== garKey(b.dataset.id)) { b.dataset.k = garKey(b.dataset.id); b.firstChild.replaceWith(garThumb(b.dataset.id)); break; } }
+  return true;
+}
+function garFail() { garMount(); const s = garScreen(); if (s === "ovGarage") renderGarage(); else if (s) renderTune(); }
+// Bühne in das offene Fenster hängen, ohne 3D ausblenden
+function garMount() {
+  const on = garOk(); for (const k of ["garStage", "garStrip", "garInfo", "tuneStage"]) document.getElementById(k).hidden = !on; document.getElementById("garList").hidden = on; document.getElementById("tunePv").hidden = on; document.querySelector("#ovTune .tune-head").classList.toggle("no-pv", on); return on;
+}
+function garPut(id) { const s = document.getElementById(id); if (garCv.parentNode !== s) s.prepend(garCv); }
+function garGo(id, dir) { // zu einem anderen Auto wechseln
+  if (id === gar.id) return; const L = ALL_CARS.map(c => c.id); gar.dir = dir || (L.indexOf(id) > L.indexOf(gar.id) ? 1 : -1); gar.old = gar.id; gar.id = id; gar.slide = gar.old ? 1 : 0; gar.pop = 0; gar.want = null; gar.idle = 0;
+}
+function garStep(d) {
+  const tune = garScreen() === "ovTune", L = ALL_CARS.filter(c => !tune || garage.owned.includes(c.id)).map(c => c.id), n = L[(L.indexOf(gar.id) + d + L.length) % L.length]; garGo(n, d); if (tune) { tuneId = n; renderTune(); } else renderGarage();
+}
+const garFocus = s => { gar.want = { w: 2.05, e: 0.55, ram: 2.75, s: 0.55 }[s]; gar.pop = 1; }; // Auto so drehen, dass das neue Teil zu sehen ist
+function garRender3D(rows) { // Auswahl in der Garage: Infos zum Auto und Leiste mit allen Autos
+  const box = document.getElementById("garInfo"), strip = document.getElementById("garStrip"), i = ALL_CARS.findIndex(c => c.id === gar.id), c = ALL_CARS[i], own = garage.owned.includes(c.id), [info, act] = rows; box.textContent = "";
+  info.className = "gar-txt"; act.classList.add("gar-act"); box.append(info, act); if (own) { const u = upsOf(c.id), g = document.createElement("div"); g.className = "gar-ups"; UPGRADES.forEach((U, k) => { const s = document.createElement("span"); s.textContent = U.name; const p = document.createElement("span"); p.className = "pips"; p.setAttribute("aria-label", "Stufe " + u[k] + " von " + UP_MAX); for (let n = 0; n < UP_MAX; n++) { const q = document.createElement("i"); if (n < u[k]) q.className = "on"; p.append(q); } g.append(s, p); }); box.append(g); }
+  document.getElementById("garNum").textContent = (own ? "" : "🔒 ") + (i + 1) + "/" + ALL_CARS.length;
+  if (strip.children.length !== ALL_CARS.length) { strip.textContent = ""; for (const a of ALL_CARS) { const b = document.createElement("button"); b.type = "button"; b.dataset.id = a.id; b.append(carPreview(dress(a), 48, 36)); b.addEventListener("click", () => { garGo(a.id); renderGarage(); }); strip.append(b); } }
+  [...strip.children].forEach(b => { const a = carById(b.dataset.id), o = garage.owned.includes(a.id), on = a.id === gar.id; b.className = (on ? "on" : "") + (o ? "" : " locked"); b.setAttribute("aria-label", a.name + (o ? "" : ", gesperrt")); b.setAttribute("aria-pressed", String(on)); if (on) requestAnimationFrame(() => strip.scrollTo({ left: b.offsetLeft - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: gar.slide ? "smooth" : "auto" })); });
+}
+garCv.addEventListener("pointerdown", e => { e.preventDefault(); try { garCv.setPointerCapture(e.pointerId); } catch {} gar.drag = { x: e.clientX, t: performance.now() }; gar.want = null; gar.vy = 0; });
+garCv.addEventListener("pointermove", e => { if (!gar.drag) return; const n = performance.now(), d = (e.clientX - gar.drag.x) * 0.0125; gar.yaw += d; gar.vy = gar.vy * 0.6 + d / Math.max(0.008, (n - gar.drag.t) / 1000) * 0.4; gar.drag = { x: e.clientX, t: n }; });
+for (const ev of ["pointerup", "pointercancel"]) garCv.addEventListener(ev, () => { if (!gar.drag) return; if (performance.now() - gar.drag.t > 90) gar.vy = 0; gar.vy = Math.max(-7, Math.min(7, gar.vy)); gar.drag = null; gar.idle = -1.5; });
+for (const b of document.querySelectorAll("[data-gar]")) b.addEventListener("click", () => garStep(+b.dataset.gar));
+window.addEventListener("keydown", e => { if (!garScreen() || g3.bad || !["ArrowLeft", "ArrowRight"].includes(e.key) || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target && e.target.tagName)) return; e.preventDefault(); garStep(e.key === "ArrowLeft" ? -1 : 1); });
+/*GARAGE3D1*/
 // ---------- Schleife ----------
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -10911,6 +11354,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 92, i: "🏎️", t: "Garage in 3D", d: "Deine Autos stehen jetzt in 3D auf einer Drehbühne. Dreh sie mit dem Finger und blättere mit den Pfeilen. Räder, Motor, Spoiler, Ausbau, Lack und Sticker siehst du direkt am Auto." },
   { v: 86, i: "🔧", t: "Werkzeugkiste mit Stufen und Sets", d: "Doppelte Teile machen deine Teile jetzt stärker, bis Stufe 5! Drei passende Teile am selben Auto ergeben ein Set mit Spezialkraft, zum Beispiel eine Rakete zum Zünden. Alle Teile sind neu abgestimmt, und die Geschwindigkeits-Stufen bringen mehr. Als Geschenk sind alle Teile, die du schon hast, gleich Stufe 2." },
   { v: 85, i: "🎬", t: "Wiederholungen wie im Kino", d: "Die Kamera fliegt jetzt in einem Zug um dein Auto herum: vom Gummiband über die Sprünge bis ins Ziel. Auch der Highlight-Film im Grand Prix ist neu." },
   { v: 80, i: "🧹", t: "Aufgeräumtes Menü", d: "Die Versionsnummer bleibt jetzt brav unten in der Ecke und rutscht nicht mehr über die Knöpfe." },
