@@ -679,7 +679,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v76</p>
+          <p class="game-ver" id="gameVer">v77</p>
         </div>
       </div>
 
@@ -1388,7 +1388,7 @@ var ERRLOG = [], errHook = null;
 const SZ_DAY = 864e5;
 const SZ_THEMES = {
   1: { k: "eis", n: "Eiszeit", e: "❄️", lv: ["4-1", "4-2", "4-3"], mech: "ice", car: "schnee", d: "Glatteis! Das Auto rutscht und reagiert beim Lenken verzögert. Schneehaufen bremsen." },
-  2: { k: "suess", n: "Zuckerfasching", e: "🎭", lv: ["7-1", "7-2", "7-3"], car: "schnee", d: "Gummibär-Trampoline und klebriger Kaugummi." },
+  2: { k: "suess", n: "Zuckerfasching", e: "🎭", lv: ["7-1", "7-2", "7-3"], mech: "gum", car: "bonbon", d: "Kaugummi klebt an den Rädern und macht langsam. Ein Sprung schüttelt ihn ab und gibt Zuckerschub!" },
   3: { k: "huegel", n: "Frühlingshügel", e: "🌱", lv: ["12-1", "12-2", "12-3"], car: "schnee", d: "Bergauf langsamer, bergab schneller." },
   4: { k: "hof", n: "Aprilwetter", e: "🌈", lv: ["9-1", "9-2", "9-3"], car: "schnee", d: "Matsch und Pfützen auf dem Bauernhof." },
   5: { k: "all", n: "Weltraum-Mai", e: "🚀", lv: ["6-1", "6-2", "6-3"], car: "schnee", d: "Kaum Schwerkraft und Teleporter." },
@@ -1655,7 +1655,14 @@ const EXTRA_CARS = [
   { id: "glitzer", name: "Glitzerflitzer", price: 0, body: "#b06cff", perk: "Für das volle Sammelalbum: glitzert in allen Farben, schnell, wendig und robust.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
   { id: "schnee", name: "Schneeflitzer", price: 0, body: "#9fd3f2", perk: "Das Saison-Auto der Eiszeit: rutscht elegant über Eis und Schnee. Flink, wendig und robust.", power: 1.1, steer: 1.2, roll: 0.9, tough: 0.85, boost: 1.1, hop: 1.1 },
   { id: "stern", name: "Sternflitzer", price: 0, body: "#ffd23f", sticker: "star", perk: "Geheimauto: schnell, wendig und robust.", power: 1.12, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
+  { id: "bonbon", name: "Bonbonflitzer", price: 0, body: "#ff6fb5", perk: "Das Saison-Auto vom Zuckerfasching: ein Bonbon auf Keksrädern. Springt hoch und flitzt leichter durch Klebriges.", power: 1.1, steer: 1.2, roll: 0.9, tough: 0.85, boost: 1.1, hop: 1.25, wet: 0.8 },
 ].map(c => Object.assign({ power: 1, steer: 1, roll: 1, tough: 1, hop: 1, boost: 1, wet: 1, air: 1, extra: true }, c));
+// Saison-Autos gibt es nur als Belohnung. Liefert die laufende oder nächste Saison mit diesem Auto.
+function seasonOfCar(id) {
+  const m0 = +(szIdAt(Date.now()) || SZ_FIRST).slice(5, 7);
+  for (let i = 0; i < 12; i++) { const th = SZ_THEMES[(m0 - 1 + i) % 12 + 1]; if (th.car === id) return th; }
+  return null;
+}
 const ALL_CARS = [...EXTRA_CARS, ...CARS];
 function carById(id) { return ALL_CARS.find(c => c.id === id) || CARS[0]; }
 // Echtes Auto: Name und Stärken kommen aus dem Spielstand (10 Punkte, höchstens 5 pro Stärke)
@@ -1786,6 +1793,7 @@ function statsOf(p) {
 const GARAGE_V = 2;
 function maxed(id) { return upsOf(id).every(x => x >= UP_MAX); }
 function unlockState(c) {
+  if (c.extra) return { ok: false, why: "gibt es nur als Belohnung" };
   const i = CARS.indexOf(c), prev = CARS[i - 1];
   if (!prev) return { ok: true };
   if (!garage.owned.includes(prev.id)) return { ok: false, why: "Erst " + prev.name + " freischalten" };
@@ -1890,6 +1898,10 @@ function renderGarage() {
     } else if (c.id === "glitzer") {
       act = document.createElement("span"); act.className = "own"; let tot = 0; try { tot = scTotal(); } catch {} act.textContent = "🎴 " + tot + "/100";
       const need = document.createElement("small"); need.className = "need"; need.textContent = "Kommt mit dem vollen Sammelalbum"; info.append(need);
+    } else if (seasonOfCar(c.id)) {
+      const th = seasonOfCar(c.id);
+      act = document.createElement("span"); act.className = "own"; act.textContent = th.e + " Saison";
+      const need = document.createElement("small"); need.className = "need"; need.textContent = "Saison-Auto: Fahr an 3 Spieltagen der Saison „" + th.n + "“ mit"; info.append(need);
     } else if (c.id === "stern") {
       act = document.createElement("span"); act.className = "own"; act.textContent = "★ " + totalStars() + "/" + SECRET_STARS;
       const need = document.createElement("small"); need.className = "need"; need.textContent = "Geheimauto: kommt mit " + SECRET_STARS + " Sternen aus den Aufgaben"; info.append(need);
@@ -2421,13 +2433,16 @@ function audio() {
       sfxBus.gain.value = 0.9; musBus.gain.value = 0.55;
       sfxBus.connect(ac.destination); musBus.connect(ac.destination);
     }
-    if (ac.state === "suspended" && !document.hidden) ac.resume();
+    acWake();
     setMusic(music.want);
   } catch { ac = null; }
   return ac;
 }
+// iOS lehnt das Starten manchmal ab (Anruf, Sperrbildschirm, anderer Ton) oder meldet "interrupted": kein Absturz, beim nächsten Antippen klappt es wieder
+function acTry(f) { try { const q = ac && ac[f](); if (q && q.catch) q.catch(() => {}); } catch {} }
+function acWake() { if (ac && ac.state !== "running" && ac.state !== "closed" && !document.hidden) acTry("resume"); }
 for (const ev of ["pointerdown", "keydown", "touchend", "click"]) document.addEventListener(ev, () => audio(), { capture: true, passive: true });
-document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) acTry("suspend"); else acWake(); });
 function sfxA() { return opts.sfx && ac && sfxBus && ac.state === "running" ? ac : null; }
 let noiseBuf = null;
 function getNoise(a) {
@@ -2781,6 +2796,7 @@ function step(dt) {
   if (car.x < EDGE + R) { car.x = EDGE + R; const h = bounce(1, 0, 0.45, 0.9); if (h > 40) thud(h, 70); }
   if (car.x > W - EDGE - R) { car.x = W - EDGE - R; const h = bounce(-1, 0, 0.45, 0.9); if (h > 40) thud(h, 70); }
   if (car.y < R) { car.y = R; bounce(0, 1, 0.4, 0.9); }
+  gumStep();
   slickNow = false;
   for (const o of items) {
     if (o.type === "ramp") {
@@ -3857,7 +3873,7 @@ document.getElementById("lvlSel").addEventListener("change", renderSetupMissions
 // ---------- Werte eines Schusses ----------
 let shot = {}, trickT = -9, combo = 0, mult = 1, multUntil = 0, pw = {}, pwGot = new Set(), fx = [], ghostRec = [], ghostData = null;
 function resetExtras() {
-  shot = { jumps: 0, loops: 0, cans: 0, combo: 0, power: 0, clean: 0, hit: false, parts: [], crests: 0, back: 0 }; car.rev = false; car.hold = false; car.hs = 0; car.up = 0; car.crY = 0; car.jY = 0; car.dirty = false;
+  shot = { jumps: 0, loops: 0, cans: 0, combo: 0, power: 0, clean: 0, hit: false, parts: [], crests: 0, back: 0 }; car.rev = false; car.hold = false; car.hs = 0; car.up = 0; car.crY = 0; car.jY = 0; car.dirty = false; car.gum = 0;
   trickT = -9; combo = 0; mult = 1; multUntil = 0; pw = { magnet: 0, shield: false, shielded: null }; pwGot = new Set(); fx = []; ghostRec = [];
 }
 resetExtras();
@@ -4233,6 +4249,7 @@ function drawChaseSprites(f, hzY, shx) {
       drawCarOn(ctx, 0, 0, P.ang - h, it.car ? P.col : (P.look || GHOST_LOOK), it.car ? P.steer : 0);
       if (it.ghost && P.name && pr.m > 0.35) { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.font = "800 " + Math.round(Math.max(9, Math.min(13, 12 * pr.m))) + "px Figtree, sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 3; const ty = pr.y - (P.hz + 30) * pr.m; ctx.strokeText(P.name, pr.x, ty); ctx.fillText(P.name, pr.x, ty); }
       if (it.car && car.dirty && game.state !== "aim") { ctx.save(); ctx.rotate(-(P.ang - h)); drawDirtOn(ctx); ctx.restore(); }
+      if (it.car && car.gum > simTime && game.state !== "aim") { ctx.save(); ctx.rotate(-(P.ang - h)); drawGumOn(ctx); ctx.restore(); }
       if (it.car && (pw.shield || simTime < pw.magnet) && game.state === "fly") { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.strokeStyle = pw.shield ? "rgba(120,180,255,.85)" : "rgba(224,64,47,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(pr.x, pr.y - P.hz * m * 0.9 - 4 * m, 15 * m, 13 * m, 0, 0, 7); ctx.stroke(); }
     } else if (it.pack) {
       ctx.setTransform(dpr, 0, 0, dpr, shx, 0);
@@ -5012,18 +5029,37 @@ function addWorldExtras(c, i, items) {
   if (th.rare === "dragon") for (const o of items.filter(o => o.type === "volcano")) items.push({ type: "fire", id: "f" + i, x: o.x, y: o.y, r: o.r, ph: o.ph });
 }
 // Reibung, Lenkung, Schwerkraft und Schmutz
-function fricMul() { const th = themeOf(); let k = th.slip ? (slickNow ? 0.2 : th.slip) : 1; if (car.dirty) k *= 1.9; return k; }
+function fricMul() { const th = themeOf(); let k = th.slip ? (slickNow ? 0.2 : th.slip) : 1; if (car.dirty) k *= 1.9; if (car.gum > simTime) k *= GUM_FRIC; return k; }
+// Saison „Zuckerfasching“: Kaugummi bleibt an den Rädern kleben und bremst, bis er abfällt oder ein Sprung ihn abschüttelt (mit Zuckerschub)
+const GUM_T = 4, GUM_FRIC = 3, GUM_BOOST = 90;
+function gumStep() {
+  if (!car.gum || car.z <= 0) return;
+  const on = car.gum > simTime; car.gum = 0; if (!on) return;
+  const v = Math.hypot(car.vx, car.vy), nv = Math.min(VMAX * 1.3, v + GUM_BOOST);
+  if (v > 1) { car.vx *= nv / v; car.vy *= nv / v; }
+  pops.push({ x: car.x, y: car.y + 24, t: 0, text: "Kaugummi ab! Zuckerschub!" }); chime();
+}
 function steerMul() { const th = themeOf(); return th.slip ? (slickNow ? 0.35 : 0.55 + 0.45 * th.slip) : 1; }
 function gravMul() { return themeOf().grav || 1; }
 function onHitExtra(o) {
   const th = themeOf(); shot.hi = (shot.hi || 0) + 1; if (o.type === "critter") shot.cr = (shot.cr || 0) + 1;
   if (o.type === "puddle" && th.dirt && !car.dirty) { car.dirty = true; pops.push({ x: car.x, y: car.y + 20, t: 0, text: "Matsch! Auto ist dreckig" }); }
+  if (o.type === "puddle" && game.season && game.season.mech === "gum") { if (!(car.gum > simTime)) pops.push({ x: car.x, y: car.y + 20, t: 0, text: "Kaugummi klebt! Spring ihn ab" }); car.gum = simTime + GUM_T; }
 }
 function drawDirtOn(g) {
   const sp = [[-4, 6, 3], [3, -2, 2.5], [-2, -9, 2.2], [5, 9, 1.8], [-5, -3, 1.6], [2, 3, 1.4]];
   for (const [x, y, r] of sp) { g.fillStyle = "rgba(94,65,37,.85)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 }
-function drawDirt(x, y, ang, k = 1) { if (!car.dirty || game.state === "aim") return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(-ang); drawDirtOn(ctx); ctx.restore(); }
+function drawGumOn(g) {
+  const t = performance.now() / 1000;
+  for (const s of [-1, 1]) for (const y of [-7.5, 7.5]) {
+    const w = Math.sin(t * 9 + y + s) * 0.5;
+    g.fillStyle = "#ff4fa8"; g.beginPath(); g.ellipse(s * 8, y, 3, 4.2 + w, 0, 0, 7); g.fill();
+    g.strokeStyle = "#ff4fa8"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(s * 8, y - 3); g.lineTo(s * 8.6 + w, y - 9); g.stroke();
+    g.fillStyle = "rgba(255,255,255,.7)"; g.beginPath(); g.arc(s * 8 - 0.8, y + 1.4, 0.9, 0, 7); g.fill();
+  }
+}
+function drawDirt(x, y, ang, k = 1) { if (car.gum > simTime && game.state !== "aim") { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(-ang); drawGumOn(ctx); ctx.restore(); } if (!car.dirty || game.state === "aim") return; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.rotate(-ang); drawDirtOn(ctx); ctx.restore(); }
 // Wetter und Funkeln je Welt
 function worldFx(dt) {
   if (game.state !== "fly" && game.state !== "aim") return;
@@ -6562,6 +6598,27 @@ var VEH = {
     vc(g, -1.6, 16.8, 0.5, "#222"); vc(g, 1.6, 16.8, 0.5, "#222");
     g.restore();
   } },
+  bonbon: { hw: 7, hl: 11, draw(g, m, t, steer) {
+    // Bonbon im Papier: gedrehte Enden vorne und hinten, Zuckerstreifen, Keksräder
+    const wrap = s => [[-2.5, s * 10], [2.5, s * 10], [6.5, s * 16.5], [2.4, s * 15], [0, s * 17], [-2.4, s * 15], [-6.5, s * 16.5]];
+    g.save(); g.translate(3, -3); vpoly(g, wrap(1), SHD); vpoly(g, wrap(-1), SHD); vr(g, -7, -11, 14, 22, 7, SHD); g.restore();
+    for (const s of [-1, 1]) for (const y of [-6.5, 6.5]) {
+      g.save(); g.translate(s * 7.4, y); if (y > 0) g.rotate(steer * 0.45);
+      vr(g, -2, -3.6, 4, 7.2, 1.8, "#8a5a2b"); vr(g, -1.3, -2.9, 2.6, 5.8, 1.2, "#c98f4e");
+      vc(g, -0.3, 1.3, 0.55, "#4a2a18"); vc(g, 0.4, -1.2, 0.55, "#4a2a18"); g.restore();
+    }
+    for (const s of [-1, 1]) {
+      vpoly(g, wrap(s), shade(m.body, 0.35));
+      g.strokeStyle = m.body; g.lineWidth = 0.9; for (const x of [-3.6, 0, 3.6]) { g.beginPath(); g.moveTo(x * 0.4, s * 10.5); g.lineTo(x, s * 14.5); g.stroke(); }
+    }
+    vr(g, -7, -11, 14, 22, 7, m.body);
+    g.save(); g.beginPath(); g.roundRect(-7, -11, 14, 22, 7); g.clip();
+    g.fillStyle = "rgba(255,255,255,.85)"; for (let y = -18; y < 14; y += 7) { g.beginPath(); g.moveTo(-8, y); g.lineTo(8, y + 6); g.lineTo(8, y + 9); g.lineTo(-8, y + 3); g.fill(); }
+    g.restore();
+    vr(g, -4.6, 2.8, 9.2, 4.2, 2, "#2a2d33"); vr(g, -3.8, 3.4, 7.6, 3, 1.5, "rgba(190,225,255,.9)");
+    vr(g, -5.4, -7.5, 1.6, 9, 0.8, "rgba(255,255,255,.55)");
+    vc(g, -3.9, 9, 1.1, "#ffe48a"); vc(g, 3.9, 9, 1.1, "#ffe48a");
+  } },
   ultimativ: { hw: 7, hl: 15, draw(g, m, t, steer) {
     const body = [[-6.5, -15], [6.5, -15], [8, -7], [8, 6], [5.5, 14], [2.5, 16], [-2.5, 16], [-5.5, 14], [-8, 6], [-8, -7]];
     g.save(); g.translate(3, -3); vpoly(g, body, SHD); g.restore();
@@ -6608,7 +6665,7 @@ function rcTick(force) {
   if (!rc || rc.done) return;
   const t = Math.round((simTime - rc.t0) * 1000) / 1000, last = rc.f[rc.f.length - 1];
   if (force || !last || t - last[0] >= RC_DT) {
-    rc.f.push([t, Math.round(car.x * 10) / 10, Math.round(car.y * 10) / 10, Math.round(((car.z || 0) + (car.lz || 0)) * 10) / 10, Math.round(car.ang * 1000) / 1000, Math.round(steerNow() * 100) / 100, Math.round(worldT * 1000) / 1000, car.dirty ? 1 : 0]);
+    rc.f.push([t, Math.round(car.x * 10) / 10, Math.round(car.y * 10) / 10, Math.round(((car.z || 0) + (car.lz || 0)) * 10) / 10, Math.round(car.ang * 1000) / 1000, Math.round(steerNow() * 100) / 100, Math.round(worldT * 1000) / 1000, (car.dirty ? 1 : 0) | (car.gum > simTime ? 2 : 0)]);
     if (rc.f.length > 3600) rc.done = true;
   }
   rcEvents(t);
@@ -6649,7 +6706,7 @@ function rpApply(t) {
   const L = i => a[i] + (b[i] - a[i]) * k;
   car.x = L(1); car.y = L(2); car.z = Math.max(0, L(3)); car.lz = 0; car.vz = 0; car.loop = null;
   let da = b[4] - a[4]; da = Math.atan2(Math.sin(da), Math.cos(da)); car.ang = a[4] + da * k;
-  R.steer = L(5); worldT = L(6); car.dirty = !!a[7];
+  R.steer = L(5); worldT = L(6); car.dirty = !!(a[7] & 1); car.gum = a[7] & 2 ? 1e9 : 0;
   if (span > 0) { car.vx = (b[1] - a[1]) / span; car.vy = (b[2] - a[2]) / span; }
   car.rev = !!hillProf(course) && car.vy < -12 && Math.cos(car.ang) > 0.2;
   simTime = R.t0 + t;
@@ -9540,7 +9597,7 @@ function szShot(d, ex) {
   const Z = game.season; if (!Z) return;
   document.getElementById("duShare").hidden = true;
   const r = game.round, enc = ghostRec.length >= 5 ? duGhostEnc(ghostRec) : { y: "", z: "" };
-  const send = async k => { const res = await szCall("szshot", { s: Z.s, k: Z.k, r, d, y: enc.y, z: enc.z, me: szMe() }); if (res.err && res.err !== "off" && /vorbei|ungültig/.test(res.err)) { toast("❄️ " + res.err); return; } if (res.err && k < 6) { await new Promise(rs => setTimeout(rs, 2000)); return send(k + 1); } };
+  const send = async k => { const res = await szCall("szshot", { s: Z.s, k: Z.k, r, d, y: enc.y, z: enc.z, me: szMe() }); if (res.err && res.err !== "off" && /vorbei|ungültig/.test(res.err)) { toast(szById(Z.s).th.e + " " + res.err); return; } if (res.err && k < 6) { await new Promise(rs => setTimeout(rs, 2000)); return send(k + 1); } };
   Z.send = Z.send.then(() => send(0));
   if (ex) ex.textContent += " · " + szById(Z.s).th.e + " Saison: Schuss " + (r + 1) + " von " + SZ_SH + " gezählt";
 }
@@ -9564,6 +9621,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 77, i: "🎭", t: "Zuckerfasching mit Bonbonflitzer", d: "Am 1. Februar startet die nächste Saison! Alle fahren den neuen Bonbonflitzer durchs Süßigkeitenland. Achtung: Kaugummi klebt an den Rädern und macht dich langsam. Spring ihn ab, dann gibt es einen Zuckerschub! Wer an 3 Spieltagen mitfährt, darf den Bonbonflitzer behalten." },
   { v: 75, i: "🛟", t: "Fahrhilfe", d: "Neu unter Optionen: die Fahrhilfe, zum Beispiel für Oma und Opa. Das Auto zieht von selbst sanft zur Bahn zurück, die Lenkknöpfe sind größer und Hindernisse werden früh rot markiert. Zusammen mit dem Tempo „Gemütlich 🐢“ wird es richtig entspannt. In Saison und Turnier gibt es nur die Zeitlupe. Ergebnisse mit Fahrhilfe bekommen ein 🛟." },
   { v: 73, i: "❄️", t: "Saison „Eiszeit“", d: "Neu: Saisons! Bis Ende Januar fahren alle auf Eis und Schnee mit dem gleichen Schneeflitzer. Zwei Spieltage pro Woche und sonntags der Sonntags-Cup mit doppelten Punkten. Am Ende gibt es Münzen, Sticker-Packs und Titel. Einfach im Menü auf die Saison tippen!" },
   { v: 72, i: "📨", t: "Turnier-Hinweis im Menü", d: "Wirst du zu einem Turnier eingeladen oder bist dran, steht das jetzt groß im Hauptmenü. Einfach antippen und los!" },

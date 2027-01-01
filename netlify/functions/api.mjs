@@ -292,7 +292,7 @@ async function fbHandle(b) {
 const SZ_DAY = 864e5;
 const SZ_THEMES = {
   1: { k: "eis", n: "Eiszeit", e: "❄️", lv: ["4-1", "4-2", "4-3"], mech: "ice", car: "schnee", d: "Glatteis! Das Auto rutscht und reagiert beim Lenken verzögert. Schneehaufen bremsen." },
-  2: { k: "suess", n: "Zuckerfasching", e: "🎭", lv: ["7-1", "7-2", "7-3"], car: "schnee", d: "Gummibär-Trampoline und klebriger Kaugummi." },
+  2: { k: "suess", n: "Zuckerfasching", e: "🎭", lv: ["7-1", "7-2", "7-3"], mech: "gum", car: "bonbon", d: "Kaugummi klebt an den Rädern und macht langsam. Ein Sprung schüttelt ihn ab und gibt Zuckerschub!" },
   3: { k: "huegel", n: "Frühlingshügel", e: "🌱", lv: ["12-1", "12-2", "12-3"], car: "schnee", d: "Bergauf langsamer, bergab schneller." },
   4: { k: "hof", n: "Aprilwetter", e: "🌈", lv: ["9-1", "9-2", "9-3"], car: "schnee", d: "Matsch und Pfützen auf dem Bauernhof." },
   5: { k: "all", n: "Weltraum-Mai", e: "🚀", lv: ["6-1", "6-2", "6-3"], car: "schnee", d: "Kaum Schwerkraft und Teleporter." },
