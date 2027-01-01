@@ -705,7 +705,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v88</p>
+          <p class="game-ver" id="gameVer">v89</p>
         </div>
       </div>
 
@@ -914,6 +914,11 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
               <div class="seg" id="g3Seg" role="group" aria-label="3D-Grafik">
                 <button type="button" data-v="false">Aus</button>
                 <button type="button" data-v="true">An</button>
+              </div>
+              <p class="opt-l">🎨 Look in 3D</p>
+              <div class="seg" id="g3Look" role="group" aria-label="Look in 3D">
+                <button type="button" data-v="normal">Normal</button>
+                <button type="button" data-v="comic">Comic</button>
               </div>
               <p class="note" id="g3Note"></p>
             </div>
@@ -9769,11 +9774,11 @@ function g3Models() {
 // ---------- Shader ----------
 const G3_LIB = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
-uniform vec3 uCam, uSun; uniform sampler2DShadow uSh; uniform mat4 uSM; uniform sampler2D uN; uniform float uT, uFar, uHdr;
+uniform vec3 uCam, uSun; uniform sampler2DShadow uSh; uniform mat4 uSM; uniform sampler2D uN; uniform float uT, uFar, uHdr, uToon;
 const vec3 SUN = vec3(1., .85, .60) * 5.0;
 vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }
-vec3 haze(vec3 d){ float k = dot(normalize(d.xy + vec2(1e-4)), normalize(uSun.xy)) * .5 + .5; return mix(vec3(.38,.60,.84), vec3(.98,.80,.56), k * k * .55); }
-vec3 hazeG(vec3 d){ return mix(haze(d), vec3(.27,.44,.30), .62 * smoothstep(.035, -.01, d.z)); } // Dunst über dem Boden: dort liegen Wiesen
+vec3 haze(vec3 d){ if (uToon > .5) return vec3(.40, .70, 1.02); float k = dot(normalize(d.xy + vec2(1e-4)), normalize(uSun.xy)) * .5 + .5; return mix(vec3(.38,.60,.84), vec3(.98,.80,.56), k * k * .55); }
+vec3 hazeG(vec3 d){ return mix(haze(d), vec3(.27,.44,.30), (uToon > .5 ? .18 : .62) * smoothstep(.035, -.01, d.z)); } // Dunst über dem Boden: dort liegen Wiesen
 
 vec3 tone(vec3 c){ c *= .92; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); float g = dot(c, vec3(.3, .59, .11)); return pow(clamp(mix(vec3(g), c, 1.08), 0., 1.), vec3(1. / 2.2)); }
 vec3 skyC(vec3 d){
@@ -9786,14 +9791,24 @@ vec3 skyC(vec3 d){
   return d.z < 0. ? mix(hz * .6, vec3(.10,.13,.08), smoothstep(0., .25, -e)) : c;
 }
 vec3 skyBlur(vec3 d){ return d.z < 0. ? mix(vec3(.45,.58,.68), vec3(.16,.19,.14), smoothstep(0., .4, -d.z)) : mix(vec3(.66,.82,.93), vec3(.24,.48,.84), d.z); }
-float cloudS(vec2 p){ float n = texture(uN, p / 1500. + vec2(uT * .0035, uT * .002)).r; return mix(.50, 1., smoothstep(.30, .46, n)); }
+float cloudS(vec2 p){ float n = texture(uN, p / 1500. + vec2(uT * .0035, uT * .002)).r; return uToon > .5 ? mix(.45, 1., smoothstep(.372, .380, n)) : mix(.50, 1., smoothstep(.30, .46, n)); }
 float shad0(vec3 w, vec3 n){
   vec4 p = uSM * vec4(w + n * .9, 1.); vec3 q = p.xyz * .5 + .5; vec2 b = abs(p.xy); float f = smoothstep(.86, .98, max(b.x, b.y)); if (f >= 1. || q.z > 1.) return 1.;
   float s = 0., t = 1. / 2048.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) s += texture(uSh, vec3(q.xy + vec2(i, j) * t * 1.55, q.z - .0011));
-  return mix(s / 9., 1., f);
+  s /= 9.; if (uToon > .5) s = smoothstep(.38, .62, s); return mix(s, 1., f);
 }
 float shad(vec3 w, vec3 n){ return shad0(w, n) * cloudS(w.xy + w.z); }
+// Comic-Look: Licht in klaren Stufen statt weicher Verläufe, harter Glanzpunkt
+vec3 comic(vec3 al, vec3 N, vec3 V, float ro, float me, float sh, float ao, float coat){
+  float l = dot(N, uSun) * .5 + .5, e = fwidth(l) + .006, b = smoothstep(.50 - e, .50 + e, l) * .55 + smoothstep(.80 - e, .80 + e, l) * .45; b *= smoothstep(.2, .6, sh) * .75 + .25 * sh;
+  float g = dot(al, vec3(.3, .59, .11)); al = max(vec3(0.), mix(vec3(g), al, 1.07));
+  vec3 c = al * (mix(vec3(.40,.42,.62), vec3(.50,.58,.74), N.z * .5 + .5) * mix(.72, 1., smoothstep(.45, .6, ao)) + vec3(1.42, 1.25, .95) * b);
+  float nh = max(0., dot(N, normalize(uSun + V))), gl = 1. - ro, th = mix(.90, .992, gl), f = fwidth(nh) + .002; c += vec3(1., .96, .85) * smoothstep(th - f, th + f, nh) * smoothstep(.42, .62, gl + coat * .4) * sh * (.35 + .5 * max(me, coat));
+  if (me > .5) { float q = reflect(-V, N).z, w = fwidth(q) + .01; c = al * (mix(.35, 1.25, smoothstep(.12 - w, .12 + w, q)) + .55 * smoothstep(.72 - w, .72 + w, q)); }
+  float rim = 1. - max(0., dot(N, V)), rw = fwidth(rim) + .01; return c + al * .30 * smoothstep(.72 - rw, .72 + rw, rim) * step(.1, N.z + .6) * sh;
+}
 vec3 shade(vec3 al, vec3 N, vec3 V, float ro, float me, float sh, float ao, float coat){
+  if (uToon > .5) return comic(al, N, V, ro, me, sh, ao, coat);
   float nl = max(0., dot(N, uSun)), nv = max(.02, dot(N, V)); vec3 H = normalize(uSun + V); float nh = max(0., dot(N, H)), vh = max(0., dot(V, H));
   float a = ro * ro, a2 = a * a + .0004, d = nh * nh * (a2 - 1.) + 1.; float D = a2 / (3.1416 * d * d), k = (ro + 1.) * (ro + 1.) / 8.;
   float G = 1. / ((nv * (1. - k) + k) * (max(nl, .02) * (1. - k) + k) * 4.);
@@ -9848,7 +9863,9 @@ void main(){
   else if (pt == 11) { float f = fract(w.y / 1.6); al *= .7 + .5 * smoothstep(0., .5, f) * smoothstep(1., .5, f); }
   float sh = shad(w, n); vec3 c;
   if (pt == 5) { float nv = abs(dot(n, V)), fr = .05 + .95 * pow(1. - nv, 4.); vec3 R = reflect(-V, n); fr *= smoothstep(-1.2, .3, R.z) * .8; c = skyC(vec3(R.xy, abs(R.z))) * fr + pow(max(0., dot(R, uSun)), 300.) * 5. + al * .08; al4 = clamp(fr + .07, 0., 1.) * C.a; o = vec4(fin(c / max(al4, .2), w), al4); return; }
-  if (pt == 6 || pt == 8) { float wr = max(0., dot(n, uSun) * .7 + .3); vec3 am = mix(vec3(.31,.30,.19), vec3(.46,.54,.70), n.z * .5 + .5) * ao; c = al * (SUN * .40 * wr * mix(.25, 1., sh) + am); }
+  if (uToon > .5 && pt == 8) c = al * (vec3(.50,.58,.74) + vec3(1.42, 1.25, .95) * (smoothstep(.2, .6, sh) * .75 + .25 * sh)) * mix(.8, 1.12, smoothstep(2.6, 3., L.z));
+  else if (uToon > .5 && pt == 6) { c = comic(al, n, V, 1., 0., sh, 1., 0.); glow *= .3; }
+  else if (pt == 6 || pt == 8) { float wr = max(0., dot(n, uSun) * .7 + .3); vec3 am = mix(vec3(.31,.30,.19), vec3(.46,.54,.70), n.z * .5 + .5) * ao; c = al * (SUN * .40 * wr * mix(.25, 1., sh) + am); }
   else c = shade(al, n, V, clamp(ro, .05, 1.), me, sh, ao, coat);
   o = vec4(fin(c + glow, w), al4);
 }`;
@@ -9860,7 +9877,7 @@ vec3 zn(float k){ k = mod(k, 5.); return k < .5 ? vec3(1.14, 1.03, .80) : k < 1.
 float rX(float y){ float a = clamp((y - 160.) / 600., 0., 1.); return 210. + a * (105. * sin(y / 480. + uAB.x) + 35. * sin(y / 170. + uAB.y)); }
 void main(){
   vec2 P = w.xy; vec3 V = normalize(uCam - w), N = vec3(0,0,1), al; float ro = .95, lod = length(uCam - w), px = max(fwidth(P.x), .02), py = max(fwidth(P.y), .02), me = 0., wet = 0., ao = 1.;
-  vec4 n1 = texture(uN, P / 410.), n2 = texture(uN, P / 61.), n3 = texture(uN, P / 15.); float near = 1. - smoothstep(120., 420., lod);
+  vec4 n1 = texture(uN, P / 410.), n2 = texture(uN, P / 61.), n3 = texture(uN, P / 15.); float near = 1. - smoothstep(120., 420., lod); if (uToon > .5) { n1 = vec4(mix(n1.rg, vec2(.5), .8), smoothstep(.58, .60, n1.b) * .75, 1.); n2 = mix(n2, vec4(.5), .85); n3 = vec4(.5); near = 0.; }
   float rx = rX(P.y), dr = (rX(P.y + 2.) - rX(P.y - 2.)) * .25, d = (P.x - rx) / sqrt(1. + dr * dr), ad = abs(d), aw = max(px, .05);
   bool rug = P.x > 0. && P.x < 420. && P.y > -60.;
   if (!rug) { // Holzfußboden im Kinderzimmer
@@ -9874,6 +9891,7 @@ void main(){
     al *= mix(.97, .55 + .5 * n3.g + .4 * n2.b, near * .85); N = normalize(vec3((n3.rb - .5) * .7 * near + (n2.rg - .5) * .25, 1.));
     float s1 = smoothstep(1.4 + aw, 1.4 - aw, abs(P.y - 70. - floor((P.y - 70.) / 200. + .5) * 200.)) * step(150., P.y) * step(.5, fract(P.x / 12.)); al = mix(al, vec3(.8), s1 * .32 * step(36., ad));
     { float z = max(0., P.y) / 1500. + uZo + (n1.r - .5) * .05, k = floor(z), f = fract(z); al *= mix(zn(k), zn(k + 1.), smoothstep(.96, 1., f)); }
+    if (uToon > .5) { vec2 q = P / 3.4, f = abs(fract(q) - .5); float ch = mod(floor(q.x) + floor(q.y), 2.), k = 1. - smoothstep(.18, .7, max(px, py) / 3.4); al = mix(lin(vec3(.30,.60,.29)), al, .22); al *= mix(1., (ch < .5 ? 1.10 : .90) * (1. - .30 * smoothstep(.40, .47, ch < .5 ? f.x : f.y)), k); float bo = min(P.x, 420. - P.x); al = mix(al, lin(vec3(.72,.30,.20)), smoothstep(9. + aw, 9. - aw, bo)); al = mix(al, lin(vec3(.96,.88,.70)), smoothstep(1.2 + aw, 1.2 - aw, abs(bo - 11.))); }
     // Straße
     float fr = smoothstep(40., 36., ad); al = mix(al, lin(vec3(.43,.38,.26)) * (.6 + .7 * n2.r), fr * smoothstep(44., 37., ad) * .8);
     float cv = abs(rX(P.y + 30.) + rX(P.y - 30.) - 2. * rx), kb = smoothstep(.9, 1.3, cv), e0 = smoothstep(38. + aw, 38. - aw, ad);
@@ -9881,6 +9899,7 @@ void main(){
       float rd = smoothstep(33.5 + aw, 33.5 - aw, ad); vec3 as = lin(vec3(.41,.40,.40)) * (.92 + .16 * (n1.r - .5) + .9 * (texture(uN, P / 9.).g - .5) * near + .25 * (n2.b - .5)); as *= 1. - .26 * smoothstep(8., 1., abs(ad - 13.)) * (.7 + .6 * n2.r);
       { vec2 pq = vec2(floor((d + 34.) / 17.), floor(P.y / 64.)); float pa = step(.93, hs(pq)) * smoothstep(33., 31., ad), pe = min(fract((d + 34.) / 17.) * 17., fract(P.y / 64.) * 64.); pe = min(pe, min(17. - fract((d + 34.) / 17.) * 17., 64. - fract(P.y / 64.) * 64.)); as *= mix(1., mix(.45, .80, smoothstep(.2, .7 + px, pe)), pa * smoothstep(600., 300., lod));
         float cr = abs(texture(uN, P / 130. + .2).r - .5 + (n2.b - .5) * .06); as *= mix(1., .55, smoothstep(.007 + px * .004, .002, cr) * smoothstep(.55, .7, n1.b) * near); }
+      if (uToon > .5) as = lin(vec3(.345,.36,.385)) * (1. - .07 * smoothstep(7., 5., abs(ad - 13.)));
       float li = smoothstep(1.5 + aw, 1.5 - aw, ad) * smoothstep(0., py * 2. / 28. + .02, .25 - abs(fract(P.y / 28.) - .5)); as = mix(as, vec3(.85,.83,.76), li * (.8 + .2 * n2.g)); as = mix(as, vec3(.8), smoothstep(1. + aw, 1. - aw, abs(ad - 30.5)) * .75);
       vec3 r = mix(k, as, rd); al = mix(al, r, e0); ro = mix(ro, mix(.55, .8, rd), e0); N = normalize(mix(N, vec3((n3.rb - .5) * .35 * near + vec2(rd < .5 ? sign(d) * (ad - 35.7) * .18 : 0., 0.), 1.), e0)); ao = mix(1., .82, smoothstep(3., 0., abs(ad - 33.5)) * .8); }
     // Start- und Ziellinie
@@ -9905,11 +9924,11 @@ const G3_SVS = `#version 300 es
 precision highp float; layout(location=0) in vec2 p; uniform mat4 uIV; out vec3 d; void main(){ gl_Position = vec4(p, 1., 1.); d = (uIV * vec4(p, 0., 1.)).xyz; }`;
 const G3_SFS = G3_LIB + `in vec3 d; out vec4 o;
 float cl(vec2 q){ return texture(uN, q * .5).r * .55 + texture(uN, q * 1.3 + .37).r * .30 + texture(uN, q * 4.1).b * .17; }
-void main(){ vec3 q = normalize(d); float a = atan(q.x, q.y), e = q.z / length(q.xy), fw = fwidth(e) * 1.2; vec3 hz = haze(q), c = mix(hz, vec3(.05,.25,.70), smoothstep(-.02, .55, e));
+void main(){ vec3 q = normalize(d); float a = atan(q.x, q.y), e = q.z / length(q.xy), fw = fwidth(e) * 1.2; vec3 hz = haze(q), c = mix(hz, uToon > .5 ? vec3(.04,.27,.95) : vec3(.05,.25,.70), smoothstep(-.02, .55, e));
   for (int k = 0; k < 2; k++) { float fk = float(k), base = .055 + fk * .13; vec2 p = vec2(a * (.62 - fk * .2) + uT * .0006 * (1. + fk), e * (1.5 - fk * .5) + fk * .4); float n = cl(p), th = .535 + fk * .02 + .5 * max(0., base - e) + .35 * max(0., e - base - .1); float m = smoothstep(th, th + .035, n), lt = clamp((n - cl(p + vec2(-.03, .045))) * 7. + .55, 0., 1.);
-    vec3 cc = mix(vec3(.50,.58,.74), vec3(1.55,1.38,1.16), lt); c = mix(c, mix(cc, hz, .35 - fk * .1), m * .92 * smoothstep(.01, .05, e)); }
+    if (uToon > .5) { lt = smoothstep(.50, .54, lt); m = smoothstep(th, th + .006, n); } vec3 cc = mix(uToon > .5 ? vec3(.72,.82,.96) : vec3(.50,.58,.74), vec3(1.55,1.38,1.16), lt); c = mix(c, mix(cc, hz, .35 - fk * .1), m * .92 * smoothstep(.01, .05, e)); }
   for (int k = 0; k < 3; k++) { float fk = float(k), b = a * (2.2 + fk * 1.3) + fk * 2.1, h = .060 - fk * .019 + (.022 - fk * .004) * sin(b) + (.010 - fk * .002) * sin(b * 2.7 + 1.); float wd = texture(uN, vec2(a * (5. + fk * 3.), fk * .3)).b; h += (wd - .5) * .010 * (1. + fk * .4); float sl = cos(b) * .5 + .5, tx = texture(uN, vec2(a * (7. + fk * 4.), e * 22.)).b;
-    vec3 g = mix(vec3(.10,.24,.10), vec3(.42,.56,.16), sl * .8) * (.65 + .7 * tx); c = mix(c, mix(g, hz, .70 - fk * .24), smoothstep(h + fw, h - fw, e)); }
+    if (uToon > .5) { tx = .55; } vec3 g = mix(vec3(.10,.24,.10), vec3(.42,.56,.16), sl * .8) * (.65 + .7 * tx); c = mix(c, mix(g, hz, .70 - fk * .24), smoothstep(h + fw, h - fw, e)); }
   c = mix(c, hazeG(vec3(q.xy, -.05)), smoothstep(.022, -.004, e)); o = vec4(uHdr > .5 ? c : tone(c), 1.); }`;
 const G3_PVS = `#version 300 es
 precision highp float; layout(location=0) in vec2 p; layout(location=1) in vec3 a; layout(location=2) in vec3 r; layout(location=3) in vec3 u; layout(location=4) in vec4 c; uniform mat4 uVP; out vec2 q; out vec4 C; void main(){ q = p; C = c; gl_Position = uVP * vec4(a + r * p.x + u * p.y, 1.); }`;
@@ -9926,7 +9945,7 @@ precision mediump float; void main(){}`;
 
 // ---------- Nachbearbeitung: Ecken abdunkeln, Leuchten, Tiefenunschärfe, Farbstimmung ----------
 const G3_QH = `#version 300 es
-precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uC, uD, uB, uA, uF; uniform vec2 uPx, uIF; uniform float uK, uSp, uT, uFx; uniform vec2 uZ;
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uC, uD, uB, uA, uF; uniform vec2 uPx, uIF; uniform float uK, uSp, uT, uFx, uToon, uCz; uniform vec3 uHt; uniform vec2 uZ;
 float lz(float d){ return uZ.x / (uZ.y - d); }
 float coc(float z){ return clamp(smoothstep(560., 1250., z) * .6 + smoothstep(84., 40., z) * .8, 0., 1.); }
 `;
@@ -9941,11 +9960,15 @@ void main(){ vec3 p = P(uv); if (p.z > 700.) { o = vec4(1.); return; } vec3 a = 
   for (int i = 0; i < 11; i++) { float t = (float(i) + .5) / 11., g = ph + t * 6.283 * 4.; vec3 v = P(uv + vec2(cos(g) * uPx.x / uPx.y, sin(g)) * t * rs) - p; float vv = dot(v, v), vn = dot(v, n) - .25 - p.z * .002, f = max(R * R - vv, 0.) / (R * R); s += f * f * f * max(vn, 0.) / sqrt(vv + .5); }
   float k = max(0., 1. - s / 11. * 2.9); o = vec4(mix(k, 1., smoothstep(420., 700., p.z))); }`,
   dof: `void main(){ float z0 = lz(texture(uD, uv).r), c0 = coc(z0); vec3 c = texture(uC, uv).rgb; float w = 1.; if (c0 > .01) for (int i = 0; i < 18; i++) { float t = sqrt((float(i) + .5) / 18.), g = float(i) * 2.39996; vec2 u = uv + vec2(cos(g), sin(g)) * t * uPx * 7. * c0; float z = lz(texture(uD, u).r), k = z < z0 - 25. ? coc(z) : 1.; c += min(texture(uC, u).rgb, 6.) * k; w += k; } o = vec4(c / w, c0); }`,
-  fin: `void main(){ vec3 c = texture(uC, uv).rgb; vec2 d = uv - vec2(.5, .66); float e = smoothstep(.22, .62, length(d * vec2(.95, .8))) * uSp;
+  fin: `float hoch(vec2 u, float z){ return uCz + z * (dot(uHt.xy, u * 2. - 1.) + uHt.z); } // Höhe über dem Boden
+float rand(vec2 o, float d0, float z0){ float a = texture(uD, uv + o).r, b = texture(uD, uv - o).r, e = abs(a + b - 2. * d0) * z0 * z0 / uZ.x; vec2 u = a < b ? uv + o : uv - o; float zn = lz(min(a, b)); if (zn > z0) { zn = z0; u = uv; }
+  e = smoothstep(1.3, 2.6, e / (1. + z0 * .006)); e *= smoothstep(90., 104., zn); if (e > 0.) { vec3 k = texture(uC, u).rgb; float H = hoch(u, zn); e *= smoothstep(1.5, 3.5, H + step(zn, 160.) * 9.); if (H < 7.5 && k.g > k.r * 1.04 && k.g > k.b * 1.5) e = 0.; } return e; } // Gras bekommt keine Linien
+void main(){ vec3 c = texture(uC, uv).rgb; vec2 d = uv - vec2(.5, .66); float e = smoothstep(.22, .62, length(d * vec2(.95, .8))) * uSp;
   if (e > .02) { vec3 s = c; for (int i = 1; i < 7; i++) s += texture(uC, uv - d * (float(i) * .011 * e)).rgb; c = s / 7.; }
   if (uFx > .5) { vec2 p = uPx; float a = texture(uA, uv + p * vec2(-1., -1.)).r + texture(uA, uv + p * vec2(1., -1.)).r + texture(uA, uv + p * vec2(-1., 1.)).r + texture(uA, uv + p).r; a *= .25; c *= mix(vec3(.16, .12, .17), vec3(1.), a); }
   if (uFx > 1.5) { vec4 f = texture(uF, uv); c = mix(c, f.rgb, smoothstep(.03, .35, f.a)); }
-  c += texture(uB, uv).rgb * .16; c *= 1. - .30 * smoothstep(.30, .95, length((uv - .5) * vec2(.92, 1.05)));
+  if (uToon > .5) { float d0 = texture(uD, uv).r, z0 = lz(d0), e = 0.; if (z0 < 900.) { vec2 p = uPx * .62 * uK; e = max(max(rand(vec2(p.x, 0.), d0, z0), rand(vec2(0., p.y), d0, z0)), max(rand(p * .7, d0, z0), rand(vec2(p.x, -p.y) * .7, d0, z0))); } c = mix(c, c * .06 + vec3(.006, .004, .012), e * smoothstep(900., 420., z0) * .94); }
+  c += texture(uB, uv).rgb * (uToon > .5 ? .07 : .16); c *= 1. - (uToon > .5 ? .10 : .30) * smoothstep(.30, .95, length((uv - .5) * vec2(.92, 1.05)));
   c *= .95; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); c = clamp(c, 0., 1.); float g = dot(c, vec3(.3, .59, .11)); c = mix(vec3(g), c, 1.12);
   c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); c += mix(vec3(-.004, .004, .022), vec3(.016, .006, -.018), smoothstep(.15, .8, g)); c += (fract(52.9829 * fract(dot(gl_FragCoord.xy + uT, vec2(.06711, .00584)))) - .5) / 180.; o = vec4(c, 1.); }`
 };
@@ -9965,16 +9988,16 @@ function g3Targets(G, w, h) {
   return T;
 }
 function g3Post(G, w, h, f, as, near, far, sp, tm) {
-  const gl = G.gl, T = G.T, fx = g3.q > 0.78 ? 2 : g3.q > 0.6 ? 1 : 0; gl.bindVertexArray(G.vq); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+  const gl = G.gl, T = G.T, fx = g3.toon ? 0 : g3.q > 0.78 ? 2 : g3.q > 0.6 ? 1 : 0; gl.bindVertexArray(G.vq); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, T.res.f); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, gl.NEAREST); gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
   // Die Tiefe steckt ab hier nur noch in der Textur: sie darf nicht zugleich Ziel sein
-  const pass = (n, to, tx, px, k = 0) => { const P = G.P[n], u = P.u; gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? to.w : w, to ? to.h : h); let i = 2; for (const [a, t] of Object.entries(tx)) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[a] || null, i++); } gl.uniform2f(u.uPx || null, px[0], px[1]); gl.uniform1f(u.uK || null, k); gl.uniform1f(u.uSp || null, sp); gl.uniform1f(u.uT || null, tm % 64); gl.uniform1f(u.uFx || null, fx); gl.uniform2f(u.uIF || null, as / f, 1 / f); gl.uniform2f(u.uZ || null, far * near / (far - near), far / (far - near)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const pass = (n, to, tx, px, k = 0) => { const P = G.P[n], u = P.u; gl.useProgram(P.p); gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null); gl.viewport(0, 0, to ? to.w : w, to ? to.h : h); let i = 2; for (const [a, t] of Object.entries(tx)) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[a] || null, i++); } gl.uniform2f(u.uPx || null, px[0], px[1]); gl.uniform1f(u.uK || null, k); gl.uniform1f(u.uSp || null, sp); gl.uniform1f(u.uT || null, tm % 64); gl.uniform1f(u.uFx || null, fx); gl.uniform1f(u.uToon || null, g3.toon ? 1 : 0); gl.uniform1f(u.uCz || null, G.cz); gl.uniform3fv(u.uHt || null, G.ht); gl.uniform2f(u.uIF || null, as / f, 1 / f); gl.uniform2f(u.uZ || null, far * near / (far - near), far / (far - near)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   pass("down", T.half, { uC: T.res.t }, [0.5 / w, 0.5 / h]);
   if (fx > 0) pass("ao", T.ao, { uD: T.d }, [1 / T.ao.w, 1 / T.ao.h]);
   if (fx > 1) pass("dof", T.dof, { uC: T.half.t, uD: T.d }, [1 / T.half.w, 1 / T.half.h]);
   let a = T.half; T.bl.forEach((b, i) => { pass("down", b, { uC: a.t }, [0.5 / a.w * 1.5, 0.5 / a.h * 1.5], i ? 0 : 1.05); a = b; });
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = T.bl.length - 1; i > 0; i--) { const b = T.bl[i]; pass("up", T.bl[i - 1], { uC: b.t }, [1 / b.w, 1 / b.h], 0.95); } gl.disable(gl.BLEND);
-  pass("fin", null, { uC: T.res.t, uB: T.bl[0].t, uA: T.ao.t, uF: T.dof.t }, [1 / T.ao.w, 1 / T.ao.h]);
+  pass("fin", null, { uC: T.res.t, uB: T.bl[0].t, uA: T.ao.t, uF: T.dof.t, uD: T.d }, [1 / T.ao.w, 1 / T.ao.h], Math.max(1, h / 900));
   for (let i = 2; i < 7; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); } gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
 }
 
@@ -10252,9 +10275,9 @@ function g3Draw() {
   gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.viewport(0, 0, 2048, 2048); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.P.dep.p); gl.uniformMatrix4fv(G.P.dep.u.uVP, false, SM); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
   for (const m of Ms) if (m.a) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
   gl.disable(gl.POLYGON_OFFSET_FILL); if (G.hdr) g3Targets(G, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, G.hdr ? G.T.ms : null); gl.viewport(0, 0, w, h); gl.clearColor(0.6, 0.8, 0.95, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, G.sh);
-  const use = p => { gl.useProgram(p.p); const u = p.u; gl.uniformMatrix4fv(u.uVP || null, false, VP); gl.uniform3fv(u.uCam || null, C); gl.uniform3fv(u.uSun || null, sun); gl.uniformMatrix4fv(u.uSM || null, false, SM); gl.uniform1i(u.uN || null, 0); gl.uniform1i(u.uSh || null, 1); gl.uniform1f(u.uT || null, now / 1000 % 3600); gl.uniform1f(u.uFar || null, far); gl.uniform1f(u.uHdr || null, G.hdr ? 1 : 0); return u; };
+  const use = p => { gl.useProgram(p.p); const u = p.u; gl.uniformMatrix4fv(u.uVP || null, false, VP); gl.uniform3fv(u.uCam || null, C); gl.uniform3fv(u.uSun || null, sun); gl.uniformMatrix4fv(u.uSM || null, false, SM); gl.uniform1i(u.uN || null, 0); gl.uniform1i(u.uSh || null, 1); gl.uniform1f(u.uT || null, now / 1000 % 3600); gl.uniform1f(u.uFar || null, far); gl.uniform1f(u.uHdr || null, G.hdr ? 1 : 0); gl.uniform1f(u.uToon || null, g3.toon ? 1 : 0); return u; };
   use(G.P.main); for (const m of Ms) if (m.a) { gl.bindVertexArray(m.v); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.a); }
-  for (const m of S.lit) for (const l of m.l) if (l.n) { gl.bindVertexArray(l.v); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh[l.k].n, gl.UNSIGNED_INT, 0, l.k === "grass" && g3.q < 0.7 ? Math.floor(l.n * 0.4) : l.n); }
+  for (const m of S.lit) for (const l of m.l) if (l.n) { gl.bindVertexArray(l.v); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh[l.k].n, gl.UNSIGNED_INT, 0, l.k === "grass" ? Math.floor(l.n * (g3.toon ? 0.12 : g3.q < 0.7 ? 0.4 : 1)) : l.n); }
   { const u = use(G.P.gnd), pad = (a, n) => { const o = new Float32Array(n * 4); a.forEach((v, i) => o.set(v.slice(0, 4), i * 4)); return o; }; gl.uniform2f(u.uAB, course.a, course.b); gl.uniform4fv(u.uRiv, pad(S.riv, 4)); gl.uniform4fv(u.uPud, pad(S.pud, 20)); gl.uniform1i(u.uNR, S.riv.length); gl.uniform1i(u.uNP, S.pud.length); gl.uniform1i(u.uNL, Math.min(5, S.lin.length)); gl.uniform4fv(u.uLin, pad(S.lin.slice(0, 5).map(l => [l[0], l[1], l[2], 0]), 5)); const lc = new Float32Array(15); S.lin.slice(0, 5).forEach((l, i) => lc.set(l[3], i * 3)); gl.uniform3fv(u.uLiC, lc); gl.uniform3fv(u.uTgt, S.tgt || [0, 0, 0]); gl.uniform1f(u.uFinish, S.fin); gl.uniform1f(u.uZo, g3Zo()); gl.bindVertexArray(G.vg); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   { const u = use(G.P.sky); gl.uniformMatrix4fv(u.uIV, false, IV); gl.bindVertexArray(G.vq); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   // Durchsichtiges: erst Schatten am Boden, dann Schriften, Rauch, Glas und Geisterauto
@@ -10265,6 +10288,7 @@ function g3Draw() {
   { const u = use(G.P.txt); gl.uniform1i(u.uTx, 2); gl.activeTexture(gl.TEXTURE2); gl.bindVertexArray(G.vq); for (const x of S.txt.sort((a, b) => dep(b.a) - dep(a.a))) { const z = dep(x.a); if (x.nf) x.al *= Math.max(0, Math.min(1, (z - 190) / 90)); if (z < 20 || z > far * 0.7 || x.al <= 0) continue; gl.bindTexture(gl.TEXTURE_2D, x.T.t); gl.uniform3fv(u.a, x.a); gl.uniform3fv(u.r, x.r); gl.uniform3fv(u.u, x.u); gl.uniform1f(u.al, x.al * Math.min(1, (far * 0.7 - z) / 150)); gl.depthMask(!!G.hdr && z > 300 && x.al > 0.5); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } }
   use(G.P.main); [true, false].forEach(pre => { gl.colorMask(!pre, !pre, !pre, !pre); gl.depthMask(pre); for (const [k, m] of Object.entries(G.mesh)) if (m.b && !(pre && ["glass", "bubble", "ring", "loopb"].includes(k))) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); } });
   gl.bindVertexArray(null); gl.depthMask(true); gl.colorMask(true, true, true, true);
+  G.cz = C[2]; G.ht = [cam.R[2] * as / f, cam.U[2] / f, Fw[2]];
   if (G.hdr) g3Post(G, w, h, f, as, near, far * 1.6, sstep((cam.sp - 0.35) / 0.6) * (opts.fx === "low" ? 0 : 1), now / 1000);
   // Ins Spielbild übernehmen, danach kommen die Anzeigen des Spiels darüber
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(G.c, 0, 0, cv.width, cv.height);
@@ -10277,11 +10301,13 @@ function g3Draw() {
 }
 // Schalter in den Optionen (nur im Admin-Modus sichtbar)
 function g3Render() {
+  for (const b of document.querySelectorAll("#g3Look button")) b.setAttribute("aria-pressed", String(!!g3.toon === (b.dataset.v === "comic")));
   const box = document.getElementById("g3Box"); box.hidden = !ADMIN.on; if (!ADMIN.on) return;
-  for (const b of box.querySelectorAll("button")) b.setAttribute("aria-pressed", String((opts.g3d === true) === (b.dataset.v === "true")));
+  for (const b of box.querySelectorAll("#g3Seg button")) b.setAttribute("aria-pressed", String((opts.g3d === true) === (b.dataset.v === "true")));
   document.getElementById("g3Note").textContent = g3.bad ? "Dieses Gerät kann die 3D-Grafik leider nicht zeigen. Das Spiel läuft normal weiter."
     : "Test auf einer Strecke und mit einem Auto: Spielzimmer → Wiese mit dem Cabrio. Die Kamera fährt dabei immer hinter dem Auto. Alles andere sieht aus wie bisher." + (g3.n > 300 ? " Zuletzt gemessen: " + Math.round(1000 / g3.ft) + " Bilder pro Sekunde, Bildqualität " + (g3.q > 0.78 ? "hoch" : g3.q > 0.6 ? "mittel" : "sparsam") + "." : "");
 }
+for (const b of document.querySelectorAll("#g3Look button")) b.addEventListener("click", () => { g3.toon = b.dataset.v === "comic" ? 1 : 0; g3Render(); });
 for (const b of document.querySelectorAll("#g3Seg button")) b.addEventListener("click", () => { opts.g3d = b.dataset.v === "true"; g3.q = 1; g3.ft = 16; g3.qn = g3.n; saveOpts(); if (opts.g3d && !g3.G && !g3.bad) { try { g3.G = g3Init(); } catch (e) { g3.err = String(e && e.message || e); g3.bad = "gerät"; } } g3Render(); });
 
 // ---------- Schleife ----------
