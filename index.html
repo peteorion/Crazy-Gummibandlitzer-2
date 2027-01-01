@@ -705,7 +705,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v90</p>
+          <p class="game-ver" id="gameVer">v91</p>
         </div>
       </div>
 
@@ -10087,7 +10087,7 @@ function g3Scene(G, now, dt) {
   const M = G.mesh, t = now / 1000, add = (k, m, c = G3_W) => { const a = c[3] < 1 || ["glass", "bubble", "loopb"].includes(k) ? M[k].qa : M[k].q; a.push(...m, c[0], c[1], c[2], c[3]); }, spr = [], txt = [];
   const S = { spr, txt, riv: [], pud: [], lin: [], tgt: null, fin: -1, add };
   const rdA = y => Math.atan2(roadX(course, y + 5) - roadX(course, y - 5), 10);
-  const live = ["aim", "fly", "done", "paused"].includes(game.state), cam = g3Cam, ci = rp && cine, up = g3Top(), cc = a => Math.cos(chaseCam.h + a), y0 = up ? cam.y - 360 : cam.y - (ci ? Math.max(170, -980 * Math.min(cc(0), cc(0.45), cc(-0.45))) : 170), y1 = up ? cam.y + 760 : cam.y + (ci ? Math.max(170, 980 * Math.max(cc(0), cc(0.45), cc(-0.45))) : 980), fly3 = game.state === "fly" || rpLive();
+  const live = ["aim", "fly", "done", "paused"].includes(game.state), cam = g3Cam, ci = rp && cine, up = g3Top(), cc = a => Math.cos(chaseCam.h + a), y0 = up ? cam.y - 420 : cam.y - (ci ? Math.max(170, -980 * Math.min(cc(0), cc(0.45), cc(-0.45))) : 170), y1 = up ? cam.y + 1050 : cam.y + (ci ? Math.max(170, 980 * Math.max(cc(0), cc(0.45), cc(-0.45))) : 980), fly3 = game.state === "fly" || rpLive();
   const blob = (x, y, rx, ry, a = 0.4) => spr.push([x, y, 0.12, rx, 0, 0, 0, ry, 0, 0.02, 0.05, 0.02, a]);
   const bill = (x, y, z, r, c, a) => spr.push([x, y, z, cam.R[0] * r, cam.R[1] * r, cam.R[2] * r, cam.U[0] * r, cam.U[1] * r, cam.U[2] * r, c[0], c[1], c[2], a, 1]);
   const say = (s, x, y, z, h, col, a = 1, nf = 0) => { const T = g3Text(G, s, col); txt.push({ T, a: [x, y, z], r: [cam.R[0] * h * T.r, cam.R[1] * h * T.r, cam.R[2] * h * T.r], u: [cam.U[0] * h, cam.U[1] * h, cam.U[2] * h], al: a, nf }); };
@@ -10186,11 +10186,11 @@ function g3Scene(G, now, dt) {
     if (cn.val > 1 && up) { const b = Math.sin(a) * 0.6, cb = Math.cos(b), sb = Math.sin(b), c8 = Math.cos(0.8), s8 = Math.sin(0.8), T = g3Text(G, String(cn.val), "#ffffff", "rgba(40,20,10,.8)"), h = 5.2 * K.s, d = 1.3 * K.s; txt.push({ T, a: [cn.x + sb * d, cn.y - cb * c8 * d, z + cb * s8 * d], r: [cb * h * T.r, sb * c8 * h * T.r, -sb * s8 * h * T.r], u: [0, s8 * h, c8 * h], al: 1 }); }
     else if (cn.val > 1) { const s = Math.cos(a) >= 0 ? 1 : -1, T = g3Text(G, String(cn.val), "#ffffff", "rgba(40,20,10,.8)"), h = 4.6 * K.s, d = -1.0 * K.s; txt.push({ T, a: [cn.x - Math.sin(a) * d * s, cn.y + Math.cos(a) * d * s, z], r: [Math.cos(a) * s * h * T.r, Math.sin(a) * s * h * T.r, 0], u: [0, 0, h], al: 1 }); }
   }
-  if (opts.fx !== "low") for (let i = Math.max(-1, Math.floor(y0 / CH)); i <= Math.floor((ci ? Math.min(y1, cam.y + 470) : cam.y + 470) / CH); i++) if (!ci || i * CH > cam.y - 470 - CH) S.lit.push(g3Meadow(G, i));
+  if (opts.fx !== "low") for (let i = Math.max(-1, Math.floor(y0 / CH)); i <= Math.floor((ci ? Math.min(y1, cam.y + 470) : cam.y + (up ? 900 : 470)) / CH); i++) if (!ci || i * CH > cam.y - 470 - CH) S.lit.push(g3Meadow(G, i));
   const px = S.car ? S.car[0] : -999, py = S.car ? S.car[1] : -999, low = S.car && S.car[2] < 14, near = (x, y, r) => low ? Math.max(0, 1 - Math.hypot(x - px, y - py) / r) : 0;
   const bend = (x, y) => { const k = near(x, y, 24), h = Math.atan2(x - px, y - py); return mMul(mT(x, y, 0), mRz(-h), mRx(-Math.min(1.35, k * 2.2)), mRz(h)); }; // gibt nach, wenn das Auto dagegen fährt
   for (const m of S.lit) for (const q of m.d) {
-    if (q.y < y0 + 60 || q.y > cam.y + 620) continue;
+    if (q.y < y0 + 60 || q.y > cam.y + (up ? 1000 : 620)) continue;
     if (q.k === "tier") { const k = near(q.x, q.y, 100), f = sstep(k * 1.3), sd = q.x >= px ? 1 : -1, x = Math.max(EDGE + 6, Math.min(W - EDGE - 6, q.x + sd * f * 34)), hop = Math.abs(Math.sin(t * (k > 0 ? 15 : 3) + q.p)) * (k > 0 ? 5 : q.m === "bunny" && Math.sin(t * 0.7 + q.p) > 0.3 ? 2.2 : 0.3), a = k > 0.05 ? -sd * 1.3 : q.a + Math.sin(t * 0.5 + q.p) * 0.5; add(q.m, mMul(mT(x, q.y, hop), mRz(a), mS(q.s)), q.c); blob(x, q.y, 4, 4, 0.35); }
     else if (q.k === "doll") { add("doll", mMul(bend(q.x, q.y), mT(0, 0, Math.abs(Math.sin(t * 5 + q.p)) * 2.4), mRz(-q.a * 0.6 + Math.sin(t * 5 + q.p) * 0.15), mS(q.s)), q.c); blob(q.x, q.y, 4.5, 4.5, 0.4); }
     else if (q.k === "lamp") { add("lamp", m4(bend(q.x, q.y), mS(1.25))); blob(q.x, q.y, 4, 4, 0.4); }
@@ -10212,7 +10212,7 @@ function g3Scene(G, now, dt) {
     if (aim && len > 12 && pull.y < -4) for (let d = 24, k = 0; d < 40 + len * 1.6; d += 13, k++) { const q = 1 + 0.25 * Math.sin(t * 8 - k); add("ball", m4(mT(bx + fx * d, by + fy * d, 1.5), mS(1.9 * q, 1.9 * q, 1)), [1, 0.95, 0.6, 1]); }
   }
   // ---- Linien und Schriften am Boden ----
-  for (let m = Math.max(10, Math.ceil((y0 - ANCHOR.y) / 200) * 10); ANCHOR.y + m * 20 < cam.y + 620; m += 10) { const y = ANCHOR.y + m * 20, side = roadX(course, y) > 90 ? -1 : 1, x = roadX(course, y) + side * 52, T = g3Text(G, m + " m", "#5b3a1d", "rgba(0,0,0,0)"), h = Math.min(4.4, 11 / T.r); add("plank", m4(mT(x, y + 1, 5), mS(1.8, 1.8, 10))); if (up) { add("plank", mMul(mT(x, y, 12.5), mRx(-0.85), mS(27, 1.4, 12)), G3_W); txt.push({ T, a: [x, y - 0.9, 13.6], r: [h * 1.25 * T.r, 0, 0], u: [0, h * 0.94, h * 0.83], al: 1 }); } else { add("plank", m4(mT(x, y, 12.5), mS(25, 1.4, 10)), G3_W); txt.push({ T, a: [x, y - 1.2, 12.2], r: [h * T.r, 0, 0], u: [0, 0, h], al: 1 }); } }
+  for (let m = Math.max(10, Math.ceil((y0 - ANCHOR.y) / 200) * 10); ANCHOR.y + m * 20 < cam.y + (up ? 1000 : 620); m += 10) { const y = ANCHOR.y + m * 20, side = roadX(course, y) > 90 ? -1 : 1, x = roadX(course, y) + side * 52, T = g3Text(G, m + " m", "#5b3a1d", "rgba(0,0,0,0)"), h = Math.min(4.4, 11 / T.r); add("plank", m4(mT(x, y + 1, 5), mS(1.8, 1.8, 10))); if (up) { add("plank", mMul(mT(x, y, 12.5), mRx(-0.85), mS(27, 1.4, 12)), G3_W); txt.push({ T, a: [x, y - 0.9, 13.6], r: [h * 1.25 * T.r, 0, 0], u: [0, h * 0.94, h * 0.83], al: 1 }); } else { add("plank", m4(mT(x, y, 12.5), mS(25, 1.4, 10)), G3_W); txt.push({ T, a: [x, y - 1.2, 12.2], r: [h * T.r, 0, 0], u: [0, 0, h], al: 1 }); } }
   if (bestAll > 0 && game.mode === "far") { const y = ANCHOR.y + bestAll * 20; if (y > y0 && y < y1) { S.lin.push([y, 1.5, 1, [1, 0.82, 0.25]]); say("Rekord " + fmt(bestAll) + " m", W / 2, y, 30, 7, "#ffe27a"); } }
   game.players.forEach((p, i) => { if (i === game.turn || markM(p) == null || S.lin.length > 4) return; const y = ANCHOR.y + markM(p) * 20; if (y < y0 || y > y1) return; S.lin.push([y, 1.5, 0, hex3(/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#2c6cd6")]); say(p.name + " " + fmt(markM(p)) + " m", W / 2, y, 20, 6.5, "#ffffff"); });
   const play = game.players.length && !["menu", "setup"].includes(game.state);
@@ -10265,13 +10265,14 @@ function g3Draw() {
   if (rp && cine) { // Kino: freie Kamera, das Auto sitzt an der gewünschten Stelle im Bild
     cam.x = chaseCam.x; cam.y = chaseCam.y; cam.lp = 0; Bk = cine.B * 0.9; Hh = cine.H * 0.8 + cine.z * 0.6 + cine.up; f = cine.F * 2.35; pi = Math.atan2(Hh - cine.z - 5, Bk) - Math.atan((cine.C - 0.5) * 2 / f);
   }
-  const up = g3Top(), hc = up ? 0 : hd; let bw = 0; if (up) { pi = G3_UP; bw = Math.max(250, 400 * w / h); Bk = UD * Math.cos(pi); Hh = UD * Math.sin(pi); f = w / h * UD / (bw / 2); cam.roll = 0; }
-  const s = Math.sin(hc), c = Math.cos(hc), cp = Math.cos(pi), sp = Math.sin(pi), C = [(up ? W / 2 + Math.max(-1, Math.min(1, (cam.x - W / 2) / (W / 2))) * Math.max(0, W + 24 - bw) / 2 : cam.x) - s * Bk + c * sk, (up ? cam.y + bw / w * h * 0.24 + cam.sp * 30 : cam.y) - c * Bk - s * sk, Hh + sk * 0.5], Fw = [s * cp, c * cp, -sp]; { const b = cam.roll * 0.35, cb = Math.cos(b), sb = Math.sin(b), R = [c, -s, 0], U = [s * sp, c * sp, cp]; cam.R = R.map((v, i) => v * cb + U[i] * sb); cam.U = U.map((v, i) => v * cb - R[i] * sb); } // legt sich leicht in die Kurve
+  const up = g3Top(), hc = up ? 0 : hd; { const q = cam.x + (roadX(course, cam.y + 260) - cam.x) * 0.3; cam.ux = cam.ux == null || Math.abs(q - cam.ux) > 200 ? q : cam.ux + (q - cam.ux) * Math.min(1, dt * 5); } // schaut in die nächste Kurve
+  let bw = 0; if (up) { pi = G3_UP; bw = Math.max(310, 520 * w / h) * (1 + cam.sp * 0.16); Bk = UD * Math.cos(pi); Hh = UD * Math.sin(pi); f = w / h * UD / (bw / 2); cam.roll = 0; }
+  const s = Math.sin(hc), c = Math.cos(hc), cp = Math.cos(pi), sp = Math.sin(pi), C = [(up ? W / 2 + Math.max(-1, Math.min(1, (cam.ux - W / 2) / (W / 2))) * Math.max(0, W + 24 - bw) / 2 : cam.x) - s * Bk + c * sk, (up ? cam.y + bw / w * h * 0.29 : cam.y) - c * Bk - s * sk, Hh + sk * 0.5], Fw = [s * cp, c * cp, -sp]; { const b = cam.roll * 0.35, cb = Math.cos(b), sb = Math.sin(b), R = [c, -s, 0], U = [s * sp, c * sp, cp]; cam.R = R.map((v, i) => v * cb + U[i] * sb); cam.U = U.map((v, i) => v * cb - R[i] * sb); } // legt sich leicht in die Kurve
   const as = w / h, far = up ? 3000 : 1150, near = up ? 200 : 12, V = new Float32Array([cam.R[0], cam.U[0], -Fw[0], 0, cam.R[1], cam.U[1], -Fw[1], 0, cam.R[2], cam.U[2], -Fw[2], 0, 0, 0, 0, 1]), Vt = m4(V, mT(-C[0], -C[1], -C[2])), Pj = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far * 1.6 + near) / (far * 1.6 - near), -1, 0, 0, -2 * far * 1.6 * near / (far * 1.6 - near), 0]), VP = m4(Pj, Vt);
   const IV = new Float32Array([cam.R[0] * as / f, cam.R[1] * as / f, cam.R[2] * as / f, 0, cam.U[0] / f, cam.U[1] / f, cam.U[2] / f, 0, 0, 0, 0, 0, Fw[0], Fw[1], Fw[2], 1]);
   const S = g3Scene(G, now, dt);
   // Sonne steht hinten links; die Schattenkarte deckt den Bereich vor der Kamera ab
-  const sun = v3n([-0.80, -0.30, 0.66]), sr = v3n(v3x([0, 0, 1], sun)), su = v3x(sun, sr), E = up ? 420 : 300, q = 2 * E / 2048, ctr = up ? [cam.x, cam.y + 130, 0] : [cam.x + s * 190, cam.y + c * 190, 0], dd = a => a[0] * ctr[0] + a[1] * ctr[1] + a[2] * ctr[2], ox = Math.round(dd(sr) / q) * q, oy = Math.round(dd(su) / q) * q, oz = dd(sun);
+  const sun = v3n([-0.80, -0.30, 0.66]), sr = v3n(v3x([0, 0, 1], sun)), su = v3x(sun, sr), E = up ? 560 : 300, q = 2 * E / 2048, ctr = up ? [cam.ux, cam.y + 260, 0] : [cam.x + s * 190, cam.y + c * 190, 0], dd = a => a[0] * ctr[0] + a[1] * ctr[1] + a[2] * ctr[2], ox = Math.round(dd(sr) / q) * q, oy = Math.round(dd(su) / q) * q, oz = dd(sun);
   const SM = new Float32Array([sr[0] / E, su[0] / E, -sun[0] / 700, 0, sr[1] / E, su[1] / E, -sun[1] / 700, 0, sr[2] / E, su[2] / E, -sun[2] / 700, 0, -ox / E, -oy / E, oz / 700, 1]);
   const Ms = Object.values(G.mesh); for (const m of Ms) { m.a = m.q.length / 20; m.b = m.qa.length / 20; if (m.a + m.b) { gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.q.concat(m.qa)), gl.DYNAMIC_DRAW); } m.q = []; m.qa = []; }
   gl.disable(gl.CULL_FACE); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.colorMask(true, true, true, true);
@@ -10293,7 +10294,7 @@ function g3Draw() {
   use(G.P.main); [true, false].forEach(pre => { gl.colorMask(!pre, !pre, !pre, !pre); gl.depthMask(pre); for (const [k, m] of Object.entries(G.mesh)) if (m.b && !(pre && ["glass", "bubble", "ring", "loopb"].includes(k))) { gl.bindVertexArray(m.v); gl.bindBuffer(gl.ARRAY_BUFFER, m.ib); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, m.a * 80 + j * 16); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.b); for (let j = 0; j < 5; j++) gl.vertexAttribPointer(4 + j, 4, gl.FLOAT, false, 80, j * 16); } });
   gl.bindVertexArray(null); gl.depthMask(true); gl.colorMask(true, true, true, true);
   G.cz = C[2]; G.ht = [cam.R[2] * as / f, cam.U[2] / f, Fw[2]];
-  if (G.hdr) g3Post(G, w, h, f, as, near, far * 1.6, sstep((cam.sp - 0.35) / 0.6) * (opts.fx === "low" ? 0 : 1), now / 1000);
+  if (G.hdr) g3Post(G, w, h, f, as, near, far * 1.6, sstep((cam.sp - 0.35) / 0.6) * (opts.fx === "low" || up ? 0 : 1), now / 1000);
   // Ins Spielbild übernehmen, danach kommen die Anzeigen des Spiels darüber
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(G.c, 0, 0, cv.width, cv.height);
   const pk = scPackPos(); if (pk) { const r = [pk.x - C[0], pk.y - C[1], 26 - C[2]], z = r[0] * Fw[0] + r[1] * Fw[1] + r[2] * Fw[2]; if (z > 20 && z < 900) { const m = f * cssH / 2 / z; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); scPackArt(ctx, cssW / 2 + (r[0] * cam.R[0] + r[1] * cam.R[1] + r[2] * cam.R[2]) * m, cssH / 2 - (r[0] * cam.U[0] + r[1] * cam.U[1] + r[2] * cam.U[2]) * m, m * 1.5, false); } }
