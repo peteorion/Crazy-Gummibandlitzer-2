@@ -19,6 +19,7 @@ const COLORS = ["ROT", "BLAU", "GRUEN", "GELB", "LILA", "PINK", "ORANGE", "TUERK
 const ANIMALS = ["TIGER", "PANDA", "FUCHS", "HASE", "DACHS", "ADLER", "KOALA", "OTTER", "LOEWE", "ZEBRA", "DELFIN", "EULE", "IGEL", "PINGUIN", "WAL", "LUCHS", "BIBER", "KROKO", "LAMA", "RABE"];
 const REACTIONS = 8, EMOTES = 6, INV_TIME = 10 * 60e3;
 const ROUNDS = [1, 3, 5];
+const LP_SEED = 2e6;   // Streckennummern ab hier haben den neuen Looping-Aufbau (wie LP_SEED im Spiel)
 
 const sha = s => createHash("sha256").update(s).digest("hex");
 const ok = o => Response.json(o);
@@ -311,6 +312,7 @@ function szDnOf(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slic
 function szYmd(n) { return new Date(n * SZ_DAY).toISOString().slice(0, 10); }
 function szT0(n) { for (const h of [2, 1, 0]) { const t = n * SZ_DAY - h * 36e5; if (szDn(t) === n) return t; } return n * SZ_DAY; }   // Mitternacht in Berlin
 function szHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const SZ_LP = szDnOf("2027-01-03"); // ab diesem Spieltag neuer Looping-Aufbau (Streckennummer ab 2 Millionen, siehe LP_SEED im Spiel)
 const SZ_FIRST = "2027-01", SZ_FIRST_FROM = "2026-12-18";
 function szById(id) {
   if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(id) || id < SZ_FIRST) return null;
@@ -323,7 +325,7 @@ function szById(id) {
     const last = days[days.length - 1];
     if (last && last.k === k) { last.b = n + 1; continue; }
     const h = szHash(id + "/" + k);
-    days.push({ k, a: n, b: n + 1, cup, no: days.length + 1, lv: th.lv[h % th.lv.length], sd: 1 + (h % 999983) });
+    days.push({ k, a: n, b: n + 1, cup, no: days.length + 1, lv: th.lv[h % th.lv.length], sd: 1 + (h % 999983) + (n >= SZ_LP ? 2e6 : 0) });
   }
   return { id, y, m, th, from, to, days, name: th.e + " " + th.n };
 }
@@ -768,7 +770,7 @@ export default async (req) => {
       if (act >= T_MAXACT) return err("Du bist schon in " + T_MAXACT + " laufenden Turnieren. Warte, bis eines fertig ist.");
       const now = tNow(), tid = now.toString(36) + randomInt(1e9).toString(36), lv = [];
       while (lv.length < 5) { const l = T_LVS[randomInt(T_LVS.length)]; if (!lv.includes(l)) lv.push(l); }
-      const tr = lv.map(l => ({ lv: l, sd: randomInt(1, 1000000) })), sl = [id, ...fl];
+      const tr = lv.map(l => ({ lv: l, sd: LP_SEED + randomInt(1, 1000000) })), sl = [id, ...fl];
       while (sl.length < sz) sl.push(null);
       const nm = Array.isArray(b.nm) && b.nm.length === 4 && b.nm.every((k, j) => Number.isInteger(k) && k >= 0 && k < T_NM[j]) ? b.nm : undefined;
       const t = { id: tid, sz, cls, nm, at: now, sl, tr: sz === 8 ? [tr.slice(0, 3), [tr[3]], [tr[4]]] : [tr.slice(0, 3), [tr[3]]], ph: [] };
@@ -868,7 +870,7 @@ export default async (req) => {
       const lv = String(b.lv || ""), rounds = +b.rounds, c = String(b.c || "");
       if (!LV_RE.test(lv) || !ROUNDS.includes(rounds) || !CAR_RE.test(c)) return err("Diese Einladung geht nicht.");
       const now = Date.now(), mid = now.toString(36) + randomInt(1e9).toString(36);
-      await st.setJSON("m/" + mid, { id: mid, a: id, b: other, lv, sd: randomInt(1, 1000000), rounds, st: "inv", at: now, exp: now + INV_TIME, ca: c });
+      await st.setJSON("m/" + mid, { id: mid, a: id, b: other, lv, sd: LP_SEED + randomInt(1, 1000000), rounds, st: "inv", at: now, exp: now + INV_TIME, ca: c });
       await st.setJSON("mi/" + other + "/" + mid, { at: now });
       return ok({ m: mid });
     }

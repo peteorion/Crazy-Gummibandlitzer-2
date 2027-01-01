@@ -736,7 +736,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v93</p>
+          <p class="game-ver" id="gameVer">v94</p>
         </div>
       </div>
 
@@ -1190,7 +1190,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <ul class="help">
           <li>Bäume, Häuser und Pfützen halten dich nicht auf, bremsen aber kräftig, solange du drüber fährst. Pylonen fliegen weg.</li>
           <li>Holzschanzen geben Tempo und lassen dich springen: In der Luft bremst nichts und du fliegst über alle Hindernisse.</li>
-          <li>Orange Loopings beschleunigen kräftig, aber nur mit genug Tempo. Wer zu langsam ist, fällt raus und verliert viel Schwung.</li>
+          <li>Orange Loopings beschleunigen kräftig, aber nur mit genug Tempo. Fahr dazu in den orangen Trichter. Wer zu langsam ist, fällt raus und verliert viel Schwung.</li>
           <li>Vulkane und Flüsse mit Wasserfall bremsen stark. Über den Fluss führt eine Brücke auf der Straße, oder du springst drüber.</li>
           <li>Alle 15 m liegt eine Münze: meist eine goldene 1er, manchmal eine silberne 3er oder rote 5er und ganz selten eine lila 30er. Damit verbesserst du dein Auto in der Werkstatt (Geschwindigkeit, Lenkung, Beschleunigung, Robustheit). Ist es in allen vier voll ausgebaut, kannst du das nächste von 30 Fahrzeugen freischalten.</li>
           <li>Im Menü unter Welten wählst du die Strecke: Welt 1 mit Wiese, Stadt und Wüste, Welt 2 mit Vulkanen und Dinos, Welt 3 mit Schule und Quatschmonstern.</li>
@@ -1489,6 +1489,7 @@ function szDnOf(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slic
 function szYmd(n) { return new Date(n * SZ_DAY).toISOString().slice(0, 10); }
 function szT0(n) { for (const h of [2, 1, 0]) { const t = n * SZ_DAY - h * 36e5; if (szDn(t) === n) return t; } return n * SZ_DAY; }   // Mitternacht in Berlin
 function szHash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const SZ_LP = szDnOf("2027-01-03"); // ab diesem Spieltag neuer Looping-Aufbau (Streckennummer ab 2 Millionen, siehe LP_SEED im Spiel)
 const SZ_FIRST = "2027-01", SZ_FIRST_FROM = "2026-12-18";
 function szById(id) {
   if (!/^20\d\d-(0[1-9]|1[0-2])$/.test(id) || id < SZ_FIRST) return null;
@@ -1501,7 +1502,7 @@ function szById(id) {
     const last = days[days.length - 1];
     if (last && last.k === k) { last.b = n + 1; continue; }
     const h = szHash(id + "/" + k);
-    days.push({ k, a: n, b: n + 1, cup, no: days.length + 1, lv: th.lv[h % th.lv.length], sd: 1 + (h % 999983) });
+    days.push({ k, a: n, b: n + 1, cup, no: days.length + 1, lv: th.lv[h % th.lv.length], sd: 1 + (h % 999983) + (n >= SZ_LP ? 2e6 : 0) });
   }
   return { id, y, m, th, from, to, days, name: th.e + " " + th.n };
 }
@@ -2097,6 +2098,11 @@ function coinsBetween(c, y0, y1) {
 function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 // ---------- Strecke ----------
+// Strecken mit Nummer ab LP_SEED haben den neuen Looping-Aufbau (seit v94). Ältere Nummern bleiben genau wie früher:
+// gespeicherte Filme, Duelle und laufende Turniere passen also weiter zu ihrer Strecke.
+const LP_SEED = 2e6, LP_DAILY = "2027-01-02"; // Tagesstrecke: neuer Aufbau erst ab diesem Tag, damit am selben Tag alle dasselbe fahren
+// Looping im Abschnitt i? Neu: immer kurz VOR einer Schanze und damit so weit wie möglich hinter der letzten
+function loopIn(c, i) { return c.seed >= LP_SEED ? i % 6 === 4 : i >= 4 && i % 5 === 4; }
 function makeCourse(seed, levelId) {
   if (isCustom(levelId) && trackById(levelId)) { const T = trackById(levelId), lv = THEMES[T.lv] ? T.lv : "1-1"; return { seed, a: 0, b: 0, chunks: new Map(), th: THEMES[lv], lv, custom: T, endY: ANCHOR.y + T.len * UNITS_PER_M }; }
   const r = rng(seed);
@@ -2439,11 +2445,11 @@ function chunk(c, i) {
     // Kanister: regelmäßig alle drei Abschnitte auf der Straße
     const hasCan = i >= 2 && i % 3 === 2;
     const hasJump = i >= 1 && i % 3 === 1;
-    const hasLoop = i >= 4 && i % 5 === 4;
+    const hasLoop = loopIn(c, i), lp = c.seed >= LP_SEED;
     // Sprungschanze auf der Straße
-    if (hasJump) { const y = y0 + CH * (hasLoop ? 0.2 : 0.5); items.push({ type: "ramp", id: "j" + i, x: roadX(c, y), y, w: 50, h: 24 }); }
+    if (hasJump) { const y = y0 + CH * (lp && i % 6 === 1 ? 0.15 : hasLoop ? (lp ? 0.66 : 0.2) : 0.5); items.push({ type: "ramp", id: "j" + i, x: roadX(c, y), y, w: 50, h: 24 }); }
     // Looping: Einfahrt auf der Straße, Ring seitlich daneben
-    if (hasLoop) { const y = y0 + CH * 0.62; items.push({ type: "loop", id: "l" + i, x: roadX(c, y), y, r: 28, s: r() < 0.5 ? -1 : 1 }); }
+    if (hasLoop) { const y = y0 + CH * (lp ? 0.16 : 0.62); items.push({ type: "loop", id: "l" + i, x: roadX(c, y), y, r: 28, s: r() < 0.5 ? -1 : 1 }); }
     if (hasCan) { const y = y0 + CH * (hasLoop ? 0.25 : 0.5); items.push({ type: "can", id: "k" + i, x: roadX(c, y) + (r() - 0.5) * 36, y, r: 9 }); }
     // Pylonen auf der Straße
     if (!hasCan && !hasJump && !hasLoop && r() < 0.25 + lvl * 0.03) {
@@ -2496,6 +2502,27 @@ const LB = { x: ANCHOR.x, y: ANCHOR.y };
 let progY = 0, progT = 0, otWarned = false;
 let picked = new Set(), pops = [], insideObs = new Set(), usedFx = new Set(), coinsGot = new Set(), shotCoins = 0;
 const GRAV = 900, LOOP_MIN = 240;
+// Einfahrt: LOOP_W = halbe Breite (fast die ganze Straße), LOOP_CORE = Mitte, LOOP_Z = so tief muss ein springendes Auto sein, damit es noch hineinfällt (bei wenig Schwerkraft etwas höher)
+const LOOP_W = 28, LOOP_CORE = 16, LOOP_Z = 56;
+// Looping erwischt? Auf alten Strecken gilt die alte, schmale Einfahrt
+function loopHit(o) {
+  if (usedFx.has(o.id) || car.vy <= 0) return false;
+  if (!course.custom && course.seed < LP_SEED) return !(car.z > 0) && Math.hypot(car.x - o.x, car.y - o.y) < LOOP_CORE;
+  return Math.abs(car.x - o.x) < LOOP_W && Math.abs(car.y - o.y) < LOOP_CORE && car.z < Math.min(90, LOOP_Z / gravMul());
+}
+// Wer im Sprung genau auf einen Looping zufliegt, wird sanft in die Einfahrt heruntergezogen statt darüber hinweg zu fliegen
+function loopPull(o, v, dt) {
+  const d = o.y - car.y; if (d <= 0 || d > 300 || car.vy <= 0 || v < LOOP_MIN || usedFx.has(o.id) || (!course.custom && course.seed < LP_SEED)) return;
+  const t = d / (car.vy * spMul()); if (Math.abs(car.x + car.vx * spMul() * t - o.x) > LOOP_W) return;
+  const g = GRAV * gravMul() * (car.vz < 0 ? statsOf(curPlayer()).air : 1), want = (35 - car.z + g * t * t / 2) / t;
+  if (want < car.vz) car.vz += (want - car.vz) * Math.min(1, dt * 16);
+}
+function loopEnter(o, v) {
+  usedFx.add(o.id);
+  car.loop = { cx: o.x + o.s * o.r, cy: o.y, r: o.r, s: o.s, t: 0, dur: Math.max(0.28, Math.min(0.5, 160 / v)), v, dx: car.vx / v, dy: car.vy / v, ox: car.x - o.x, oy: car.y - o.y, oz: car.z };
+  car.z = 0; car.vz = 0;
+  pops.push({ x: o.x + o.s * o.r, y: o.y, t: 0, text: "Looping! + Tempo" }); whoosh();
+}
 const CAN_BOOST = 260, CAN_FADE = 0.8;
 let keyL = false, keyR = false, ptrSteer = 0, steerPtrId = null, btnL = false, btnR = false, steerCur = 0, slideX0 = 0;
 // Ziel-Lenkung aus Tasten, Knöpfen und Finger
@@ -2882,6 +2909,7 @@ function step(dt) {
   let onRoad = Math.abs(car.x - roadX(course, car.y)) < ROAD_HALF, inPuddle = false;
   const air = car.z > 0;
   const items = air ? [] : nearbyLive(course, car.y);
+  if (air && v >= LOOP_MIN) for (const o of nearbyLive(course, car.y)) if (o.type === "loop") { if (loopHit(o)) { loopEnter(o, v); return; } loopPull(o, v, dt); } // Landeanflug direkt in den Looping
   // Hindernisse bremsen nur: wer darüber/durch fährt, wird langsamer
   let slow = 0; const pset = activeSet();
   const nowIn = new Set();
@@ -2948,14 +2976,10 @@ function step(dt) {
         }
       }
     } else if (o.type === "loop") {
-      if (!usedFx.has(o.id) && car.vy > 0 && Math.hypot(car.x - o.x, car.y - o.y) < 16) {
-        usedFx.add(o.id);
-        if (v >= LOOP_MIN) {
-          car.loop = { cx: o.x + o.s * o.r, cy: o.y, r: o.r, s: o.s, t: 0, dur: Math.max(0.28, Math.min(0.5, 160 / v)), v, dx: car.vx / v, dy: car.vy / v };
-          car.x = o.x; car.y = o.y;
-          pops.push({ x: o.x + o.s * o.r, y: o.y, t: 0, text: "Looping! + Tempo" }); whoosh();
-          return;
-        } else { car.vx *= 0.4; car.vy *= 0.4; pops.push({ x: o.x, y: o.y, t: 0, text: "Zu langsam!" }); thud(150, 70); }
+      if (loopHit(o)) {
+        if (v >= LOOP_MIN) { loopEnter(o, v); return; }
+        // Zu langsam: nur wer mitten hineinfährt, fällt heraus. Am Rand rollt man einfach vorbei.
+        if (Math.hypot(car.x - o.x, car.y - o.y) < LOOP_CORE) { usedFx.add(o.id); car.vx *= 0.4; car.vy *= 0.4; pops.push({ x: o.x, y: o.y, t: 0, text: "Zu langsam!" }); thud(150, 70); }
       }
     } else if (o.type === "can") {
       if (!picked.has(o.id) && Math.hypot(car.x - o.x, car.y - o.y) < R + o.r) {
@@ -3023,9 +3047,10 @@ function fhWarn(items) {
 function stepLoop(dt) {
   const L = car.loop; L.t += dt;
   const th = Math.min(1, L.t / L.dur) * Math.PI * 2;
-  car.x = L.cx - L.s * L.r * Math.cos(th); car.y = L.cy + L.r * Math.sin(th);
+  const e = Math.max(0, 1 - L.t / L.dur / 0.45), off = e * e * (3 - 2 * e); // vom Rand weich zur Mitte
+  car.x = L.cx - L.s * L.r * Math.cos(th) + L.ox * off; car.y = L.cy + L.r * Math.sin(th) + L.oy * off;
   car.ang = Math.atan2(L.s * Math.sin(th), Math.cos(th));
-  car.lz = 28 * (1 - Math.cos(th)) / 2;
+  car.lz = 28 * (1 - Math.cos(th)) / 2 + L.oz * off;
   if (L.t >= L.dur) {
     const cmL = statsOf(curPlayer());
     const nv = Math.min(VMAX * 1.3, L.v * (1 + 0.3 * cmL.boost) + 70 * cmL.boost);
@@ -3225,7 +3250,7 @@ function finishGame() {
 }
 function newGame() {
   game.players.forEach(p => { p.shots = []; p.dist = []; });
-  game.round = 0; game.turn = 0; game.seed = game.online ? game.online.sd : Math.floor(Math.random() * 1e6);
+  game.round = 0; game.turn = 0; game.seed = game.online ? game.online.sd : LP_SEED + Math.floor(Math.random() * 1e6);
   chalStart();
   showOv(null); startTurn();
 }
@@ -3414,6 +3439,12 @@ function drawRamp(o) {
 }
 function drawLoop(o) {
   const cx = o.x + o.s * o.r, cy = o.y;
+  if (!course || course.custom || course.seed >= LP_SEED) { // Trichter zeigt, wie breit die Einfahrt ist
+    const x = o.x, y = o.y - 46, w = LOOP_W;
+    ctx.fillStyle = "rgba(255,159,64,.85)"; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x + w, y); ctx.lineTo(x + 9, o.y); ctx.lineTo(x - 9, o.y); ctx.fill();
+    ctx.strokeStyle = "#c75500"; ctx.lineWidth = 3; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + s * w, y); ctx.lineTo(x + s * 9, o.y); ctx.stroke(); }
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; for (const k of [5, 16, 27]) { ctx.beginPath(); ctx.moveTo(x - 8, y + k); ctx.lineTo(x, y + k + 7); ctx.lineTo(x + 8, y + k); ctx.stroke(); }
+  }
   ctx.strokeStyle = "rgba(0,0,0,.25)"; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(cx + 4, cy - 4, o.r, 0, 7); ctx.stroke();
   ctx.strokeStyle = "#ff7f11"; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(cx, cy, o.r, 0, 7); ctx.stroke();
   ctx.strokeStyle = "#c75500"; ctx.lineWidth = 2;
@@ -5195,10 +5226,11 @@ function addWorldExtras(c, i, items) {
   const B = BANDS[th.band] || {};
   for (const o of items) if (o.type === "river") { o.timed = !!B.timed; o.ph = r() * 5; }
   if (i < 2) return;
+  const preLoop = c.seed >= LP_SEED && loopIn(c, i + 1); // direkt vor einem Looping nichts, was darüber hinweg trägt
   if (th.slip && r() < 0.6) { const y = y0 + CH * (0.2 + r() * 0.6); items.unshift({ type: "slick", x: roadX(c, y) + (r() - 0.5) * 24, y, rx: 26 + r() * 16, ry: 18 + r() * 10, r: 30 }); }
   if (th.currents && i % 4 !== 3 && r() < 0.45) items.unshift({ type: "current", x: W / 2, y: y0 + CH * (0.3 + r() * 0.4), h: 40, dir: r() < 0.5 ? -1 : 1, r: 0 });
-  if (th.bounce && r() < 0.5) { for (const f of [0.62, 0.78, 0.4]) { const y = y0 + CH * f; if (busyAt(y)) continue; items.push({ type: "bounce", id: "b" + i, x: roadX(c, y) + (r() - 0.5) * 20, y, r: 14 }); break; } }
-  if (th.tele && i >= 3 && r() < 0.35) { const y = y0 + CH * 0.7; if (!busyAt(y)) { const ey = y + 220 + r() * 120; items.push({ type: "tele", id: "t" + i, x: roadX(c, y), y, ex: roadX(c, ey), ey, r: 14 }); } }
+  if (th.bounce && r() < 0.5 && !preLoop) { for (const f of [0.62, 0.78, 0.4]) { const y = y0 + CH * f; if (busyAt(y)) continue; items.push({ type: "bounce", id: "b" + i, x: roadX(c, y) + (r() - 0.5) * 20, y, r: 14 }); break; } }
+  if (th.tele && i >= 3 && r() < 0.35 && !preLoop) { const y = y0 + CH * 0.7; if (!busyAt(y)) { const ey = y + 220 + r() * 120; items.push({ type: "tele", id: "t" + i, x: roadX(c, y), y, ex: roadX(c, ey), ey, r: 14 }); } }
   if (th.chests && r() < 0.5) { const y = y0 + CH * (0.15 + r() * 0.7), s = r() < 0.5 ? -1 : 1; items.push({ type: "chest", id: "h" + i, x: roadX(c, y) + s * (ROAD_HALF - 10), y, r: 12, val: 12 + Math.floor(r() * 14) }); }
   if (th.stars && r() < 0.4) { const y = y0 + CH * (0.1 + r() * 0.8); if (!busyAt(y)) items.push({ type: "star", id: "s" + i, x: roadX(c, y) + (r() - 0.5) * 30, y, r: 12 }); }
   if (th.dirt && r() < 0.55) { const y = y0 + CH * (0.2 + r() * 0.6); items.unshift({ type: "wash", x: roadX(c, y) + (r() - 0.5) * 16, y, rx: 24, ry: 16, r: 24 }); }
@@ -6049,7 +6081,7 @@ XACT.toolbox = o => {
 // ---------- Tagesstrecke ----------
 function dayKey(off = 0) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + off); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function dayHash(k) { let h = 2166136261; for (const ch of "gummi-" + k) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-function dailySeed(k) { return dayHash(k) % 1000000; }
+function dailySeed(k) { return dayHash(k) % 1000000 + (k >= LP_DAILY ? LP_SEED : 0); }
 function dailyLevel(k) { const pool = WORLDS.filter(w => !w.secret && !w.bonus).flatMap(w => w.levels); return pool[dayHash(k + "#lv") % pool.length]; }
 function dailyStore() { try { const a = JSON.parse(localStorage.getItem("gf-daily") || "{}"); return a && typeof a === "object" ? a : {}; } catch { return {}; } }
 function dailyLocal(k) { const a = dailyStore()[k]; return Array.isArray(a) ? a : []; }
@@ -9692,6 +9724,10 @@ function g3Models() {
     for (const [r, sg] of [[Rr, -1]]) for (let k = 0; k < n; k++) { const a = k / n * 6.2832, c = (k + 1) / n * 6.2832; for (const [x0, x1] of [[-11, -8.6], [-8.6, 8.6], [8.6, 11]]) { const P = (x, q) => b.v([x, Math.sin(q) * r, Rr - Math.cos(q) * r + 0.35], [0, Math.sin(q) * sg, -Math.cos(q) * sg], col(k, (x0 + x1) / 2)); b.q(P(x0, a), P(x1, a), P(x1, c), P(x0, c)); } }
   });
   mk("loop", b => { const Rr = 27, n = 56;
+    // Einfahrts-Trichter, so breit wie die Trefferfläche (LOOP_W)
+    b.mat("#ffb14d", 0.5); b.quad([-28, -42, 0.3], [28, -42, 0.3], [11, -6, 0.6], [-11, -6, 0.6], [0, 0, 1]);
+    b.mat("#ffffff", 0.5); for (const y of [-38, -28, -18]) for (const s of [-1, 1]) b.quad([0, y + 7, 0.7], [0, y + 3, 0.7], [s * 9, y - 3, 0.7], [s * 9, y + 1, 0.7], [0, 0, 1]);
+    b.mat("#e0402f", 0.35); for (const s of [-1, 1]) b.tube([[s * 29, -43, 1.2], [s * 20, -24, 2], [s * 12, -5, 2.6]], 1.3, 8).sph(s * 29, -43, 1.4, 2.4);
     b.mat("#e0402f", 0.3); for (const s of [-1, 1]) b.tube(arc(Rr, 0, 6.2832, n, (c, q) => [s * 11.3, q, Rr - c + 0.9]).slice(0, n), 1.0, 7, true);
     b.mat("#2c6cd6", 0.4); for (const s of [-1, 1]) for (const d of [-1, 1]) b.tube([[s * 19, d * 15, 0], [s * 12, d * 22, 17]], 1.1, 7).tube([[s * 19, d * 15, 0], [s * 12, d * 20, 45]], 1.1, 7);
   });
@@ -10446,7 +10482,7 @@ function g3Scene(G, now, dt) {
   if (pose) {
     const v = fly3 ? Math.hypot(car.vx, car.vy) : 0; g3Spin += v * dt * (rp ? rp.sp || 0 : 1) / 2.9; cam.roll += ((pose.steer || 0) * Math.min(1, v / 300) * 0.09 - cam.roll) * Math.min(1, dt * 8);
     let x = pose.x, y = pose.y, z = pose.hz + cam.lift, ang = pose.ang, pitch = cam.lift > 0.3 && pz > 2.5 ? 0.3 : 0; const L = car.loop;
-    if (L && game.state !== "aim") { const a = Math.min(1, L.t / L.dur) * Math.PI * 2; ang = rdA(L.cy); x = L.cx - L.s * L.r + Math.sin(ang) * Math.sin(a) * 26; y = L.cy + Math.cos(ang) * Math.sin(a) * 26; z = 27 - Math.cos(a) * 26; pitch = a; }
+    if (L && game.state !== "aim") { const a = Math.min(1, L.t / L.dur) * Math.PI * 2; ang = rdA(L.cy); const ex = car.x - L.cx + L.s * L.r * Math.cos(a), ez = Math.max(0, car.lz - 14 * (1 - Math.cos(a))); x = L.cx - L.s * L.r + Math.sin(ang) * Math.sin(a) * 26 + (Math.abs(ex) < 30 ? ex : 0); y = L.cy + Math.cos(ang) * Math.sin(a) * 26; z = 27 - Math.cos(a) * 26 + ez; pitch = a; } // ex, ez: weiches Einfädeln vom Rand
     else if (pose.hz > 0.5) pitch = Math.max(-0.35, Math.min(0.4, (car.vz || 0) / 700));
     { // Federung: Aufsetzen, Beschleunigen und Bremsen bewegen die Karosserie, die Räder bleiben am Boden
       const acc = Math.max(-1500, Math.min(2600, (v - cam.v) / dt)), rough = game.state === "fly" && !pose.hz && Math.abs(pose.x - roadX(course, pose.y)) > ROAD_HALF ? 1 : 0; cam.v = v; if (cam.hz > 4 && z < 0.5) cam.bv -= 60; cam.hz = pose.hz; cam.bv += (-cam.bz * 420 - cam.bv * 13) * dt; cam.bz = Math.max(-1.5, Math.min(2.2, cam.bz + cam.bv * dt)); if (rough && v > 60) cam.bv += (Math.random() - 0.5) * 34;
@@ -11364,6 +11400,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 94, i: "🎢", t: "Loopings leichter erwischen", d: "Die Einfahrt ist jetzt fast so breit wie die Straße: Fahr einfach in den orangen Trichter! Außerdem stehen die Loopings nicht mehr gleich hinter einer Schanze, du fliegst also nicht mehr darüber hinweg." },
   { v: 93, i: "🐢", t: "Wähle dein Tempo", d: "Zu schnell? Im Startfenster gibt es jetzt große Knöpfe: Normal, Gemütlich oder Schnecke. Bei „Gemütlich“ hast du mehr Zeit zum Lenken. Und die weißen Striche auf der Straße sind länger, das ist ruhiger für die Augen." },
   { v: 92, i: "🏎️", t: "Garage in 3D", d: "Deine Autos stehen jetzt in 3D auf einer Drehbühne. Dreh sie mit dem Finger und blättere mit den Pfeilen. Räder, Motor, Spoiler, Ausbau, Lack und Sticker siehst du direkt am Auto." },
   { v: 86, i: "🔧", t: "Werkzeugkiste mit Stufen und Sets", d: "Doppelte Teile machen deine Teile jetzt stärker, bis Stufe 5! Drei passende Teile am selben Auto ergeben ein Set mit Spezialkraft, zum Beispiel eine Rakete zum Zünden. Alle Teile sind neu abgestimmt, und die Geschwindigkeits-Stufen bringen mehr. Als Geschenk sind alle Teile, die du schon hast, gleich Stufe 2." },
