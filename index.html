@@ -449,6 +449,7 @@ html.noselect, html.noselect * { user-select: none !important; -webkit-user-sele
 .steerbtn.b { left: 0; right: 0; margin: 0 auto; width: 92px; font: 800 14px var(--body); }
 /* Große Knöpfe zu dritt: auf schmalen Handys etwas kleiner, damit sie nebeneinander passen */
 .steerbtn.big.trio { width: min(118px, calc((100% - 44px) / 3)); height: auto; aspect-ratio: 1; }
+.steerbtn.z { background: #e0402f; align-content: center; font-size: 26px; line-height: 1; } .steerbtn.z span { font: 800 13px var(--body); }
 .steerbtn.b.on { background: #d8262b; color: #fff; }
 .opt-l { margin: 0 0 -6px; font-weight: 800; font-size: 14px; }
 .overlay { z-index: 1; }
@@ -484,6 +485,7 @@ label.chk.off { opacity: .45; }
 .look.part { flex-direction: column; align-items: flex-start; gap: 2px; }
 .look.part small { font-weight: 500; color: var(--muted); font-size: 11.5px; line-height: 1.25; }
 .look:disabled { opacity: .5; cursor: not-allowed; }
+.looks.sets { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
 .pslot { font-weight: 800; color: var(--ink) !important; margin-top: 4px !important; }
 #tuneParts { display: grid; gap: 6px; }
 #tuneParts h3, #ovDaily h3 { margin: 6px 0 0; font-size: 16px; }
@@ -658,6 +660,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
       <button class="steerbtn l" id="stL" type="button" aria-label="Nach links lenken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 L6 12 L16 20 Z" fill="currentColor"/></svg></button>
       <button class="steerbtn r" id="stR" type="button" aria-label="Nach rechts lenken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 L18 12 L8 20 Z" fill="currentColor"/></svg></button>
       <button class="steerbtn b" id="stB" type="button" aria-label="Bremsen" hidden>Bremse</button>
+      <button class="steerbtn b z" id="stZ" type="button" aria-label="Rakete zünden" hidden>🚀<span>Zünden</span></button>
       <div class="edtop" id="edTop" hidden>
         <div class="grp"><button class="chip chipbtn" id="edDone" type="button">✓ Fertig</button><button class="chip chipbtn" id="edSet" type="button" aria-label="Name, Welt und Länge">⚙</button><button class="chip chipbtn" id="edUndo" type="button" aria-label="Rückgängig">↶</button></div>
         <button class="chip chipbtn" id="edTest" type="button">▶ Testfahrt</button>
@@ -702,7 +705,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v85</p>
+          <p class="game-ver" id="gameVer">v86</p>
         </div>
       </div>
 
@@ -1725,19 +1728,52 @@ const HORNS = [["hupe", "Hupe", 0], ["troete", "Tröte", 10], ["ente", "Quietsch
 // Teile für die Auto-Werkstatt: Räder, Motor, Spoiler & Aufbau
 const PART_SLOTS = [["w", "Räder"], ["e", "Motor"], ["s", "Spoiler & Aufbau"]];
 const PARTS = [
-  { id: "slick", slot: "w", name: "Rennslicks", desc: "Rollt 20 % weiter, lenkt 10 % schwerer", mod: { roll: 0.8, steer: 0.9 } },
-  { id: "grip", slot: "w", name: "Griffige Reifen", desc: "Lenkt 20 % besser, rollt etwas kürzer", mod: { steer: 1.2, roll: 1.1 } },
-  { id: "monster", slot: "w", name: "Monsterräder", desc: "Springt 35 % höher, Hindernisse bremsen weniger, Start etwas langsamer", mod: { hop: 1.35, tough: 0.85, power: 0.97 } },
-  { id: "goldrim", slot: "w", name: "Goldfelgen", desc: "Glänzen und rollen 5 % weiter", mod: { roll: 0.95 } },
-  { id: "turbo", slot: "e", name: "Turbolader", desc: "20 % mehr Schub aus Kanistern, Schanzen und Loopings", mod: { boost: 1.2 } },
-  { id: "v8", slot: "e", name: "V8-Motor", desc: "6 % schnellerer Start, rollt etwas kürzer", mod: { power: 1.06, roll: 1.05 } },
-  { id: "rocket", slot: "e", name: "Raketenantrieb", desc: "10 % schnellerer Start, aber Hindernisse bremsen mehr und es lenkt schwerer", mod: { power: 1.1, tough: 1.12, steer: 0.9 } },
-  { id: "eco", slot: "e", name: "Flüstermotor", desc: "Rollt 12 % weiter, Start etwas langsamer", mod: { roll: 0.88, power: 0.98 } },
-  { id: "wing", slot: "s", name: "Heckflügel", desc: "Lenkt 15 % besser", mod: { steer: 1.15 } },
-  { id: "bigwing", slot: "s", name: "Riesenflügel", desc: "Lenkt 25 % besser, Start etwas langsamer", mod: { steer: 1.25, power: 0.97 } },
-  { id: "fin", slot: "s", name: "Haifischflosse", desc: "Springt 15 % höher, 5 % mehr Schub", mod: { hop: 1.15, boost: 1.05 } },
-  { id: "ram", slot: "s", name: "Rammbügel", desc: "Hindernisse bremsen 18 % weniger", mod: { tough: 0.82 } },
+  { id: "slick", slot: "w", name: "Rennslicks", mod: { roll: 0.7, steer: 0.97 } },
+  { id: "grip", slot: "w", name: "Griffige Reifen", mod: { steer: 1.12, roll: 1.1 } },
+  { id: "monster", slot: "w", name: "Monsterräder", mod: { hop: 1.25, tough: 0.64 } },
+  { id: "goldrim", slot: "w", name: "Goldfelgen", mod: { roll: 0.9, boost: 1.03 } },
+  { id: "turbo", slot: "e", name: "Turbolader", mod: { boost: 1.16 } },
+  { id: "v8", slot: "e", name: "V8-Motor", mod: { power: 1.12, boost: 1.13 } },
+  { id: "rocket", slot: "e", name: "Raketenantrieb", mod: { power: 1.2, boost: 1.1, steer: 0.97 } },
+  { id: "eco", slot: "e", name: "Flüstermotor", mod: { roll: 0.75, power: 0.98 } },
+  { id: "wing", slot: "s", name: "Heckflügel", mod: { steer: 1.1 } },
+  { id: "bigwing", slot: "s", name: "Riesenflügel", mod: { steer: 1.16, roll: 1.1 } },
+  { id: "fin", slot: "s", name: "Haifischflosse", mod: { hop: 1.1, boost: 1.22 } },
+  { id: "ram", slot: "s", name: "Rammbügel", mod: { tough: 0.75 } },
 ];
+// Stufen: garage.pk zählt doppelt gefundene Teile. Ab PART_LV[n] doppelten Teilen gilt Stufe n + 1.
+// Je Stufe wirkt der Vorteil 15 % stärker, der Nachteil bleibt gleich.
+const PART_LV = [0, 2, 6, 14, 30], PART_MAX = PART_LV.length, PART_STEP = 0.15;
+function partLevel(id) { const n = (garage.pk && garage.pk[id]) || 0; let l = 1; while (l < PART_MAX && n >= PART_LV[l]) l++; return l; }
+const partGood = (k, m) => (k === "roll" || k === "tough" ? m < 1 : m > 1);
+function partMod(P, lv) { const o = {}; for (const [k, m] of Object.entries(P.mod)) o[k] = partGood(k, m) ? 1 + (m - 1) * (1 + PART_STEP * (lv - 1)) : m; return o; }
+const PART_TXT = { power: ["% schnellerer Start", "% langsamerer Start"], steer: ["% bessere Lenkung", "% schwerere Lenkung"], boost: ["% mehr Schub", "% weniger Schub"], hop: ["% höhere Sprünge", "% niedrigere Sprünge"], roll: ["% leichter rollen", "% schwerer rollen"], tough: ["% weniger Bremsen an Hindernissen", "% mehr Bremsen an Hindernissen"] };
+function partDesc(P, lv) {
+  const g = [], b = [];
+  for (const [k, m] of Object.entries(partMod(P, lv))) { const ok = partGood(k, m); (ok ? g : b).push(Math.round(Math.abs(m - 1) * 100) + " " + PART_TXT[k][ok ? 0 : 1]); }
+  return g.join(", ") + (b.length ? ", aber " + b.join(", ") : "");
+}
+// Sets: drei passende Teile am selben Auto geben eine Spezialkraft
+const PART_SETS = [
+  { id: "renn", e: "🏁", name: "Renn-Set", p: { w: "slick", e: "v8", s: "wing" }, desc: "Fliegender Start: In den ersten 8 Sekunden rollt das Auto ohne Reibung." },
+  { id: "gel", e: "🚜", name: "Gelände-Set", p: { w: "monster", e: "turbo", s: "ram" }, desc: "Dicke Stoßstange: Die ersten 5 Hindernisse bremsen gar nicht." },
+  { id: "rak", e: "🚀", name: "Raketen-Set", p: { w: "goldrim", e: "rocket", s: "fin" }, desc: "Zündung: Drück einmal pro Schuss den Raketen-Knopf für einen Riesenschub." },
+  { id: "tank", e: "🔋", name: "Spar-Set", p: { w: "grip", e: "eco", s: "bigwing" }, desc: "Reservetank: Wird das Auto langsam, gibt es einmal pro Schuss neuen Schwung." },
+];
+const SET_START = 8, SET_RAM = 5, SET_ROCKET = 420, SET_TANK = 190;
+function setOfParts(pa) { return pa ? PART_SETS.find(S => PART_SLOTS.every(([sl]) => pa[sl] === S.p[sl])) || null : null; }
+// Fair: In Turnier und Online-Rennen zählen alle Teile als Stufe 1, Sets ruhen. Beim Zielparken ruhen nur die Sets.
+function partsFlat() { return !!(game.tour || game.online); }
+function activeSet() { if (game.season || partsFlat() || game.mode === "park" || !curPlayer()) return ""; const S = setOfParts(garage.parts && garage.parts[curPlayer().car]); return S ? S.id : ""; }
+function setPush(add, text) {
+  const v = Math.hypot(car.vx, car.vy), nv = Math.max(v, Math.min(VMAX * 1.3, v + add)), dx = v > 1 ? car.vx / v : Math.sin(car.ang), dy = v > 1 ? car.vy / v : Math.cos(car.ang);
+  car.vx = dx * nv; car.vy = dy * nv; pops.push({ x: car.x, y: car.y, t: 0, text }); whoosh(); shake = Math.min(7, shake + 3);
+}
+function rocketReady() { return game.state === "fly" && !shot.rk && activeSet() === "rak"; }
+function fireRocket() {
+  if (!rocketReady() || car.loop) return; shot.rk = 1; setPush(SET_ROCKET, "🚀 Zündung!");
+  for (let k = 0; k < 14; k++) fx.push({ x: car.x - Math.sin(car.ang) * 14, y: car.y - Math.cos(car.ang) * 14, vx: -car.vx * 0.25 + (Math.random() - 0.5) * 90, vy: -car.vy * 0.25 + (Math.random() - 0.5) * 90, z: 4, vz: 40 + Math.random() * 60, life: 0, max: 0.5 + Math.random() * 0.4, s: 2 + Math.random() * 2.5, col: ["#ffd23f", "#ff8a1a", "#e0402f"][k % 3] });
+}
 const partById = id => PARTS.find(p => p.id === id) || null;
 function dress(c) {
   const pt = garage.paint && garage.paint[c.id], sk = garage.stk && garage.stk[c.id], pa = garage.parts && garage.parts[c.id];
@@ -1758,6 +1794,10 @@ function normExtras(g, out) {
   const horn = horns.includes(g && g.horn) ? g.horn : "hupe";
   if (!out.owned.includes("mycar")) out.owned.unshift("mycar");
   const inv = arr(g && g.inv, v => PARTS.some(p => p.id === v));
+  // Spielstände von vor v86 kennen pk nicht: Jedes vorhandene Teil bekommt zwei doppelte geschenkt (Stufe 2)
+  const pk0 = g && g.pk && typeof g.pk === "object" ? g.pk : null, pk = {};
+  for (const id of inv) { const n = pk0 ? Math.max(0, Math.min(PART_LV[PART_MAX - 1], Math.floor(Number(pk0[id]) || 0))) : PART_LV[1]; if (n) pk[id] = n; }
+  const kd0 = obj(g && g.kd), kd = { d: /^\d{4}-\d\d-\d\d$/.test(kd0.d) ? kd0.d : "", n: Math.max(0, Math.min(50, Math.floor(Number(kd0.n) || 0))) };
   const parts = {}; for (const [k, v] of Object.entries(obj(g && g.parts))) if (ALL_CARS.some(c => c.id === k)) { const o = {}; for (const [sl] of PART_SLOTS) { const P = partById(obj(v)[sl]); if (P && P.slot === sl && inv.includes(P.id)) o[sl] = P.id; } if (Object.keys(o).length) parts[k] = o; }
   const ec = obj(g && g.echt), ep = Array.isArray(ec.pts) && ec.pts.length === 4 ? ec.pts.map(v => Math.max(0, Math.min(ECHT_MAX, Math.floor(Number(v) || 0)))) : null;
   const echt = { name: String(ec.name || "").replace(/[<>]/g, "").trim().slice(0, 16), pts: ep && ep.reduce((a, b) => a + b, 0) <= ECHT_PTS ? ep : ECHT_DEF.slice(), t: Math.max(0, Number(ec.t) || 0) };
@@ -1775,21 +1815,23 @@ function normExtras(g, out) {
   const szc = {}; for (const [k, v] of Object.entries(obj(g && g.szc))) if (/^20\d\d-\d\d$/.test(k) && Array.isArray(v)) szc[k] = [Math.max(0, Math.min(20, Math.floor(Number(v[0]) || 0))), v[1] ? 1 : 0];
   const szt = typeof (g && g.szt) === "string" && /^20\d\d-\d\d:[a-z]{2,10}$/.test(g.szt) ? g.szt : "";
   const tmc = {}; for (const k of Object.keys(obj(g && g.tmc)).filter(k => /^20\d\d-\d\d-\d\d$/.test(k) && Array.isArray(g.tmc[k])).sort().slice(-12)) tmc[k] = [g.tmc[k][0] ? 1 : 0, g.tmc[k][1] ? 1 : 0];
-  return Object.assign(out, { tc, tmc, szc, szt, stars, paint, stk, cols, stks, horns, horn, inv, parts, daily, echt, alb, cups, sc, sp });
+  return Object.assign(out, { tc, tmc, szc, szt, stars, paint, stk, cols, stks, horns, horn, inv, pk, kd, parts, daily, echt, alb, cups, sc, sp });
 }
+function pkMerge(a, b) { const o = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, v); return o; }
+function kdMerge(a, b) { return a.d === b.d ? { d: a.d, n: Math.max(a.n, b.n) } : a.d > b.d ? a : b; }
 function szcMerge(a, b) { const o = {}; for (const x of [a || {}, b || {}]) for (const [k, v] of Object.entries(x)) { const c = o[k] || [0, 0]; o[k] = [Math.max(c[0], v[0] || 0), Math.max(c[1], v[1] || 0)]; } return o; }
 function mergeGarage(remote, local) {
   const up = {};
   for (const c of ALL_CARS) { const a = remote.up[c.id], b = local.up[c.id]; if (a || b) up[c.id] = [0, 1, 2, 3].map(i => Math.max(a ? a[i] : 0, b ? b[i] : 0)); }
   const stars = Object.assign({}, local.stars); for (const [k, v] of Object.entries(remote.stars)) stars[k] = (stars[k] || 0) | v;
   const u = (a, b) => [...new Set([...a, ...b])];
-  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), szc: szcMerge(remote.szc, local.szc), tmc: szcMerge(remote.tmc, local.tmc), szt: remote.szt || local.szt || "", daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
+  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), pk: pkMerge(remote.pk, local.pk), kd: kdMerge(remote.kd, local.kd), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), szc: szcMerge(remote.szc, local.szc), tmc: szcMerge(remote.tmc, local.tmc), szt: remote.szt || local.szt || "", daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
 }
 
 
 // Werkstatt: 4 Kategorien mit je 5 Stufen; die erste Stufe ist günstig, die letzte teuer
 const UPGRADES = [
-  { name: "Geschwindigkeit", desc: "+4 % Abschuss-Tempo pro Stufe" },
+  { name: "Geschwindigkeit", desc: "+4 % Abschuss-Tempo und 7 % leichter rollen pro Stufe" },
   { name: "Lenkung", desc: "+12 % Lenk-Empfindlichkeit pro Stufe" },
   { name: "Beschleunigung", desc: "+10 % Schub aus Kanistern, Schanzen und Loopings pro Stufe" },
   { name: "Robustheit", desc: "Hindernisse bremsen 10 % weniger pro Stufe" },
@@ -1827,8 +1869,8 @@ function renderSpeed() {
 function statsOf(p) {
   if (game.season && p && p.car === game.season.car) { const c = carById(p.car); return { power: c.power, steer: c.steer, boost: c.boost, tough: c.tough, roll: c.roll, hop: c.hop, wet: c.wet || 1, air: c.air || 1 }; }
   const c = carOf(p), u = upsOf(c.id);
-  const st = { power: c.power * (1 + 0.04 * u[0]), steer: c.steer * (1 + 0.12 * u[1]), boost: c.boost * (1 + 0.1 * u[2]), tough: c.tough * (1 - 0.1 * u[3]), roll: c.roll, hop: c.hop, wet: c.wet || 1, air: c.air || 1 };
-  for (const id of Object.values(c.parts || {})) { const P = partById(id); if (P) for (const k in P.mod) st[k] *= P.mod[k]; }
+  const st = { power: c.power * (1 + 0.04 * u[0]), steer: c.steer * (1 + 0.12 * u[1]), boost: c.boost * (1 + 0.1 * u[2]), tough: c.tough * (1 - 0.1 * u[3]), roll: c.roll * (1 - 0.07 * u[0]), hop: c.hop, wet: c.wet || 1, air: c.air || 1 };
+  for (const id of Object.values(c.parts || {})) { const P = partById(id); if (P) { const M = partMod(P, partsFlat() ? 1 : partLevel(id)); for (const k in M) st[k] *= M[k]; } }
   return st;
 }
 // Spielstand-Version: ältere Spielstände werden beim Laden auf den Anfang zurückgesetzt
@@ -2749,6 +2791,7 @@ cv.addEventListener("keydown", e => {
     if (e.key === "ArrowLeft") { keyL = true; e.preventDefault(); }
     if (e.key === "ArrowRight") { keyR = true; e.preventDefault(); }
     if (e.key === "ArrowDown" && game.mode === "park") { if (!e.repeat) { keyB = true; brakeSound(); } e.preventDefault(); }
+    if ((e.key === "ArrowUp" || e.key === " ") && rocketReady()) { fireRocket(); e.preventDefault(); }
     return;
   }
   if (game.state !== "aim") return;
@@ -2795,7 +2838,7 @@ function step(dt) {
   const air = car.z > 0;
   const items = air ? [] : nearbyLive(course, car.y);
   // Hindernisse bremsen nur: wer darüber/durch fährt, wird langsamer
-  let slow = 0;
+  let slow = 0; const pset = activeSet();
   const nowIn = new Set();
   for (const o of items) {
     let hit = false, k = 0;
@@ -2807,6 +2850,7 @@ function step(dt) {
     else if (o.type === "house") { hit = car.x > o.x - R * 0.6 && car.x < o.x + o.w + R * 0.6 && car.y > o.y - R * 0.6 && car.y < o.y + o.h + R * 0.6; k = 480; }
     else if (XHIT[o.type]) { k = XHIT[o.type](o); hit = k > 0; }
     if (hit) {
+      if (!insideObs.has(o) && !pw.shield && pw.shielded !== o && (shot.ram || 0) < SET_RAM && pset === "gel") { shot.ram = (shot.ram || 0) + 1; pw.shielded = o; pops.push({ x: car.x, y: car.y, t: 0, text: "🚜 Rumms! " + shot.ram + " von " + SET_RAM }); shieldSound(); }
       if (!insideObs.has(o) && pw.shield) { pw.shield = false; pw.shielded = o; shot.sv = 1; pops.push({ x: car.x, y: car.y, t: 0, text: "Schild hält!" }); shieldSound(); }
       nowIn.add(o);
       if (pw.shielded === o) continue;
@@ -2819,8 +2863,9 @@ function step(dt) {
   inPuddle = slow > 0;
   if (fhOn()) slow *= 0.7;
   const cm = statsOf(curPlayer());
-  const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul()) + 0.00007 * v * v + (!air && brakeOn() ? BRAKE : 0);
+  const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul() * (pset === "renn" && simTime < SET_START ? 0 : 1)) + 0.00007 * v * v + (!air && brakeOn() ? BRAKE : 0);
   if (v > 0) { const nv = Math.max(0, v - dec * dt), k = nv / v; car.vx *= k; car.vy *= k; }
+  if (pset === "tank" && !shot.tank && !air && simTime > 1.5 && v < 170) { shot.tank = 1; setPush(SET_TANK, "🔋 Reservetank!"); }
   // Lenken: Geschwindigkeit drehen, leichter Reibungsverlust beim Einschlagen
   steerUpd(dt); const st = steerNow();
   if (st && v > 5 && !air) {
@@ -2971,7 +3016,9 @@ function finishShot() {
   }
   if (fhUsed) ex.textContent += " · 🛟 mit Fahrhilfe";
   if (shotCoins > 0) ex.textContent += " · +" + shotCoins + (shotCoins === 1 ? " Münze" : " Münzen");
-  for (const pn of shot.parts) ex.textContent += " · 🔧 Neues Teil: " + pn;
+  const pdup = shot.parts.filter(x => x.includes(" doppelt, ")), pbig = shot.parts.filter(x => !pdup.includes(x));
+  for (const pn of pbig) ex.textContent += " · 🔧 " + pn;
+  if (pdup.length) ex.textContent += " · 🔧 " + (pdup.length === 1 ? pdup[0] : pdup.length + " doppelte Teile, sie machen deine Teile stärker");
   if (game.daily && !park) { const db0 = dailyClaim(); if (db0) ex.textContent += " · Tagesbonus +" + db0.coins + " Münzen, 🔥 " + db0.streak + (db0.streak === 1 ? " Tag" : " Tage in Folge") + (db0.part ? " · 🔧 Werkzeugkiste: " + db0.part : ""); }
   const ml = document.getElementById("resMissions"); ml.textContent = "";
   for (const g of got) { const li = document.createElement("li"); li.textContent = "★ " + g.text + (g.reward ? " · +" + g.reward + " Münzen" : ""); if (g.secret) li.className = "secret"; ml.append(li); }
@@ -3047,7 +3094,7 @@ function exportCode() {
   if (ADMIN.on) return "Im Admin-Modus kann kein Spielstand übertragen werden.";
   const g = garage, up = {};
   for (const k in g.up) up[k] = g.up[k].join("");
-  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0, tc: g.tc || [], szc: g.szc || {}, tmc: g.tmc || {}, szt: g.szt || "" }));
+  const body = b64u8(JSON.stringify({ tr: myTracks.map(t => packTrack(t, false)), c: g.coins, o: g.owned, u: up, w: g.worlds, l: g.levels, s: g.stars, cp: g.cups, sc: g.sc, p: g.paint, k: g.stk, pc: g.cols, sk: g.stks, h: g.horns, hs: g.horn, pi: g.inv, pk: g.pk, kd: g.kd, pp: g.parts, dy: g.daily, al: g.alb, ec: g.echt, sp: g.sp || 0, tc: g.tc || [], szc: g.szc || {}, tmc: g.tmc || {}, szt: g.szt || "" }));
   return "TGF1-" + body + "-" + sum32(body);
 }
 function importCode(txt) {
@@ -3057,7 +3104,7 @@ function importCode(txt) {
     const d = JSON.parse(unb64u8(m[1])), up = {};
     for (const k in d.u || {}) up[k] = String(d.u[k]).split("").map(Number);
     const tr = Array.isArray(d.tr) ? d.tr.map(unpackTrack).filter(Boolean) : null;
-    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp, tc: d.tc, szc: d.szc, tmc: d.tmc, szt: d.szt });
+    const ng = normGarage({ v: GARAGE_V, coins: d.c, owned: d.o, up, worlds: d.w, levels: d.l, stars: d.s, cups: d.cp, sc: d.sc, paint: d.p, stk: d.k, cols: d.pc, stks: d.sk, horns: d.h, horn: d.hs, inv: d.pi, pk: d.pk, kd: d.kd, parts: d.pp, daily: d.dy, alb: d.al, echt: d.ec, sp: d.sp, tc: d.tc, szc: d.szc, tmc: d.tmc, szt: d.szt });
     if (ng) importTracks = tr;
     return ng;
   } catch { return null; }
@@ -3823,14 +3870,17 @@ function drawSteerHint() {
 }
 
 // ---------- Lenkknöpfe ----------
-const stL = document.getElementById("stL"), stR = document.getElementById("stR"), stB = document.getElementById("stB");
-let btnsShown = false, brakeShown = false;
+const stL = document.getElementById("stL"), stR = document.getElementById("stR"), stB = document.getElementById("stB"), stZ = document.getElementById("stZ");
+let btnsShown = false, brakeShown = false, rocketShown = false;
 function syncSteerBtns() {
   const want = opts.steer === "buttons" && game.state === "fly";
-  const big = fhOn(); if (stL.classList.contains("big") !== big) { stL.classList.toggle("big", big); stR.classList.toggle("big", big); stB.classList.toggle("big", big); }
+  const big = fhOn(); if (stL.classList.contains("big") !== big) { stL.classList.toggle("big", big); stR.classList.toggle("big", big); stB.classList.toggle("big", big); stZ.classList.toggle("big", big); }
   // Die Bremse erscheint bei jeder Lenkart
   const wantB = game.mode === "park" && game.state === "fly";
   if (wantB !== brakeShown) { brakeShown = wantB; stB.hidden = !wantB; for (const b of [stL, stR, stB]) b.classList.toggle("trio", wantB); if (!wantB) { btnB = false; stB.classList.remove("on"); } }
+  // Raketen-Set: Zündknopf, bei jeder Lenkart (nie zusammen mit der Bremse)
+  const wantZ = rocketReady();
+  if (wantZ !== rocketShown) { rocketShown = wantZ; stZ.hidden = !wantZ; for (const b of [stL, stR, stZ]) b.classList.toggle("trio", wantZ || wantB); }
   if (want !== btnsShown) { btnsShown = want; stL.hidden = stR.hidden = !want; if (!want) { btnL = btnR = false; stL.classList.remove("on"); stR.classList.remove("on"); } }
 }
 for (const [b, side] of [[stL, "L"], [stR, "R"], [stB, "B"]]) {
@@ -3838,10 +3888,12 @@ for (const [b, side] of [[stL, "L"], [stR, "R"], [stB, "B"]]) {
   b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} set(true); if (fhOn() && navigator.vibrate) try { navigator.vibrate(15); } catch {} });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => set(false));
 }
+stZ.addEventListener("pointerdown", e => { e.preventDefault(); fireRocket(); });
+stZ.addEventListener("click", e => { if (e.detail === 0) fireRocket(); });
 // Langes Drücken darf kein Handy-Menü öffnen (Kopieren, Lupe, Textauswahl). iOS startet das über
 // touchstart, pointerdown + preventDefault reicht dort nicht. Nur Spielfläche und Lenkknöpfe:
 // alle anderen Knöpfe brauchen ihren click, Textfelder ihr Einfügen-Menü.
-for (const el of [cv, stL, stR, stB]) el.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+for (const el of [cv, stL, stR, stB, stZ]) el.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 const isTextField = t => !!(t && t.closest && t.closest("input, textarea, select"));
 document.addEventListener("contextmenu", e => { if (game.state === "fly" || (stage.contains(e.target) && !isTextField(e.target))) e.preventDefault(); });
 // Während der Fahrt ist auf der ganzen Seite nichts markierbar, auch nicht neben dem Spielfeld
@@ -5866,10 +5918,33 @@ function applyPhoto(t) {
 }
 
 // ---------- Auto-Werkstatt: Teile ----------
+// Preis einer gekauften Kiste: die erste am Tag 60, jede weitere am selben Tag doppelt so viel
 const KISTE_COST = 60;
+function kisteCost() { const K = garage.kd; return KISTE_COST * 2 ** (K && K.d === dayKey(0) ? K.n : 0); }
+function partsDone() { return PARTS.every(p => garage.inv.includes(p.id) && partLevel(p.id) >= PART_MAX); }
+// Eine Kiste bringt ein neues oder ein doppeltes Teil. Je mehr schon da ist, desto seltener ist es neu.
 function grantPart() {
-  const free = PARTS.filter(p => !garage.inv.includes(p.id)); if (!free.length) return null;
-  const P = free[Math.floor(Math.random() * free.length)]; garage.inv.push(P.id); saveGarage(); return P;
+  const free = PARTS.filter(p => !garage.inv.includes(p.id)), dup = PARTS.filter(p => garage.inv.includes(p.id) && partLevel(p.id) < PART_MAX);
+  if (!free.length && !dup.length) return null;
+  const neu = free.length > 0 && (!dup.length || Math.random() < Math.max(0.35, 1 - garage.inv.length / PARTS.length));
+  const L = neu ? free : dup, P = L[Math.floor(Math.random() * L.length)], l0 = partLevel(P.id);
+  if (neu) garage.inv.push(P.id); else garage.pk[P.id] = (garage.pk[P.id] || 0) + 1;
+  saveGarage();
+  const lv = partLevel(P.id);
+  return { P, name: P.name, text: neu ? "Neues Teil: " + P.name : lv > l0 ? P.name + " ist jetzt Stufe " + lv : P.name + " doppelt, noch " + (PART_LV[lv] - garage.pk[P.id]) + " bis Stufe " + (lv + 1) };
+}
+function partNext(id) { const l = partLevel(id), n = garage.pk[id] || 0; return l >= PART_MAX ? " · Höchste Stufe!" : " · " + (n - PART_LV[l - 1]) + "/" + (PART_LV[l] - PART_LV[l - 1]) + " bis Stufe " + (l + 1); }
+function renderSets(c, box) {
+  const cur = garage.parts[c.id] || {}, on = setOfParts(cur);
+  const t = document.createElement("p"); t.className = "pslot"; t.textContent = "Sets: drei passende Teile geben eine Spezialkraft"; box.append(t);
+  const grid = document.createElement("div"); grid.className = "looks sets";
+  for (const S of PART_SETS) {
+    const ids = PART_SLOTS.map(([sl]) => S.p[sl]), have = ids.filter(id => garage.inv.includes(id)).length;
+    const b = partBtn(c, null, false, S.e + " " + S.name + (on === S ? " ✓" : ""), S.desc + " " + ids.map(id => (garage.inv.includes(id) ? "" : "🔒 ") + partById(id).name).join(" + "), on === S);
+    if (have === 3) { b.disabled = false; b.addEventListener("click", () => { garage.parts[c.id] = Object.assign({}, S.p); saveGarage(); renderTune(); whoosh(); }); }
+    grid.append(b);
+  }
+  box.append(grid);
 }
 function partBtn(c, slot, id, name, desc, on) {
   const b = document.createElement("button"); b.type = "button"; b.className = "look part" + (on ? " on" : "");
@@ -5891,15 +5966,17 @@ function renderParts(c) {
     const sl = document.createElement("p"); sl.className = "pslot"; sl.textContent = label; box.append(sl);
     const grid = document.createElement("div"); grid.className = "looks";
     grid.append(partBtn(c, slot, null, "Standard", "ohne Extra", !cur[slot]));
-    for (const P of PARTS.filter(x => x.slot === slot)) { const own = garage.inv.includes(P.id); grid.append(partBtn(c, slot, own ? P.id : false, own ? P.name : "🔒 " + P.name, own ? P.desc : "Noch nicht gefunden", cur[slot] === P.id)); }
+    for (const P of PARTS.filter(x => x.slot === slot)) { const own = garage.inv.includes(P.id); grid.append(partBtn(c, slot, own ? P.id : false, (own ? "" : "🔒 ") + P.name + (own ? " " + "★".repeat(partLevel(P.id)) + "☆".repeat(PART_MAX - partLevel(P.id)) : ""), own ? partDesc(P, partLevel(P.id)) + partNext(P.id) : partDesc(P, 1) + " · Noch nicht gefunden", cur[slot] === P.id)); }
     box.append(grid);
   }
-  const all = garage.inv.length >= PARTS.length;
-  const kb = coinBtn(all ? "Alle Teile gefunden" : "Werkzeugkiste öffnen", KISTE_COST, !all && garage.coins >= KISTE_COST, () => {
-    if (garage.coins < KISTE_COST) return; const P = grantPart(); if (!P) return;
-    garage.coins -= KISTE_COST; saveGarage(); kaching(); renderTune(); toast("🔧 Neues Teil: " + P.name + "!");
+  renderSets(c, box);
+  const all = partsDone(), cost = kisteCost();
+  const kb = coinBtn(all ? "Alles auf höchster Stufe" : "Werkzeugkiste öffnen", fmtInt(cost), !all && garage.coins >= cost, () => {
+    const now = kisteCost(); if (garage.coins < now) return; const G = grantPart(); if (!G) return;
+    const d = dayKey(0); garage.coins -= now; garage.kd = { d, n: garage.kd && garage.kd.d === d ? garage.kd.n + 1 : 1 };
+    saveGarage(); updateCoinUI(); kaching(); renderTune(); toast("🔧 " + G.text + "!");
   });
-  const note = document.createElement("p"); note.className = "note"; note.textContent = "Teile findest du in roten Werkzeugkisten auf den Strecken und alle 3 Tage in Folge bei der Tagesstrecke. Jedes gefundene Teil passt an jedes Auto.";
+  const note = document.createElement("p"); note.className = "note"; note.textContent = "Teile findest du in roten Werkzeugkisten auf den Strecken und alle 3 Tage in Folge bei der Tagesstrecke. Doppelte Teile machen dein Teil stärker. Jede weitere gekaufte Kiste kostet am selben Tag doppelt so viel. Jedes Teil passt an jedes Auto. In Turnier und Online-Rennen zählen alle Teile als Stufe 1 und Sets ruhen, in der Saison fahren alle ohne Teile.";
   box.append(kb, note);
 }
 XDRAW.toolbox = o => {
@@ -5915,7 +5992,7 @@ XDRAW.toolbox = o => {
 XACT.toolbox = o => {
   if (usedFx.has(o.id) || Math.hypot(car.x - o.x, car.y - o.y) > R + 13 + (simTime < pw.magnet ? 40 : 0)) return;
   usedFx.add(o.id); const P = grantPart();
-  if (P) { shot.parts.push(P.name); pops.push({ x: o.x, y: o.y, t: 0, text: "Werkzeugkiste: " + P.name + "!" }); }
+  if (P) { shot.parts.push(P.text); pops.push({ x: o.x, y: o.y, t: 0, text: "🔧 " + P.text + "!" }); }
   else { garage.coins += 15; shotCoins += 15; updateCoinUI(); pops.push({ x: o.x, y: o.y, t: 0, text: "Werkzeugkiste: +15 Münzen" }); }
   kaching(); setTimeout(chime, 200); shake = Math.min(6, shake + 2);
 };
@@ -5933,7 +6010,7 @@ function dailyClaim() {
   const D = garage.daily || {}, k = game.daily; if (!k || D.last === k || k !== dayKey(0)) return null;
   const streak = D.last === dayKey(-1) ? (D.streak || 0) + 1 : 1, coins = 10 + 5 * Math.min(streak - 1, 6);
   garage.coins += coins; garage.daily = { last: k, streak };
-  let part = null; if (streak % 3 === 0) { const P = grantPart(); if (P) part = P.name; else garage.coins += 25; }
+  let part = null; if (streak % 3 === 0) { const P = grantPart(); if (P) part = P.text; else garage.coins += 25; }
   saveGarage(); updateCoinUI(); return { streak, coins, part };
 }
 function dailyResText(d) {
@@ -5970,7 +6047,7 @@ function renderDaily() {
   const coins = 10 + 5 * Math.min(streak - 1, 6), toBox = 3 - (streak % 3 || 3) + (done ? 0 : 0);
   const sb = document.getElementById("dStreak"); sb.textContent = "";
   const a = document.createElement("span"); a.textContent = done ? "✓ Tagesbonus abgeholt · 🔥 " + D.streak + (D.streak === 1 ? " Tag" : " Tage in Folge") : "Heute: +" + coins + " Münzen für den ersten Schuss" + (streak > 1 ? " · 🔥 " + streak + " Tage in Folge" : "");
-  const b = document.createElement("small"); b.textContent = done ? (D.streak % 3 === 0 ? "Heute gab es eine Werkzeugkiste! " : "") + "Komm morgen wieder, dann geht die Serie weiter." : (streak % 3 === 0 ? "Heute gibt es zusätzlich eine Werkzeugkiste mit einem neuen Teil! 🔧" : "Noch " + (3 - streak % 3) + (3 - streak % 3 === 1 ? " Tag" : " Tage") + " in Folge bis zur nächsten Werkzeugkiste 🔧");
+  const b = document.createElement("small"); b.textContent = done ? (D.streak % 3 === 0 ? "Heute gab es eine Werkzeugkiste! " : "") + "Komm morgen wieder, dann geht die Serie weiter." : (streak % 3 === 0 ? "Heute gibt es zusätzlich eine Werkzeugkiste! 🔧" : "Noch " + (3 - streak % 3) + (3 - streak % 3 === 1 ? " Tag" : " Tage") + " in Folge bis zur nächsten Werkzeugkiste 🔧");
   sb.append(a, b);
   try { const S = scDayS(), bp = document.createElement("small"); bp.textContent = "🎁 Bonus-Sticker-Packs heute: " + SC_BONUS.map((m, i) => (S.b & (1 << i) ? "✓ " : "○ ") + fmtInt(m) + " m").join(" · ") + (S.b === 3 ? " · beide geholt!" : " · je 1 Pack, wenn ein Schuss so weit fliegt" + (opts.fh ? " (" + fmtInt(SC_BONUS[SC_BONUS.length - 1]) + " m nur ohne 🛟 Fahrhilfe)" : "")); sb.append(bp); } catch {}
   const dn = document.getElementById("dName"); dn.value = n1.value;
@@ -7968,7 +8045,7 @@ function admOn() {
   const g = JSON.parse(JSON.stringify(garage)), up = {};
   for (const c of ALL_CARS) up[c.id] = [UP_MAX, UP_MAX, UP_MAX, UP_MAX];
   Object.assign(g, { coins: 99999, owned: ALL_CARS.map(c => c.id), up, worlds: WORLDS.map(w => w.id), levels: Object.keys(THEMES),
-    inv: PARTS.map(p => p.id), cols: PAINTS.map(p => p[0]), stks: STICKERS.map(x => x[0]), horns: HORNS.map(h => h[0]) });
+    inv: PARTS.map(p => p.id), pk: Object.fromEntries(PARTS.map(p => [p.id, PART_LV[PART_MAX - 1]])), cols: PAINTS.map(p => p[0]), stks: STICKERS.map(x => x[0]), horns: HORNS.map(h => h[0]) });
   garage = normGarage(g);
   try { renderGarage(); } catch {} try { fillCarSelects(); } catch {} try { renderWorlds(); } catch {} try { fillLevelSelect(); } catch {} try { updateCoinUI(); } catch {} try { renderWho(); } catch {}
   let b = document.getElementById("admBadge"); if (!b) { b = document.createElement("div"); b.id = "admBadge"; document.body.append(b); }
@@ -10803,6 +10880,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 86, i: "🔧", t: "Werkzeugkiste mit Stufen und Sets", d: "Doppelte Teile machen deine Teile jetzt stärker, bis Stufe 5! Drei passende Teile am selben Auto ergeben ein Set mit Spezialkraft, zum Beispiel eine Rakete zum Zünden. Alle Teile sind neu abgestimmt, und die Geschwindigkeits-Stufen bringen mehr. Als Geschenk sind alle Teile, die du schon hast, gleich Stufe 2." },
   { v: 85, i: "🎬", t: "Wiederholungen wie im Kino", d: "Die Kamera fliegt jetzt in einem Zug um dein Auto herum: vom Gummiband über die Sprünge bis ins Ziel. Auch der Highlight-Film im Grand Prix ist neu." },
   { v: 80, i: "🧹", t: "Aufgeräumtes Menü", d: "Die Versionsnummer bleibt jetzt brav unten in der Ecke und rutscht nicht mehr über die Knöpfe." },
   { v: 79, i: "🅿️", t: "Bremse beim Zielparken", d: "Beim Zielparken gibt es jetzt eine Bremse! Halte unterwegs den Knopf unten in der Mitte gedrückt und bleib genau im Ziel stehen. In der Luft bremst sie nicht." },
