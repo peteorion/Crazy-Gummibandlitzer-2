@@ -702,7 +702,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v84</p>
+          <p class="game-ver" id="gameVer">v85</p>
         </div>
       </div>
 
@@ -2470,6 +2470,7 @@ function saveOpts() { try { localStorage.setItem("gf-opts", JSON.stringify(opts)
 // Kamera von hinten: Abstand hinter dem Auto, Höhe, Horizont und Autozeile (Anteil der Höhe)
 const CH_B = 150, CH_H = 110, CH_HZ = 0.2, CH_CAR = 0.7, CH_AIM = 34;
 const chaseCam = { x: 210, y: 8, h: 0 };
+let vB = CH_B, vH = CH_H; // Abstand und Höhe im aktuellen Bild: fest beim Fahren, frei im Kino
 
 // ---------- Audio ----------
 let ac = null, sfxBus = null, musBus = null;
@@ -3279,7 +3280,7 @@ document.getElementById("hsNote").textContent = "Lädt …";
 
 // ---------- Zeichnen ----------
 function flipText(txt, x, y, font, color, align = "left") {
-  ctx.save(); ctx.translate(x, y); ctx.scale(1, -1); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(txt, 0, 0); ctx.restore();
+  ctx.save(); ctx.translate(x, y); if (rp && cine) ctx.rotate(-chaseCam.h); ctx.scale(1, -1); ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align; ctx.textBaseline = "middle"; ctx.fillText(txt, 0, 0); ctx.restore();
 }
 function drawHouse(o) {
   ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(o.x + 5, o.y - 5, o.w, o.h);
@@ -3663,7 +3664,7 @@ function drawScene(y0, y1, chase) {
       ctx.fillStyle = "rgba(255,255,255,.85)";
       for (let d = 18; d < L; d += 11) ctx.fillRect(bx + dx * d - 1.5, by + dy * d - 1.5, 3, 3);
     }
-    const back = game.state === "aim" ? { x: bx, y: by - 12 } : { x: LB.x, y: LB.y - 2 };
+    const back = game.state === "aim" ? { x: bx, y: by - 12 } : rp && rp.phase === "intro" && rp.pull ? { x: car.x, y: car.y - 12 } : { x: LB.x, y: LB.y - 2 };
     ctx.strokeStyle = "#c9302c"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(back.x, back.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
     for (const q of [pL, pR]) { ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.arc(q.x + 2, q.y - 2, 6, 0, 7); ctx.fill(); ctx.fillStyle = "#a0703f"; ctx.beginPath(); ctx.arc(q.x, q.y, 6, 0, 7); ctx.fill(); ctx.fillStyle = "#c99a62"; ctx.beginPath(); ctx.arc(q.x - 1.5, q.y + 1.5, 3, 0, 7); ctx.fill(); }
@@ -3695,9 +3696,9 @@ const offNear = { fMin: -70, fMax: 240 }, offFar = { fMin: 200, fMax: 950 };
 const SKY = { w1: ["#9fd3ff", "#e4f3ff"], w2: ["#ff9a5c", "#ffd9a8"], w3: ["#c6b2ff", "#f1eaff"] };
 const FLOOR = "#9c7445";
 function prepOff(o, f) {
-  o.lat = Math.ceil((cssW / 2) * (o.fMax + CH_B) / f + 12);
+  o.lat = Math.ceil((cssW / 2) * (o.fMax + vB) / f + 12);
   const area = 2 * o.lat * (o.fMax - o.fMin);
-  const want = dpr * f / (o.fMin + CH_B > 40 ? o.fMin + CH_B : 90);
+  const want = dpr * f / (o.fMin + vB > 40 ? o.fMin + vB : 90);
   o.k = Math.max(0.6, Math.min(want, 5, Math.sqrt((o === offNear ? 2.4e6 : 1.5e6) / area)) * (opts.fx === "low" ? 0.7 : 1));
   const w = Math.ceil(2 * o.lat * o.k), h = Math.ceil((o.fMax - o.fMin) * o.k);
   if (!o.cv) { o.cv = document.createElement("canvas"); o.g = o.cv.getContext("2d"); }
@@ -3720,31 +3721,35 @@ function chasePose() {
   return { x: car.x, y: car.y, ang: car.ang, hz: (car.z || 0) + (car.lz || 0), col, steer: rp ? rp.steer : game.state === "fly" ? steerNow() : 0 };
 }
 function drawChase() {
-  const H = cv.height, Wd = cv.width, hzY = cssH * (CH_HZ - (chaseCam.p || 0)), f = (cssH * CH_CAR - hzY) * CH_B / CH_H;
+  const H = cv.height, Wd = cv.width, ci = rp && cine; vB = ci ? cine.B : CH_B; vH = ci ? cine.H : CH_H;
+  const hzY = ci ? cssH * (cine.C - cine.F * vH / vB - (chaseCam.p || 0)) + Math.min(90, cine.z * 0.9) : cssH * (CH_HZ - (chaseCam.p || 0)), f = ci ? cssH * cine.F : (cssH * CH_CAR - hzY) * CH_B / CH_H, yy0 = Math.max(0, Math.floor(hzY * dpr));
+  offNear.fMin = ci ? Math.min(-40, vH * f / (cssH - hzY) - vB - 16) : -70;
   prepOff(offNear, f); prepOff(offFar, f);
   renderOff(offNear); renderOff(offFar);
   const wid = worldOfLevel(course.lv).id, sky = SKY[wid] || SKY.w1;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true;
+  if (hzY > 1) {
   const sg = ctx.createLinearGradient(0, 0, 0, hzY * dpr); sg.addColorStop(0, sky[0]); sg.addColorStop(1, sky[1]);
   ctx.fillStyle = sg; ctx.fillRect(0, 0, Wd, Math.ceil(hzY * dpr) + 1);
   skyDeco(wid, hzY); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
   const shx = shake > 0.2 ? (Math.random() - 0.5) * shake * 1.5 * dpr : 0;
   chaseOcc = hillProf(course) ? chaseTerrain(f, hzY, shx, Wd, H) : null;
   if (!chaseOcc) {
-  ctx.fillStyle = FLOOR; ctx.fillRect(0, Math.floor(hzY * dpr), Wd, H);
-  for (let yd = Math.floor(hzY * dpr) + 1; yd < H; yd++) {
-    const dy = yd / dpr - hzY, z = CH_H * f / dy, fw = z - CH_B;
+  ctx.fillStyle = FLOOR; ctx.fillRect(0, yy0, Wd, H);
+  for (let yd = yy0 + 1; yd < H; yd++) {
+    const dy = yd / dpr - hzY, z = vH * f / dy, fw = z - vB;
     if (fw > offFar.fMax) continue;
     const o = fw < offNear.fMax - 6 ? offNear : offFar;
-    const hw = (cssW / 2) * z / f, srcH = Math.max(0.6, CH_H * f / (dy * dy) / dpr * o.k);
+    const hw = (cssW / 2) * z / f, srcH = Math.max(0.6, vH * f / (dy * dy) / dpr * o.k);
     ctx.drawImage(o.cv, (o.lat - hw) * o.k, (o.fMax - fw) * o.k, 2 * hw * o.k, srcH, shx, yd, Wd, 1);
   }
   }
   // Dunst am Horizont
-  const dyFar = CH_H * f / (offFar.fMax + CH_B);
-  const fy = Math.floor(hzY * dpr), fg = ctx.createLinearGradient(0, fy, 0, (hzY + dyFar * 2.6) * dpr);
-  fg.addColorStop(0, sky[1]); fg.addColorStop(0.4, sky[1]); fg.addColorStop(1, sky[1] + "00");
-  ctx.fillStyle = fg; ctx.fillRect(0, fy, Wd, dyFar * 2.6 * dpr + 1);
+  const dyFar = vH * f / (offFar.fMax + vB);
+  const fy = Math.floor(hzY * dpr), fogK = ci ? 5 : 2.6, fg = ctx.createLinearGradient(0, fy, 0, (hzY + dyFar * fogK) * dpr);
+  fg.addColorStop(0, sky[1]); if (ci) { fg.addColorStop(0.16, sky[1]); fg.addColorStop(0.45, sky[1] + "80"); } else fg.addColorStop(0.4, sky[1]); fg.addColorStop(1, sky[1] + "00");
+  ctx.fillStyle = fg; ctx.fillRect(0, fy, Wd, dyFar * fogK * dpr + 1);
   drawChaseSprites(f, hzY, shx);
   // Hinweis beim Zielen
   if (game.state === "aim") {
@@ -4291,8 +4296,8 @@ function groundShadow(o) {
   ctx.fill();
 }
 function drawChaseSprites(f, hzY, shx) {
-  const h = chaseCam.h, c = Math.cos(h), sn = Math.sin(h), zMax = offFar.fMax + CH_B, th = themeOf();
-  const alt = chaseOcc ? CH_H + chaseCam.alt : CH_H, proj = (x, y) => { const dx = x - chaseCam.x, dy = y - chaseCam.y, z = dx * sn + dy * c + CH_B; return { z, x: cssW / 2 + (dx * c - dy * sn) * f / z, y: hzY + (chaseOcc ? alt - hillV(y) : CH_H) * f / z, m: f / z }; };
+  const h = chaseCam.h, c = Math.cos(h), sn = Math.sin(h), zMax = offFar.fMax + vB, th = themeOf();
+  const alt = chaseOcc ? vH + chaseCam.alt : vH, proj = (x, y) => { const dx = x - chaseCam.x, dy = y - chaseCam.y, z = dx * sn + dy * c + vB; return { z, x: cssW / 2 + (dx * c - dy * sn) * f / z, y: hzY + (chaseOcc ? alt - hillV(y) : vH) * f / z, m: f / z }; };
   const list = [], seen = new Set();
   const ya = chaseCam.y - zMax - 50, yb = chaseCam.y + zMax + 50;
   for (let i = Math.max(0, Math.floor(ya / CH)); i <= Math.floor(yb / CH); i++) for (const o of chunk(course, i)) {
@@ -4306,12 +4311,14 @@ function drawChaseSprites(f, hzY, shx) {
   for (const q of gpPos()) list.push({ pr: proj(q.x, q.y), ghost: q });
   const pkp = scPackPos(); if (pkp) list.push({ pr: proj(pkp.x, pkp.y), pack: pkp });
   const pose = chasePose(); if (pose) list.push({ pr: proj(pose.x, pose.y), car: pose });
+  const ciK = rp && cine ? Math.max(0.74, Math.min(1.25, vH / vB / (CH_H / CH_B))) : 0, cz = pose && proj(pose.x, pose.y); // flachere Kamera: Auto flacher zeichnen
   list.sort((a, b) => b.pr.z - a.pr.z);
   for (const it of list) {
     const { pr } = it; if (pr.z < 30) continue; it.clip = occClip(pr.z);
-    ctx.globalAlpha = Math.max(0, Math.min(1, (zMax - pr.z) / 220)) * (it.car ? 1 : Math.max(0.3, Math.min(1, (pr.z - 50) / 90)));
+    const hid = ciK && !it.car && !it.ghost && cz && pr.z < cz.z - 12 && Math.abs(pr.x - cz.x) < 46 * pr.m + 20; // verdeckt das Auto: fast durchsichtig
+    ctx.globalAlpha = Math.max(0, Math.min(1, (zMax - pr.z) / 220)) * (it.car ? 1 : hid ? 0.22 : Math.max(0.3, Math.min(1, (pr.z - 50) / 90)));
     if (it.car || it.ghost) {
-      const P = it.car || it.ghost, m = pr.m, sq = chaseOcc ? 0.78 * (1 - Math.max(-0.3, Math.min(0.3, hillS(course, P.y) * HILL_VIS * 1.5))) : 0.78;
+      const P = it.car || it.ghost, m = pr.m, sq = ciK && !chaseOcc ? 0.78 * ciK : chaseOcc ? 0.78 * (1 - Math.max(-0.3, Math.min(0.3, hillS(course, P.y) * HILL_VIS * 1.5))) : 0.78;
       if (it.ghost) ctx.globalAlpha *= it.ghost.look ? 0.8 : 0.42;
       if (P.hz > 0.5) { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.fillStyle = `rgba(0,0,0,${Math.max(0.1, 0.3 - P.hz / 500)})`; ctx.beginPath(); ctx.ellipse(pr.x, pr.y, 10 * m, 14 * m * sq * 0.8, 0, 0, 7); ctx.fill(); }
       ctx.setTransform(m * dpr, 0, 0, -m * sq * dpr, pr.x * dpr + shx, (pr.y - (P.hz < 70 ? P.hz : 70 + (P.hz - 70) * 0.35) * m * 0.9) * dpr);
@@ -5146,7 +5153,7 @@ function worldFx(dt) {
 function skyDeco(wid, hzY) {
   const g = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); const t = performance.now() / 1000, Wc = cssW, H = hzY;
   g.save(); g.beginPath(); g.rect(0, 0, Wc, H + 1); g.clip();
-  const pan = -chaseCam.h * 60;
+  const pan = -chaseCam.h * (rp && cine ? cssH * cine.F : 60);
   const wrap = (x, span) => ((x % span) + span) % span;
   if (wid === "w4") { for (let k = 0; k < 7; k++) { const x = wrap(k * 90 + pan, Wc + 120) - 60, h = H * (0.35 + (k % 3) * 0.12); P_(g, [[x - 60, H], [x, H - h], [x + 60, H]], "#d8e6f2"); P_(g, [[x - 18, H - h * 0.7], [x, H - h], [x + 18, H - h * 0.7]], "#fff"); } }
   else if (wid === "w5") { for (let k = 0; k < 5; k++) { const x = wrap(k * 110 + pan * 0.5, Wc + 100) - 50; g.fillStyle = "rgba(255,255,255,.09)"; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 30, 0); g.lineTo(x + 70, H); g.lineTo(x + 20, H); g.fill(); } for (let k = 0; k < 8; k++) C_(g, wrap(k * 53 + pan, Wc), H - ((t * 20 + k * 37) % H), 2 + (k % 3), "rgba(220,245,255,.5)"); }
@@ -6735,6 +6742,7 @@ function rcTick(force) {
   const t = Math.round((simTime - rc.t0) * 1000) / 1000, last = rc.f[rc.f.length - 1];
   if (force || !last || t - last[0] >= RC_DT) {
     rc.f.push([t, Math.round(car.x * 10) / 10, Math.round(car.y * 10) / 10, Math.round(((car.z || 0) + (car.lz || 0)) * 10) / 10, Math.round(car.ang * 1000) / 1000, Math.round(steerNow() * 100) / 100, Math.round(worldT * 1000) / 1000, (car.dirty ? 1 : 0) | (car.gum > simTime ? 2 : 0)]);
+    if (car.loop) rc.f[rc.f.length - 1].push(Math.round(car.loop.t / car.loop.dur * 1000) / 1000);
     if (rc.f.length > 3600) rc.done = true;
   }
   rcEvents(t);
@@ -6756,35 +6764,114 @@ function rcFinish(d) {
   document.getElementById("rpSave").hidden = true; document.getElementById("rpMsg").hidden = true;
   return saveScene(d);
 }
-// Spannende Momente: Absprung, Looping, Tricks, Teleporter, Schätze
+// ---- Regie ----
+// Die Kamera wird nie umgeschaltet: Sie gleitet von Einstellung zu Einstellung um das Auto herum (Federn in cineTo).
+// Werte je Einstellung: Winkel zur Fahrtrichtung (0 = von hinten, 180 = von vorn), Abstand, Höhe (jeweils Anfang und Ende), Platz im Bild, Brennweite
+const CINE = {
+  low: [-7, 9, 118, 128, 58, 66, 0.72, 0.68], side: [38, 54, 132, 146, 76, 70, 0.68, 0.7], front: [152, 167, 165, 140, 90, 76, 0.6, 0.7], crane: [30, 14, 270, 205, 245, 165, 0.6, 0.68],
+  jump: [62, 36, 150, 172, 56, 72, 0.7, 0.7], trick: [106, 46, 150, 130, 88, 74, 0.64, 0.72], pass: [156, 138, 185, 165, 104, 92, 0.56, 0.72], finish: [128, 205, 138, 104, 88, 60, 0.64, 0.72],
+};
+const CINE_TOUR = ["side", "front", "crane", "low"], RAD = Math.PI / 180;
+var cine = null, rpSnapCv = null;
+const mix = (a, b, k) => a + (b - a) * k;
+function rpLive() { return !!rp && rp.phase === "play"; }
+// Spannende Momente: Absprung, Looping, Tricks, Teleporter, Schätze. Nur die besten bekommen Zeitlupe, sonst zerfällt der Film
 function rpHighlights(f, ev) {
-  const hs = []; let air = false;
-  for (const fr of f) { if (!air && fr[3] > 18) { hs.push(fr[0]); air = true; } else if (air && fr[3] < 2) air = false; }
-  for (const e of ev) if (e[1] === "pop" && /Trick|Teleport|Truhe|Sternm|Schild|Looping/.test(e[4])) hs.push(e[0]);
-  hs.sort((a, b) => a - b);
+  const hs = []; let air = null;
+  for (const fr of f) { if (!air && fr[3] > 18) { air = [fr[0], fr[3]]; hs.push(air); air.k = "jump"; } else if (air) { air[1] = Math.max(air[1], fr[3]); if (fr[3] < 2) air = null; } }
+  for (const e of ev) if (e[1] === "pop") { const p = /Trick|Looping/.test(e[4]) ? 70 : /Truhe|Sternm/.test(e[4]) ? 60 : /Teleport|Schild/.test(e[4]) ? 30 : 0; if (p) hs.push(Object.assign([e[0], p], { k: p === 70 ? "trick" : "jump" })); }
+  hs.sort((a, b) => a[0] - b[0]);
   const win = [];
-  for (const t of hs) { const a = t - 0.35, b = t + 1.1, l = win[win.length - 1]; if (l && a <= l[1] + 0.4) l[1] = Math.max(l[1], b); else win.push([a, b]); }
-  return win;
+  for (const h of hs) { const a = h[0] - 0.3, b = h[0] + 1, l = win[win.length - 1]; if (l && a <= l.b + 0.5) { l.b = Math.min(l.a + 1.7, Math.max(l.b, b)); l.p += h[1] * 0.5; if (h.k === "trick") l.kind = "trick"; } else win.push({ a, b, sp: 0.42, kind: h.k, p: h[1] }); }
+  const out = []; for (const w of win.sort((a, b) => b.p - a.p)) if (out.length < 4 && out.every(o => w.a > o.b + 2.5 || w.b < o.a - 2.5)) out.push(w);
+  out.sort((a, b) => a.a - b.a).forEach((w, i) => { if (i && out[i - 1].kind === w.kind) w.kind = w.kind === "pass" ? "trick" : "pass"; }); // nie zweimal dieselbe Einstellung
+  return out;
 }
-function rpInWin(t) { return rp.win.some(([a, b]) => t >= a && t <= b); }
+// Einstellungen verteilen: Momente bekommen ihre eigene, dazwischen wechseln sich ruhige Fahrten ab
+function cinePlan(a, b, win, base, fin, n = 0) {
+  const L = []; let c = a;
+  const gap = to => { const d = (to - c) / base; if (d < 2.6) return; const k = Math.max(1, Math.round(d / 4.6)), len = (to - c) / k; for (let i = 0; i < k; i++) { L.push({ a: c, b: c + len, kind: CINE_TOUR[n++ % 4] }); c += len; } };
+  if (a === 0) { const e = Math.min(b, 1.6 * Math.max(1, base * 0.8)); if (!win.length || win[0].a > e) { L.push({ a: 0, b: e, kind: "low" }); c = e; } }
+  const fa = fin ? Math.max(c, b - 3.4) : b;
+  for (const w of win) { if (w.a >= fa) break; gap(Math.max(c, w.a - 0.7 * base)); const e = Math.min(b, w.b + 0.3); L.push({ a: c, b: e, kind: w.kind }); c = e; }
+  if (c < fa) gap(fa);
+  if (fin && c < b) L.push({ a: c, b, kind: "finish" });
+  if (!L.length) L.push({ a, b, kind: "side" });
+  L[L.length - 1].b = b; for (let i = 1; i < L.length; i++) L[i - 1].b = L[i].a;
+  return L;
+}
+// Sehr weite Schüsse: in den längsten Fahrten dazwischen die Mitte weglassen (mit Überblendung), bis der Film kurz genug ist
+function cineTrim(T, win, budget) {
+  const gaps = []; let c = 0; for (const w of [...win, { a: T, b: T }]) { if (w.a > c) gaps.push([c, w.a]); c = w.b; }
+  const sum = m => gaps.reduce((a, g) => a + Math.min(m, g[1] - g[0]), 0); let m = T; while (sum(m) > budget && m > 5) m *= 0.95;
+  const seg = []; c = 0; for (const [a, b] of gaps) if (b - a > m + 4) { seg.push([c, a + m * 0.45]); c = b - m * 0.55; }
+  seg.push([c, T]); return seg;
+}
+function cineBase() { const y = car.y; return Math.atan2(roadX(course, y + 120) - roadX(course, y - 40), 160); }
+function cineShot(sh, i) {
+  const q = CINE[sh.kind]; let best = null;
+  for (const side of [i % 2 ? -1 : 1, i % 2 ? 1 : -1]) { let d = q[0] * side * RAD - cine.yaw; d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI; if (!best || Math.abs(d) < Math.abs(best.d) - 0.7) best = { side, d }; }
+  sh.side = best.side; sh.off = cine.yaw + best.d - q[0] * best.side * RAD;
+}
+function cineAim(sh, t) { const q = CINE[sh.kind], u = Math.max(0, Math.min(1, (t - sh.a) / Math.max(0.1, sh.b - sh.a))); return { yaw: sh.off + mix(q[0], q[1], u) * sh.side * RAD, B: mix(q[2], q[3], u), H: mix(q[4], q[5], u), C: q[6], F: q[7] * (cssW > cssH * 1.1 ? 1.15 : 1) }; }
+// Kamera zum Ziel federn (dt = 0: sofort dort)
+function cineTo(g, dt, w = 1.9) {
+  const V = cine.v, hill = hillProf(course);
+  for (const k of ["yaw", "B", "H", "C", "F"]) { let to = g[k]; if (k === "H" && hill) to = Math.max(to, g.B * 0.6); if (!dt) { cine[k] = to; V[k] = 0; continue; } V[k] += (w * w * (to - cine[k]) - 2 * w * V[k]) * dt; cine[k] += V[k] * dt; }
+  const b = cineBase(), air = car.z || 0;
+  cine.base = dt ? cine.base + Math.atan2(Math.sin(b - cine.base), Math.cos(b - cine.base)) * Math.min(1, dt * 3) : b;
+  cine.z = dt ? cine.z + (air - cine.z) * Math.min(1, dt * 5) : air;
+  chaseCam.h = cine.base + cine.yaw;
+  const lead = 20 * Math.abs(Math.sin(cine.yaw)), off = car.x - roadX(course, car.y); // das Auto darf sich im Bild etwas bewegen und hat Platz nach vorn
+  chaseCam.x = car.x - 25 * Math.tanh(off * 0.2 / 25) + Math.sin(cine.base) * lead;
+  chaseCam.y = car.y + Math.cos(cine.base) * lead;
+  if (!dt) { chaseCam.alt = hill ? hillV(chaseCam.y) : 0; cine.up = 0; }
+  // Nur für 3D: über Häuser und Bäume steigen, die zwischen Kamera und Auto stehen
+  if (g3On()) {
+    let need = 0; const vx = car.vx * 0.3 * (rp.sp || 0), vy = car.vy * 0.3 * (rp.sp || 0), sn = Math.sin(chaseCam.h), cs = Math.cos(chaseCam.h);
+    for (const t of [0, 1]) for (let i = 0; i < 7; i++) { const q = i / 8, D = cine.B * 0.9 * (1 - q), x = chaseCam.x + vx * t - sn * D, y = chaseCam.y + vy * t - cs * D;
+      for (const o of nearby(course, y)) { const h = o.type === "house" ? 78 : o.type === "tree" ? 62 : o.type === "volcano" ? 70 : 0; if (!h) continue; if (o.type === "house" ? x > o.x - 14 && x < o.x + o.w + 14 && y > o.y - 14 && y < o.y + o.h + 14 : Math.hypot(x - o.x, y - o.y) < o.r + 14) need = Math.max(need, Math.min(200, h / (1 - q)) - cine.H * 0.8); } }
+    cine.up = dt ? cine.up + (need - cine.up) * Math.min(1, dt * (need > cine.up ? 5 : 1.3)) : need;
+  }
+}
+// Weiche Überblendung: das letzte Bild bleibt kurz stehen und verschwindet langsam
+function rpDissolve(d) {
+  if (!rpSnapCv) rpSnapCv = document.createElement("canvas");
+  rpSnapCv.width = cv.width; rpSnapCv.height = cv.height; rpSnapCv.getContext("2d").drawImage(cv, 0, 0); rp.fade = 1; rp.fadeD = d;
+}
+// Tempo: weich zwischen Fahrt und Zeitlupe, mit etwas Vorausblick
+function cineSpeed(R, dt) {
+  const at = t => { for (const w of R.win) if (t >= w.a && t <= w.b) return w.sp; return R.fin && R.T - t < 1.6 ? 0.8 : t < 1 && !R.film ? Math.min(0.9, R.base) : R.base; };
+  const want = Math.min(at(R.t), at(Math.min(R.T, R.t + 0.35 * R.sp))); R.sp += (want - R.sp) * (1 - Math.exp(-dt * (want < R.sp ? 5 : 2.6)));
+}
 function rpApply(t) {
   const R = rp, f = R.f;
   while (R.fi < f.length - 2 && f[R.fi + 1][0] <= t) R.fi++;
   while (R.fi > 0 && f[R.fi][0] > t) R.fi--;
   const a = f[R.fi], b = f[Math.min(f.length - 1, R.fi + 1)], span = b[0] - a[0], k = span > 0 ? Math.max(0, Math.min(1, (t - a[0]) / span)) : 0;
   const L = i => a[i] + (b[i] - a[i]) * k;
-  car.x = L(1); car.y = L(2); car.z = Math.max(0, L(3)); car.lz = 0; car.vz = 0; car.loop = null;
+  // Runde Bahn durch die Messpunkte, damit in Zeitlupe nichts ruckelt (an Prellern und Teleportern gerade)
+  const p = f[R.fi - 1], q = f[R.fi + 2], dl = (m, n) => Math.hypot(n[1] - m[1], n[2] - m[2]), ok = p && q && span > 0 && (() => { const d = dl(a, b), d0 = dl(p, a), d1 = dl(b, q), dot = (m, n, o) => (n[1] - m[1]) * (o[1] - n[1]) + (n[2] - m[2]) * (o[2] - n[2]); return d < 120 && d0 < d * 2 + 2 && d1 < d * 2 + 2 && dot(p, a, b) > 0.8 * d0 * d && dot(a, b, q) > 0.8 * d * d1; })();
+  const S = i => { if (!ok) return L(i); const m0 = (b[i] - p[i]) / (b[0] - p[0]) * span, m1 = (q[i] - a[i]) / (q[0] - a[0]) * span, k2 = k * k, k3 = k2 * k; return (2 * k3 - 3 * k2 + 1) * a[i] + (k3 - 2 * k2 + k) * m0 + (3 * k2 - 2 * k3) * b[i] + (k3 - k2) * m1; };
+  const ox = car.x, oy = car.y;
+  car.x = S(1); car.y = S(2); car.z = Math.max(0, L(3)); car.lz = 0; car.loop = null; car.vz = span > 0 ? (b[3] - a[3]) / span : 0;
   let da = b[4] - a[4]; da = Math.atan2(Math.sin(da), Math.cos(da)); car.ang = a[4] + da * k;
   R.steer = L(5); worldT = L(6); car.dirty = !!(a[7] & 1); car.gum = a[7] & 2 ? 1e9 : 0;
   if (span > 0) { car.vx = (b[1] - a[1]) / span; car.vy = (b[2] - a[2]) / span; }
+  if (a[8] != null) { const o = nearby(course, car.y).filter(o => o.type === "loop").sort((m, n) => Math.abs(m.y - car.y) - Math.abs(n.y - car.y))[0], v = Math.hypot(car.vx, car.vy) || 1; if (o && Math.abs(o.y - car.y) < 80) { car.lz = car.z; car.z = 0; car.loop = { cx: o.x + o.s * o.r, cy: o.y, r: o.r, s: o.s, t: b[8] != null ? L(8) : a[8], dur: 1, v, dx: 0, dy: 1 }; } }
   car.rev = !!hillProf(course) && car.vy < -12 && Math.cos(car.ang) > 0.2;
   simTime = R.t0 + t;
   while (R.ei < R.ev.length && R.ev[R.ei][0] <= t) { rpEvent(R.ev[R.ei]); R.ei++; }
   if (trail.length === 0 || Math.hypot(trail[trail.length - 1].x - car.x, trail[trail.length - 1].y - car.y) > 7) { trail.push({ x: car.x, y: car.y }); if (trail.length > 400) trail.shift(); }
+  if (R.quiet) { R.air = 0; return; }
+  if (Math.hypot(car.x - ox, car.y - oy) > 260) rpDissolve(0.45); // Teleporter: weich hinüber
+  // Aufsetzen nach einem Sprung: Staub und ein kleiner Ruck
+  if (car.z > (R.air || 0)) R.air = car.z;
+  if (car.z < 1 && !car.loop) { if (R.air > 16 && opts.fx !== "low") { shake = Math.min(5, 1.5 + R.air * 0.03); for (let i = 0; i < 12; i++) { const w = i / 12 * 6.28; fx.push({ x: car.x + Math.cos(w) * 8, y: car.y + Math.sin(w) * 8, vx: Math.cos(w) * 40, vy: Math.sin(w) * 40 + car.vy * 0.15, z: 1, vz: 24, life: 0, max: 0.6, s: 2.5, col: "rgba(245,235,215,.55)", soft: true }); } } R.air = 0; }
 }
 function rpEvent(e) {
   const k = e[1];
-  if (k === "pop") { pops.push({ x: e[2], y: e[3], t: 0, text: e[4] }); if (!rp.quiet && /Sprung|Hüpfer|Hopser|Looping|Teleport|Trick/.test(e[4])) whoosh(); return; }
+  if (k === "pop") { if (!/Sprung|Hüpfer|Hopser|Looping|Teleport|Trick|Truhe|Stern/.test(e[4])) return; pops.push({ x: e[2], y: e[3], t: 0, text: e[4] }); if (!rp.quiet && /Sprung|Hüpfer|Hopser|Looping|Teleport|Trick/.test(e[4])) whoosh(); return; }
   const st = RC_SETS()[k]; if (st) st.add(e[2]);
   if (k === "coinsGot" && !rp.quiet && performance.now() - (rp.lastDing || 0) > 90) { rp.lastDing = performance.now(); ding(); }
 }
@@ -6794,72 +6881,94 @@ function startReplay(rec, meta, menu) {
   const save = { picked, coinsGot, usedFx, pwGot, pops, trail, car: Object.assign({}, car), simTime, worldT, cam: opts.cam, camY };
   picked = new Set(rec.init.picked || []); coinsGot = new Set(rec.init.coinsGot || []); usedFx = new Set(rec.init.usedFx || []); pwGot = new Set(rec.init.pwGot || []); pops = []; trail = [];
   const T = rec.f[rec.f.length - 1][0];
-  rp = { rec, f: rec.f, ev: rec.ev || [], T, t: 0, pt: 0, phase: "intro", ei: 0, fi: 0, steer: 0, meta, menu, save, t0: rec.t0 || 0, flash: 0 };
+  rp = { rec, f: rec.f, ev: rec.ev || [], T, a: 0, t: 0, pt: 0, ei: 0, fi: 0, steer: 0, meta, menu, save, t0: rec.t0 || 0, black: 1, fade: 0, bar: 0, fin: true };
   rp.win = rpHighlights(rp.f, rp.ev);
-  rp.base = Math.max(1, Math.min(3, (T - rp.win.reduce((a, w) => a + w[1] - w[0], 0)) / 16));
-  rp.quiet = true; rpApply(0); rp.quiet = false;
-  camY = Math.max(0, car.y - viewH * 0.38); chaseCam.x = car.x; chaseCam.y = car.y; chaseCam.h = 0;
-  opts.cam = "chase";
+  rp.base = Math.max(1, Math.min(2.2, (T - rp.win.reduce((a, w) => a + w.b - w.a, 0)) / 15));
+  rp.seg = cineTrim(T, rp.win, 17 * rp.base);
+  cineOpen();
   showOv(""); document.querySelector(".hud").hidden = true; document.getElementById("hudHorn").hidden = true;
   rpRecStart();
 }
+// Anfang: Kranfahrt von oben hinunter hinter das Auto, das dabei ins Gummiband gezogen wird. Spielt der Ausschnitt später, läuft er gleich
+function cineOpen() {
+  const R = rp; opts.cam = "chase"; cine = { v: {}, yaw: 0, up: 0 };
+  R.quiet = true; rpApply(R.a); R.quiet = false; R.t = R.a; R.sp = 0.5; R.pt = 0; R.si = -1;
+  const seg = R.seg || [[R.a, R.T]]; R.plan = seg.flatMap(([a, b], i) => { const L = cinePlan(a, b, R.win.filter(w => w.b > a && w.a < b), R.base, R.fin && i === seg.length - 1, i); if (i) L[0].cut = true; return L; });
+  R.pull = R.a === 0 && Math.hypot(R.f[0][1] - LB.x, R.f[0][2] - LB.y) < MAXPULL + 20 ? { x: R.f[0][1] - LB.x, y: R.f[0][2] - LB.y } : null;
+  if (R.a === 0) { R.phase = "intro"; cineIntro(0); } else { R.phase = "play"; cineNext(); cineTo(cineAim(R.plan[R.si], R.t), 0); }
+}
+const INTRO_T = 3;
+function cineIntro(dt) {
+  const R = rp, k = sstep(R.pt / (INTRO_T - 0.25)), h = sstep((R.pt - 0.7) / 1.5);
+  if (R.pull) { car.x = LB.x + R.pull.x * h; car.y = LB.y + R.pull.y * h; }
+  car.vx = car.vy = 0; const q = CINE.low;
+  cineTo({ yaw: mix(-118, q[0], k) * RAD, B: mix(330, q[2], k), H: mix(250, q[4], k), C: mix(0.56, q[6], k), F: q[7] }, 0);
+  trail = [];
+}
+function cineNext() { const R = rp; while (R.si < 0 || (R.si < R.plan.length - 1 && R.t >= R.plan[R.si].b - 1e-6)) { R.si++; const sh = R.plan[R.si]; if (sh.cut && R.t < sh.a) { rpDissolve(0.9); R.quiet = true; R.t = sh.a; rpApply(R.t); R.quiet = false; pops = []; trail = []; cineShot(sh, R.si); cineTo(cineAim(sh, R.t), 0); } else cineShot(sh, R.si); } }
+// Ein Stück weiterfahren. Liefert true, wenn der Ausschnitt zu Ende ist
+function cinePlay(dt) {
+  const R = rp;
+  cineSpeed(R, dt); R.t = Math.min(R.T, R.t + dt * R.sp); rpApply(R.t); cineNext();
+  for (const w of R.win) if (w.tt && !w.said && R.t >= w.a - 0.5) { w.said = true; R.lt = Object.assign({ t: 0 }, w.tt); }
+  cineTo(cineAim(R.plan[R.si], R.t), dt);
+  return R.t >= R.T;
+}
+// Ausklang: langsam um das Auto herum nach oben
+function cineOut(dt) { const R = rp, k = sstep(R.pt / 4); cineTo({ yaw: R.yE + 0.2 * R.pt * (R.dE || 1), B: mix(R.bE, 290, k), H: mix(R.hE, 215, k), C: mix(0.66, 0.74, k), F: 0.68 }, dt); }
+function cineEnd() { const R = rp; R.phase = "end"; R.pt = 0; R.yE = cine.yaw; R.bE = cine.B; R.hE = cine.H; R.dE = (cine.v.yaw || 0) < 0 ? -1 : 1; car.vx = car.vy = car.vz = 0; R.steer = 0; }
+function cineRelease() { cine = null; if (rpSnapCv) rpSnapCv.width = rpSnapCv.height = 1; car.loop = null; shake = 0; }
 function rpSkip() {
   const R = rp; if (!R) return;
   if (R.film) { filmSkip(); return; }
   if (R.phase === "end") { if (R.pt > 0.4) rpStop(); return; }
-  R.quiet = true; R.t = R.T; rpApply(R.T); R.quiet = false; R.phase = "end"; R.pt = 0; opts.cam = "top"; R.flash = 1;
+  rpDissolve(0.6); R.quiet = true; R.t = R.T; rpApply(R.T); R.quiet = false; R.si = R.plan.length - 2; cineNext(); cineTo(cineAim(R.plan[R.si], R.T), 0); cineEnd();
 }
 function rpTick(dt) {
   const R = rp;
-  if (R.film) { filmTick(dt); return; }
-  if (R.phase === "intro") { R.pt += dt; rpApply(0); if (R.pt > 1) { R.phase = "play"; R.pt = 0; } }
-  else if (R.phase === "play") {
-    const slow = rpInWin(R.t), endSoon = R.T - R.t < 1.2, sp = slow ? 0.35 : endSoon ? 1 : R.base;
-    R.slow = slow; R.fast = sp > 1.05;
-    R.t = Math.min(R.T, R.t + dt * sp); rpApply(R.t);
-    const cam = R.t < 1.3 || slow ? "chase" : "top";
-    if (cam !== opts.cam) { opts.cam = cam; R.flash = 1; }
-    if (R.t >= R.T) { R.phase = "end"; R.pt = 0; }
-  } else { R.pt += dt; if (R.pt > 3.2) rpStop(); }
-  R.flash = Math.max(0, R.flash - dt * 4);
+  R.black = Math.max(0, R.black - dt * 1.3); R.fade = Math.max(0, R.fade - dt / (R.fadeD || 1)); R.bar = Math.min(1, R.bar + dt * 1.1); if (R.lt) { R.lt.t += dt; if (R.lt.t > 3.4) R.lt = null; }
+  R.pt += dt;
+  if (R.phase === "intro") { if (R.pt >= INTRO_T) { R.phase = "play"; R.sp = 0.55; if (R.pull) twang(Math.min(1, Math.hypot(R.pull.x, R.pull.y) / MAXPULL)); cineNext(); } else { cineIntro(dt); return; } }
+  if (R.phase === "play") { if (cinePlay(dt)) { if (R.film) filmNext(); else cineEnd(); } return; }
+  cineOut(dt); if (R.pt > (R.film ? 5 : 4.2)) { if (R.film) filmStop(); else rpStop(); }
 }
 function rpOverlay() {
-  if (rp.film) { filmOverlay(); return; }
-  const R = rp, w = cssW, h = cssH, bar = Math.round(h * 0.075);
+  const R = rp; if (!R) return; const w = cssW, h = cssH, bar = Math.round(h * 0.075 * sstep(R.bar)), e3 = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
+  if (R.fade > 0) { const k = 1 - R.fade, z = 1 + 0.035 * k; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1 - sstep(k); ctx.drawImage(rpSnapCv, -cv.width * (z - 1) / 2, -cv.height * (z - 1) / 2, cv.width * z, cv.height * z); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
-  if (R.flash > 0) { ctx.fillStyle = "rgba(0,0,0," + R.flash.toFixed(3) + ")"; ctx.fillRect(0, 0, w, h); }
-  if (R.phase === "intro") {
-    const a = Math.max(0, 1 - R.pt / 1); ctx.fillStyle = "rgba(10,14,20," + (0.75 * a).toFixed(3) + ")"; ctx.fillRect(0, 0, w, h);
-    ctx.globalAlpha = Math.min(1, a * 1.6); ctx.textAlign = "center"; ctx.fillStyle = "#fff";
-    ctx.font = "400 30px 'Bowlby One', sans-serif"; ctx.fillText("🎬 Wiederholung", w / 2, h * 0.42);
-    ctx.font = "800 16px Figtree, sans-serif"; ctx.fillText(R.meta.name + " · " + R.meta.car, w / 2, h * 0.42 + 36);
-    ctx.globalAlpha = 1;
+  // Gemeinsamer Look: dunklere Ecken, unten etwas Schatten für die Schrift
+  if (!g3On()) { const r = Math.hypot(w, h) / 2, v = ctx.createRadialGradient(w / 2, h * 0.52, r * 0.45, w / 2, h * 0.52, r); v.addColorStop(0, "rgba(16,10,30,0)"); v.addColorStop(1, "rgba(16,10,30,.42)"); ctx.fillStyle = v; ctx.fillRect(0, 0, w, h); }
+  const fitF = (t, size, mw) => { let q = size; do { ctx.font = "400 " + q + "px 'Bowlby One', sans-serif"; } while (ctx.measureText(t).width > mw && (q -= 1) > 13); return q; };
+  const shade = (y0, y1, a) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "rgba(10,14,20,0)"); g.addColorStop(1, "rgba(10,14,20," + a.toFixed(3) + ")"); ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), w, Math.abs(y1 - y0)); };
+  const glow = on => { ctx.shadowColor = on ? "rgba(0,0,0,.6)" : "transparent"; ctx.shadowBlur = on ? 8 : 0; ctx.shadowOffsetY = on ? 1 : 0; };
+  const center = (list, y, a) => { ctx.textAlign = "center"; for (const [t, size, col, dy, big] of list) { ctx.globalAlpha = a; if (big) fitF(t, size, w - 40); else { let q = size; do { ctx.font = "800 " + q + "px Figtree, sans-serif"; } while (ctx.measureText(t).width > w - 24 && (q -= 1) > 9); } ctx.fillStyle = col; ctx.fillText(t, w / 2, y + dy); } ctx.globalAlpha = 1; };
+  if (R.phase === "intro" || (R.film && R.ci === 0 && R.phase === "play" && R.a > 0 && R.pt < INTRO_T)) {
+    const a = e3((R.pt - 0.35) / 0.7) * (1 - sstep((R.pt - INTRO_T + 0.75) / 0.6)), up = (1 - e3((R.pt - 0.35) / 0.9)) * 14, m = R.meta;
+    if (a > 0) { shade(h * 0.52, 0, 0.55 * a); glow(true); center([[m.over, 13, "rgba(255,255,255,.85)", -34], [m.title, 40, "#ffd23f", 4, true], [m.sub, 15, "#fff", 42]], h * 0.27 + up, a); glow(false); }
+  }
+  if (R.lt && R.phase !== "intro") {
+    const L = R.lt, a = e3(L.t / 0.5) * (1 - sstep((L.t - 2.8) / 0.6)), x = 18 - (1 - e3(L.t / 0.6)) * 30, y = h - bar - 58;
+    shade(h - bar - 150, h - bar, 0.6 * a); glow(true); ctx.globalAlpha = a; ctx.textAlign = "left";
+    ctx.fillStyle = "#fff"; ctx.font = "30px serif"; ctx.fillText(L.e, x, y + 11); fitF(L.title, 24, w - 84); ctx.fillStyle = "#ffd23f"; ctx.fillText(L.title, x + 46, y);
+    ctx.fillStyle = "#fff"; ctx.font = "800 13px Figtree, sans-serif"; ctx.fillText(L.sub, x + 46, y + 25); glow(false); ctx.globalAlpha = 1;
   }
   if (R.phase === "end") {
-    const a = Math.min(1, R.pt / 0.5); ctx.fillStyle = "rgba(10,14,20," + (0.72 * a).toFixed(3) + ")"; ctx.fillRect(0, 0, w, h);
-    ctx.globalAlpha = a; ctx.textAlign = "center"; ctx.fillStyle = "#ffd23f";
-    ctx.font = "400 46px 'Bowlby One', sans-serif"; ctx.fillText(R.meta.big, w / 2, h * 0.4);
-    ctx.fillStyle = "#fff"; ctx.font = "800 18px Figtree, sans-serif"; ctx.fillText(R.meta.name + " · " + R.meta.car, w / 2, h * 0.4 + 46);
-    ctx.font = "600 15px Figtree, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.8)"; ctx.fillText(R.meta.lv, w / 2, h * 0.4 + 72);
-    ctx.font = "400 15px 'Bowlby One', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillText("Crazy Gummibandflitzer", w / 2, h - bar - 26);
-    ctx.globalAlpha = 1;
+    const a = e3((R.pt - 0.25) / 0.9), up = (1 - a) * 16; shade(h * 0.62, 0, 0.72 * a); glow(true);
+    if (R.film) { const win = R.st[0], G = game.gp, wd = G && WORLDS.find(x => x.id === G.w); ctx.textAlign = "center"; ctx.globalAlpha = a; ctx.fillStyle = "#fff"; ctx.font = "54px serif"; ctx.fillText("🏆", w / 2, h * 0.2 + up); center([["Sieger: " + win.n, 34, "#ffd23f", 56, true], [win.pts + " Punkte" + (wd ? " · " + wd.name + "-Pokal · " + GP_CLS[G.cls].n : ""), 16, "#fff", 94]], h * 0.2 + up, a); }
+    else center([[R.meta.name + " · " + R.meta.car, 16, "#fff", -42], [R.meta.big, 50, "#ffd23f", 4, true], [R.meta.lv, 15, "rgba(255,255,255,.88)", 44]], h * 0.27 + up, a);
+    center([["Crazy Gummibandflitzer", 15, "rgba(255,255,255,.8)", 0, true]], h - bar - 26, a); glow(false);
   }
-  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
-  ctx.font = "800 13px Figtree, sans-serif";
-  if (R.phase !== "end") {
-    const blink = Math.floor(performance.now() / 500) % 2;
-    ctx.fillStyle = blink ? "#ff3b30" : "rgba(255,59,48,.35)"; ctx.beginPath(); ctx.arc(16, bar / 2, 5, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText("WIEDERHOLUNG", 28, bar / 2);
-    ctx.textAlign = "right"; ctx.fillStyle = R.slow ? "#ffd23f" : "#9fd3ff";
-    if (R.phase === "play" && (R.slow || R.fast)) ctx.fillText(R.slow ? "ZEITLUPE" : "ZEITRAFFER ×" + R.base.toFixed(1).replace(".", ","), w - 12, bar / 2);
-    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(R.meta.name + " · " + R.meta.car, 12, h - bar / 2);
-    ctx.textAlign = "right"; ctx.fillText(fmt(Math.round(distM() * 10) / 10) + " m", w - 12, h - bar / 2);
-  } else { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.textAlign = "center"; ctx.fillText("Tippen zum Schließen", w / 2, h - bar / 2); }
+  ctx.globalAlpha = 1; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
+  if (R.bar > 0.9) {
+    ctx.font = "800 13px Figtree, sans-serif"; ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.75)";
+    if (R.phase === "end") { ctx.textAlign = "center"; ctx.fillText(R.film ? "Tippen zum Weitermachen" : "Tippen zum Schließen", w / 2, h - bar / 2); }
+    else { ctx.fillText(R.film ? "🏁 GRAND-PRIX-HIGHLIGHTS" : "🎬 WIEDERHOLUNG", 12, bar / 2); ctx.fillText(R.meta.name + " · " + R.meta.car, 12, h - bar / 2); if (R.phase === "play") { ctx.textAlign = "right"; ctx.fillStyle = "#fff"; ctx.fillText(fmt(Math.round(distM() * 10) / 10) + " m", w - 12, h - bar / 2); } }
+  }
+  const out = (R.film ? 5 : 4.2) - R.pt, bl = Math.max(sstep(R.black), R.phase === "end" && out < 0.4 ? 1 - Math.max(0, out) / 0.4 : 0);
+  if (bl > 0) { ctx.fillStyle = "rgba(0,0,0," + bl.toFixed(3) + ")"; ctx.fillRect(0, 0, w, h); }
 }
 function rpStop() {
-  const R = rp; if (!R) return; rp = null;
+  const R = rp; if (!R) return; rp = null; cineRelease();
   if (R.mr && R.mr.state !== "inactive") { try { R.mr.stop(); } catch {} }
   opts.cam = R.save.cam;
   if (R.menu) {
@@ -6905,7 +7014,7 @@ async function saveVideo(msgId) {
 }
 document.getElementById("rpPlay").addEventListener("click", () => {
   if (!rc || !rc.done) return; const p = curPlayer();
-  startReplay(rc, { name: p.name, car: carOf(p).name, big: document.getElementById("resDist").textContent, lv: levelLabel(game.level) }, null);
+  startReplay(rc, { over: "Crazy Gummibandflitzer zeigt", title: p.name, sub: carOf(p).name + " · " + levelLabel(game.level), name: p.name, car: carOf(p).name, big: document.getElementById("resDist").textContent, lv: levelLabel(game.level) }, null);
 });
 document.getElementById("rpSave").addEventListener("click", () => saveVideo("rpMsg"));
 document.getElementById("kinoSave").addEventListener("click", () => saveVideo("kinoMsg"));
@@ -6919,7 +7028,7 @@ function playScene(i) {
   game.players = [{ name: sc.n, color: PCOL[0], shots: [], car: sc.car, tempo: 1 }]; game.turn = 0; game.round = 0; game.mode = "far"; game.level = sc.lv; game.daily = null; game.testDrive = false;
   course = makeCourse(sc.seed, sc.lv); resetCar(); ghostData = null; game.state = "done"; setMusic(course.lv);
   const c = carById(sc.car);
-  startReplay(sc.rec, { name: sc.n, car: c.name, big: fmt(sc.d) + " m", lv: levelLabel(sc.lv) }, menu);
+  startReplay(sc.rec, { over: "Crazy Gummibandflitzer zeigt", title: sc.n, sub: c.name + " · " + levelLabel(sc.lv), name: sc.n, car: c.name, big: fmt(sc.d) + " m", lv: levelLabel(sc.lv) }, menu);
 }
 function renderKino() {
   const box = document.getElementById("kinoList"), list = loadScenes(); box.textContent = "";
@@ -7878,12 +7987,12 @@ var hillStrip = (() => { const cv = document.createElement("canvas"); cv.width =
 function hillV(y) { return hillH(course, y) * HILL_VIS; }
 // Scheibe für Scheibe von vorn nach hinten: was hinter einer Kuppe liegt, bleibt verdeckt
 function chaseTerrain(f, hzY, shx, Wd, H) {
-  const c = Math.cos(chaseCam.h), cy = chaseCam.y, alt = CH_H + (chaseCam.alt || 0), low = opts.fx === "low";
+  const c = Math.cos(chaseCam.h), cy = chaseCam.y, alt = vH + (chaseCam.alt || 0), low = opts.fx === "low";
   const hv = fw => hillV(cy + fw * c);
   const th = themeOf(), occ = [];
   let yTop = H, fw = offNear.fMin, prevStep = 1;
   while (fw < offFar.fMax && yTop > 0) {
-    const z = fw + CH_B;
+    const z = fw + vB;
     if (z < 14) { fw += 2; continue; }
     const h0 = hv(fw), dh = (hv(fw + 1.5) - hv(fw - 1.5)) / 3, rel = alt - h0;
     const syd = (hzY + rel * f / z) * dpr;
@@ -8669,23 +8778,25 @@ function renderGPStk() {
 }
 
 // ---------- Grand Prix: Highlight-Film ----------
+// Sucht die schönsten Momente und reiht sie in der Reihenfolge des Rennens auf: Start, Höhepunkte, weitester Schuss.
+// Liegen zwei Momente im selben Schuss dicht beieinander, läuft die Aufnahme einfach durch
 function filmPick(G) {
   const S = (G.clips || []).filter(c => c.rec && c.rec.f && c.rec.f.length > 5), out = [];
   if (!S.length) return out;
-  const nm = game.players[0].name, rl = c => (c.ri === G.races.length - 1 ? "Finale" : "Rennen " + (c.ri + 1)) + " · " + THEMES[c.lv].name;
-  const add = (c, a, b, sp, cam, e, title) => {
-    const T = c.rec.f[c.rec.f.length - 1][0]; a = Math.max(0, a); b = Math.min(T, b);
+  const rl = c => (c.ri === G.races.length - 1 ? "Finale" : "Rennen " + (c.ri + 1)) + " · " + THEMES[c.lv].name, len = c => c.rec.f[c.rec.f.length - 1][0];
+  const add = (c, a, b, w, e, title) => {
+    const T = len(c); a = Math.max(0, a); b = Math.min(T, b);
     if (b - a < 0.8 || out.some(o => o.c === c && a < o.b && b > o.a)) return;
-    out.push({ c, a, b, sp, cam, e, title, sub: nm + " · " + rl(c) });
+    out.push({ c, a, b, win: [Object.assign(w, { a: Math.max(a, w.a), b: Math.min(b, w.b), tt: title ? { e, title, sub: rl(c) } : null })] });
   };
   // Höchster Sprung
   let bz = 25, bj = null;
   for (const c of S) for (const fr of c.rec.f) if (fr[3] > bz) { bz = fr[3]; bj = [c, fr[0]]; }
-  if (bj) add(bj[0], bj[1] - 1.4, bj[1] + 1.4, 0.45, "chase", "🦘", "Höchster Sprung");
+  if (bj) add(bj[0], bj[1] - 2, bj[1] + 2, { a: bj[1] - 0.5, b: bj[1] + 0.7, sp: 0.4, kind: "jump" }, "🦘", "Höchster Sprung");
   // Tollster Trick: die meisten Tricks dicht hintereinander
   let bt = null, bn = 0;
   for (const c of S) { const ts = (c.rec.ev || []).filter(e => e[1] === "pop" && /Trick|Looping/.test(e[4])).map(e => e[0]); for (const t of ts) { const n = ts.filter(u => u >= t && u <= t + 2.5).length; if (n > bn) { bn = n; bt = [c, t]; } } }
-  if (bt) add(bt[0], bt[1] - 1, bt[1] + 2.2, 0.6, "chase", "🤸", bn > 1 ? "Trick-Feuerwerk" : "Toller Trick");
+  if (bt) add(bt[0], bt[1] - 1.8, bt[1] + 2.4, { a: bt[1] - 0.6, b: bt[1] + 1.2, sp: 0.5, kind: "trick" }, "🤸", bn > 1 ? "Trick-Feuerwerk" : "Toller Trick");
   // Knapp überholt
   let bo = null, bm = 0.2;
   for (const c of S) {
@@ -8697,97 +8808,58 @@ function filmPick(G) {
       if (tc != null && tc > 1.5) { bm = m; bo = [c, tc, G.cpu[j].n]; }
     });
   }
-  if (bo) add(bo[0], bo[1] - 2.6, bo[1] + 1.6, 0.7, "top", "😮", "Knapp überholt: " + bo[2] + "!");
+  if (bo) add(bo[0], bo[1] - 3, bo[1] + 1.8, { a: bo[1] - 1.1, b: bo[1] + 0.9, sp: 0.55, kind: "pass" }, "😮", "Knapp überholt: " + bo[2] + "!");
   // Weitester Schuss: das Ende, bis das Auto steht
-  const best = S.reduce((a, c) => (c.d > a.d ? c : a));
-  const TB = best.rec.f[best.rec.f.length - 1][0];
-  add(best, TB - 4.5, TB + 0.1, 1, "chase", "🚀", "Weitester Schuss: " + fmt(best.d) + " m");
-  if (out.length < 2) { const ln = S.reduce((a, c) => (c.rec.f.length > a.rec.f.length ? c : a)); add(ln, 0, 3.5, 0.8, "chase", "🎯", "Volle Kraft voraus"); }
-  return out;
+  const best = S.reduce((a, c) => (c.d > a.d ? c : a)), TB = len(best);
+  add(best, TB - 4.5, TB, { a: TB - 4, b: TB, sp: 0.9, kind: "finish" }, "🚀", "Weitester Schuss: " + fmt(best.d) + " m");
+  // Auftakt: der erste Schuss vom Gummiband weg
+  add(S[0], 0, 2.6, { a: 2.6, b: 2.6, sp: 1, kind: "side" });
+  const o = c => (c === best ? 1e3 : S.indexOf(c)); out.sort((x, y) => (x.a === 0 && x.c === S[0] ? -1 : 0) - (y.a === 0 && y.c === S[0] ? -1 : 0) || o(x.c) - o(y.c) || x.a - y.a);
+  const takes = []; for (const k of out) { const l = takes[takes.length - 1]; if (l && l.c === k.c && k.a >= l.b && k.a - l.b < 3) { l.b = k.b; l.win.push(...k.win); } else takes.push(k); }
+  return takes;
 }
 function filmStart(after) {
   const G = game.gp; if (!G || rp) return false;
   const clips = filmPick(G); if (!clips.length) return false;
   audio(); gpStopAnim();
-  const st = G.st || gpStand();
-  rp = { film: true, clips, ci: -1, after, cam0: opts.cam, cpu0: G.cpu.map(c => c.cur), st, f: [[0, 0, 0, 0, 0, 0, 0, 0]], ev: [], fi: 0, ei: 0, t0: 0, steer: 0, flash: 1, phase: "title", pt: 0, t: 0, quiet: true };
+  const st = G.st || gpStand(), wd = WORLDS.find(x => x.id === G.w), p = game.players[0];
+  rp = { film: true, clips, ci: -1, after, cam0: opts.cam, cpu0: G.cpu.map(c => c.cur), st, black: 1, fade: 0, bar: 0, pt: 0, steer: 0, meta: { over: "Die Highlights", title: wd ? wd.name + "-Pokal" : "Grand Prix", sub: GP_CLS[G.cls].n + " · " + p.name + " · " + carOf(p).name, name: p.name, car: carOf(p).name } };
   game.state = "done";
   showOv(""); document.querySelector(".hud").hidden = true; document.getElementById("hudHorn").hidden = true;
+  setMusic(clips[clips.length - 1].c.lv); // ein Lied für den ganzen Film
   filmClip(0);
   rpRecStart();
   return true;
 }
 function filmClip(i) {
   const R = rp, G = game.gp;
-  if (i >= R.clips.length) { R.phase = "end"; R.pt = 0; R.flash = 1; opts.cam = "top"; setMusic("menu"); return; }
+  if (i > 0) rpDissolve(0.9);
   const C = R.clips[i], c = C.c, rec = c.rec;
-  R.ci = i; R.c = C;
-  course = makeCourse(c.seed, c.lv); game.level = c.lv; setMusic(c.lv);
+  R.ci = i; R.lt = null;
+  course = makeCourse(c.seed, c.lv); game.level = c.lv; LB.x = ANCHOR.x; LB.y = ANCHOR.y;
   G.cpu.forEach((cp, j) => { cp.cur = c.cpu[j] || null; });
-  picked = new Set(rec.init.picked || []); coinsGot = new Set(rec.init.coinsGot || []); usedFx = new Set(rec.init.usedFx || []); pwGot = new Set(rec.init.pwGot || []); pops = []; trail = [];
-  R.f = rec.f; R.ev = rec.ev || []; R.t0 = rec.t0 || 0; R.fi = 0; R.ei = 0;
-  R.quiet = true; rpApply(C.a); R.quiet = false; pops = [];
-  R.t = C.a; R.phase = "title"; R.pt = 0; R.flash = 1;
-  camY = Math.max(0, car.y - viewH * 0.38); chaseCam.x = car.x; chaseCam.y = car.y - CH_AIM; chaseCam.h = 0;
-  opts.cam = C.cam;
+  picked = new Set(rec.init.picked || []); coinsGot = new Set(rec.init.coinsGot || []); usedFx = new Set(rec.init.usedFx || []); pwGot = new Set(rec.init.pwGot || []); pops = []; trail = []; fx = [];
+  for (const w of C.win) w.said = false;
+  R.f = rec.f; R.ev = rec.ev || []; R.t0 = rec.t0 || 0; R.fi = 0; R.ei = 0; R.a = C.a; R.T = C.b; R.win = C.win; R.base = 1.15; R.fin = false;
+  cineOpen(); pops = []; if (C.a > 0) R.sp = 1;
 }
-function filmTick(dt) {
-  const R = rp;
-  if (R.phase === "title") { R.pt += dt; rpApply(R.t); if (R.pt > 1.7) { R.phase = "play"; R.pt = 0; } }
-  else if (R.phase === "play") { R.t = Math.min(R.c.b, R.t + dt * R.c.sp); rpApply(R.t); if (R.t >= R.c.b) filmClip(R.ci + 1); }
-  else { R.pt += dt; if (R.pt > 4) filmStop(); }
-  R.flash = Math.max(0, R.flash - dt * 3);
-}
+// Nächster Ausschnitt oder Ausklang
+function filmNext() { if (rp.ci + 1 < rp.clips.length) filmClip(rp.ci + 1); else { rp.lt = null; cineEnd(); setMusic("menu"); } }
 function filmSkip() {
   const R = rp;
   if (R.phase === "end") { if (R.pt > 0.4) filmStop(); return; }
-  if (R.phase === "title" && R.pt < 0.3) return;
-  filmClip(R.ci + 1);
+  if (R.pt < 0.3) return;
+  if (R.ci + 1 >= R.clips.length) { rpDissolve(0.6); R.quiet = true; R.t = R.T; rpApply(R.T); R.quiet = false; }
+  filmNext();
 }
 function filmStop() {
-  const R = rp; if (!R) return; rp = null;
+  const R = rp; if (!R) return; rp = null; cineRelease();
   if (R.mr && R.mr.state !== "inactive") { try { R.mr.stop(); } catch {} }
   opts.cam = R.cam0; game.state = "final";
   const G = game.gp; if (G) G.cpu.forEach((c, j) => { c.cur = R.cpu0[j]; });
   setMusic("menu");
   if (R.after) { R.after(); return; }
   showOv("ovGPEnd"); document.getElementById("gpAgain").focus({ preventScroll: true }); gpStartAnim(R.st);
-}
-function filmOverlay() {
-  const R = rp, w = cssW, h = cssH, bar = Math.round(h * 0.075);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 1;
-  if (R.flash > 0) { ctx.fillStyle = "rgba(0,0,0," + Math.min(1, R.flash).toFixed(3) + ")"; ctx.fillRect(0, 0, w, h); }
-  const big = (t, y, size, col) => { ctx.font = "400 " + size + "px 'Bowlby One', sans-serif"; let s = size; while (ctx.measureText(t).width > w - 30 && s > 14) { s -= 2; ctx.font = "400 " + s + "px 'Bowlby One', sans-serif"; } ctx.fillStyle = col; ctx.fillText(t, w / 2, y); };
-  if (R.phase === "title") {
-    const a = R.pt < 1.2 ? 1 : Math.max(0, 1 - (R.pt - 1.2) / 0.5);
-    ctx.fillStyle = "rgba(10,14,20," + (0.7 * a).toFixed(3) + ")"; ctx.fillRect(0, 0, w, h);
-    ctx.globalAlpha = a; ctx.textAlign = "center";
-    ctx.font = "54px serif"; ctx.fillText(R.c.e, w / 2, h * 0.34);
-    big(R.c.title, h * 0.34 + 58, 30, "#ffd23f");
-    ctx.fillStyle = "#fff"; ctx.font = "800 16px Figtree, sans-serif"; ctx.fillText(R.c.sub, w / 2, h * 0.34 + 96);
-    ctx.font = "700 13px Figtree, sans-serif"; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillText("Highlight " + (R.ci + 1) + " von " + R.clips.length, w / 2, h * 0.34 + 122);
-    ctx.globalAlpha = 1;
-  }
-  if (R.phase === "end") {
-    const a = Math.min(1, R.pt / 0.5), win = R.st[0], G = game.gp, wd = G && WORLDS.find(x => x.id === G.w);
-    ctx.fillStyle = "rgba(10,14,20," + (0.8 * a).toFixed(3) + ")"; ctx.fillRect(0, 0, w, h);
-    ctx.globalAlpha = a; ctx.textAlign = "center";
-    ctx.font = "60px serif"; ctx.fillText("🏆", w / 2, h * 0.3);
-    big("Sieger: " + win.n, h * 0.3 + 64, 34, "#ffd23f");
-    ctx.fillStyle = "#fff"; ctx.font = "800 17px Figtree, sans-serif"; ctx.fillText(win.pts + " Punkte" + (wd ? " · " + wd.name + "-Pokal · " + GP_CLS[G.cls].n : ""), w / 2, h * 0.3 + 108);
-    ctx.font = "400 15px 'Bowlby One', sans-serif"; ctx.fillStyle = "rgba(255,255,255,.65)"; ctx.fillText("Crazy Gummibandflitzer", w / 2, h - bar - 26);
-    ctx.globalAlpha = 1;
-  }
-  ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, bar); ctx.fillRect(0, h - bar, w, bar);
-  ctx.font = "800 13px Figtree, sans-serif";
-  if (R.phase !== "end") {
-    ctx.fillStyle = "#ffd23f"; ctx.textAlign = "left"; ctx.fillText("🏁 GRAND-PRIX-HIGHLIGHTS", 12, bar / 2);
-    if (R.phase === "play" && R.c.sp < 0.95) { ctx.textAlign = "right"; ctx.fillStyle = "#ffd23f"; ctx.fillText("ZEITLUPE", w - 12, bar / 2); }
-    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(R.c.e + " " + R.c.title, 12, h - bar / 2);
-    ctx.textAlign = "right"; ctx.fillText(fmt(Math.round(distM() * 10) / 10) + " m", w - 12, h - bar / 2);
-  } else { ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.textAlign = "center"; ctx.fillText("Tippen zum Weitermachen", w / 2, h - bar / 2); }
 }
 document.getElementById("gpFilm").addEventListener("click", () => { document.getElementById("gpMsg").hidden = true; filmStart(null); });
 document.getElementById("gpSave").addEventListener("click", () => saveVideo("gpMsg"));
@@ -9914,7 +9986,7 @@ function g3Scene(G, now, dt) {
   const M = G.mesh, t = now / 1000, add = (k, m, c = G3_W) => { const a = c[3] < 1 || ["glass", "bubble", "loopb"].includes(k) ? M[k].qa : M[k].q; a.push(...m, c[0], c[1], c[2], c[3]); }, spr = [], txt = [];
   const S = { spr, txt, riv: [], pud: [], lin: [], tgt: null, fin: -1, add };
   const rdA = y => Math.atan2(roadX(course, y + 5) - roadX(course, y - 5), 10);
-  const live = ["aim", "fly", "done", "paused"].includes(game.state), cam = g3Cam, y0 = cam.y - 170, y1 = cam.y + 980;
+  const live = ["aim", "fly", "done", "paused"].includes(game.state), cam = g3Cam, ci = rp && cine, cc = a => Math.cos(chaseCam.h + a), y0 = cam.y - (ci ? Math.max(170, -980 * Math.min(cc(0), cc(0.45), cc(-0.45))) : 170), y1 = cam.y + (ci ? Math.max(170, 980 * Math.max(cc(0), cc(0.45), cc(-0.45))) : 980), fly3 = game.state === "fly" || rpLive();
   const blob = (x, y, rx, ry, a = 0.4) => spr.push([x, y, 0.12, rx, 0, 0, 0, ry, 0, 0.02, 0.05, 0.02, a]);
   const bill = (x, y, z, r, c, a) => spr.push([x, y, z, cam.R[0] * r, cam.R[1] * r, cam.R[2] * r, cam.U[0] * r, cam.U[1] * r, cam.U[2] * r, c[0], c[1], c[2], a, 1]);
   const say = (s, x, y, z, h, col, a = 1, nf = 0) => { const T = g3Text(G, s, col); txt.push({ T, a: [x, y, z], r: [cam.R[0] * h * T.r, cam.R[1] * h * T.r, cam.R[2] * h * T.r], u: [cam.U[0] * h, cam.U[1] * h, cam.U[2] * h], al: a, nf }); };
@@ -9934,10 +10006,10 @@ function g3Scene(G, now, dt) {
   }
   cam.lift += (pz - cam.lift) * Math.min(1, dt * (pz > cam.lift ? 40 : 9));
   if (pose) {
-    const v = game.state === "fly" ? Math.hypot(car.vx, car.vy) : 0; g3Spin += v * dt / 2.9; cam.roll += ((pose.steer || 0) * Math.min(1, v / 300) * 0.09 - cam.roll) * Math.min(1, dt * 8);
+    const v = fly3 ? Math.hypot(car.vx, car.vy) : 0; g3Spin += v * dt * (rp ? rp.sp || 0 : 1) / 2.9; cam.roll += ((pose.steer || 0) * Math.min(1, v / 300) * 0.09 - cam.roll) * Math.min(1, dt * 8);
     let x = pose.x, y = pose.y, z = pose.hz + cam.lift, ang = pose.ang, pitch = cam.lift > 0.3 && pz > 2.5 ? 0.3 : 0; const L = car.loop;
     if (L && game.state !== "aim") { const a = Math.min(1, L.t / L.dur) * Math.PI * 2; ang = rdA(L.cy); x = L.cx - L.s * L.r + Math.sin(ang) * Math.sin(a) * 26; y = L.cy + Math.cos(ang) * Math.sin(a) * 26; z = 27 - Math.cos(a) * 26; pitch = a; }
-    else if (pose.hz > 0.5 && !rp) pitch = Math.max(-0.35, Math.min(0.4, (car.vz || 0) / 700));
+    else if (pose.hz > 0.5) pitch = Math.max(-0.35, Math.min(0.4, (car.vz || 0) / 700));
     { // Federung: Aufsetzen, Beschleunigen und Bremsen bewegen die Karosserie, die Räder bleiben am Boden
       const acc = Math.max(-1500, Math.min(2600, (v - cam.v) / dt)), rough = game.state === "fly" && !pose.hz && Math.abs(pose.x - roadX(course, pose.y)) > ROAD_HALF ? 1 : 0; cam.v = v; if (cam.hz > 4 && z < 0.5) cam.bv -= 60; cam.hz = pose.hz; cam.bv += (-cam.bz * 420 - cam.bv * 13) * dt; cam.bz = Math.max(-1.5, Math.min(2.2, cam.bz + cam.bv * dt)); if (rough && v > 60) cam.bv += (Math.random() - 0.5) * 34;
       const np = game.state === "fly" && !pose.hz ? Math.max(-0.05, Math.min(0.09, acc * 0.00005)) : 0; cam.pt += (np - cam.pt) * Math.min(1, dt * 7); }
@@ -9946,11 +10018,11 @@ function g3Scene(G, now, dt) {
     if (game.state === "fly" && brakeOn()) for (const q of [-4.8, 4.8]) bill(x - Math.sin(ang) * 15 + Math.cos(ang) * q, y - Math.cos(ang) * 15 - Math.sin(ang) * q, z + 5, 4.5, [1, 0.12, 0.05], 0.75); // Bremslichter
     if (z < 30) blob(x, y, 11, 15, 0.55 * (1 - z / 30));
     { const fx = Math.sin(ang), fy = Math.cos(ang); txt.push({ T: g3Text(G, "FLITZ 1", "#1c2833", "rgba(255,255,255,0)"), a: [x - fx * 14.15, y - fy * 14.15, z + 4.45 + cam.bz - cam.pt * 13], r: [fy * 2.3, -fx * 2.3, 0], u: [0, 0, 0.72], al: pitch ? 0 : 1 }); }
-    { const fx = Math.sin(ang), fy = Math.cos(ang), on = game.state === "fly", low = !pose.hz && !L && z < 12, sl = on && low && v > 190 && (Math.abs(pose.steer || 0) > 0.7 || brakeOn());
+    { const fx = Math.sin(ang), fy = Math.cos(ang), on = fly3, low = !pose.hz && !L && z < 12, sl = on && low && v > 190 && (Math.abs(pose.steer || 0) > 0.7 || brakeOn());
       if (sl && Math.hypot(x - g3SkAt[0], y - g3SkAt[1]) > 5) { g3SkAt = [x, y]; for (const q of [-5.6, 5.6]) { const sx = x - fx * 8 + fy * q, sy = y - fy * 8 - fx * q; g3Skid.push({ x: sx, y: sy, fx, fy, t }); if (opts.fx !== "low") g3Dust.push({ x: sx, y: sy, z: 1.5, vx: car.vx * 0.1, vy: car.vy * 0.1, vz: 14, l: 0, m: 0.8, g: false, w: 1, s: 2.6 + Math.random() * 2 }); } }
       if (on && v > 620 && low) for (const q of [-3.1, 3.1]) for (let k = 0; k < 3; k++) { const fl = 0.8 + Math.random() * 0.4; bill(x - fx * (15 + k * 3.2) + fy * q, y - fy * (15 + k * 3.2) - fx * q, z + 2.3, (2.3 - k * 0.55) * fl, k ? [1.5, 0.55, 0.1] : [1.6, 1.3, 0.7], 0.85 - k * 0.2); } }
     // Staub und Grashalme beim Fahren
-    if (game.state === "fly" && !pose.hz && !L && v > 60 && opts.fx !== "low") { const off = Math.abs(car.x - roadX(course, car.y)) > ROAD_HALF, n = dt * (off ? 70 : 16); for (let k = 0; k < Math.floor(n + Math.random()); k++) g3Dust.push({ x: x - Math.sin(ang) * 11 + (Math.random() - 0.5) * 12, y: y - Math.cos(ang) * 11, z: 1.5, vx: car.vx * 0.15 + (Math.random() - 0.5) * 40, vy: car.vy * 0.15, vz: off ? 40 + Math.random() * 60 : 12, l: 0, m: off ? 0.7 : 0.5, g: off && Math.random() < 0.6, s: 2 + Math.random() * 3 }); }
+    if (fly3 && !pose.hz && !L && v > 60 && opts.fx !== "low") { const off = Math.abs(car.x - roadX(course, car.y)) > ROAD_HALF, n = dt * (off ? 70 : 16); for (let k = 0; k < Math.floor(n + Math.random()); k++) g3Dust.push({ x: x - Math.sin(ang) * 11 + (Math.random() - 0.5) * 12, y: y - Math.cos(ang) * 11, z: 1.5, vx: car.vx * 0.15 + (Math.random() - 0.5) * 40, vy: car.vy * 0.15, vz: off ? 40 + Math.random() * 60 : 12, l: 0, m: off ? 0.7 : 0.5, g: off && Math.random() < 0.6, s: 2 + Math.random() * 3 }); }
     if (live && game.state === "fly" && pw.shield) add("bubble", mMul(mT(x, y, z + 6), mS(1.55, 1.75, 1.2)), [0.5, 0.75, 1, 1]);
     if (live && game.state === "fly" && simTime < pw.magnet) for (let k = 0; k < 3; k++) { const q = (t * 0.9 + k / 3) % 1; add("ring", mMul(mT(x, y, 2), mS(70 * (1 - q) + 8)), [1, 0.3, 0.25, 0.5 * q]); }
   }
@@ -10012,7 +10084,7 @@ function g3Scene(G, now, dt) {
     add(cn.val > 1 ? "disc" : "coin", mMul(mT(cn.x, cn.y, z), mRz(a), mS(K.s)), c); blob(cn.x, cn.y, 6 * K.s, 5 * K.s, 0.4); if (cn.val >= 5) bill(cn.x, cn.y + 2, z, 15 * K.s, c, 0.3 + 0.1 * Math.sin(t * 4));
     if (cn.val > 1) { const s = Math.cos(a) >= 0 ? 1 : -1, T = g3Text(G, String(cn.val), "#ffffff", "rgba(40,20,10,.8)"), h = 4.6 * K.s, d = -1.0 * K.s; txt.push({ T, a: [cn.x - Math.sin(a) * d * s, cn.y + Math.cos(a) * d * s, z], r: [Math.cos(a) * s * h * T.r, Math.sin(a) * s * h * T.r, 0], u: [0, 0, h], al: 1 }); }
   }
-  if (opts.fx !== "low") for (let i = Math.max(-1, Math.floor(y0 / CH)); i <= Math.floor((cam.y + 470) / CH); i++) S.lit.push(g3Meadow(G, i));
+  if (opts.fx !== "low") for (let i = Math.max(-1, Math.floor(y0 / CH)); i <= Math.floor((ci ? Math.min(y1, cam.y + 470) : cam.y + 470) / CH); i++) if (!ci || i * CH > cam.y - 470 - CH) S.lit.push(g3Meadow(G, i));
   const px = S.car ? S.car[0] : -999, py = S.car ? S.car[1] : -999, low = S.car && S.car[2] < 14, near = (x, y, r) => low ? Math.max(0, 1 - Math.hypot(x - px, y - py) / r) : 0;
   const bend = (x, y) => { const k = near(x, y, 24), h = Math.atan2(x - px, y - py); return mMul(mT(x, y, 0), mRz(-h), mRx(-Math.min(1.35, k * 2.2)), mRz(h)); }; // gibt nach, wenn das Auto dagegen fährt
   for (const m of S.lit) for (const q of m.d) {
@@ -10031,7 +10103,7 @@ function g3Scene(G, now, dt) {
   for (let k = 0; k < 5; k++) { const a = t * 0.22 + 1, x = W / 2 + Math.sin(a) * 300 - Math.abs(k - 2) * 14, y = cam.y + 560 + (k - 2) * 16 + Math.cos(a) * 120, f = Math.sin(t * 9 + k) * 0.6, T = mMul(mT(x, y, 92 + Math.sin(t + k) * 3), mRz(-Math.atan2(Math.cos(a) * 300, -Math.sin(a) * 120)), mS(1.7)), c = [0.98, 0.97, 0.94, 1]; add("bbody", T, c); add("bwing", m4(T, mRy(-f)), c); add("bwing", mMul(T, mRy(f), mS(-1, 1, 1)), c); }
   // ---- Schleuder ----
   if (LB.y > y0 - 100) {
-    const aim = game.state === "aim", bx = LB.x + (aim ? pull.x : 0), by = LB.y + (aim ? pull.y : 0), len = Math.hypot(pull.x, pull.y), a = aim && len > 12 ? Math.atan2(-pull.x, -pull.y) : 0, fx = Math.sin(a), fy = Math.cos(a), red = [0.82, 0.16, 0.13, 1], Z = 5;
+    const ri = rp && rp.phase === "intro" && rp.pull, aim = game.state === "aim" || !!ri, pl = ri ? { x: car.x - LB.x, y: car.y - LB.y } : pull, bx = LB.x + (aim ? pl.x : 0), by = LB.y + (aim ? pl.y : 0), len = Math.hypot(pl.x, pl.y), a = aim && len > 12 ? Math.atan2(-pl.x, -pl.y) : 0, fx = Math.sin(a), fy = Math.cos(a), red = [0.82, 0.16, 0.13, 1], Z = 5;
     const back = aim ? [[bx - fx * 14.5 - fy * 6, by - fy * 14.5 + fx * 6, Z], [bx - fx * 14.5 + fy * 6, by - fy * 14.5 - fx * 6, Z]] : [[LB.x - 4, LB.y - 2, 12], [LB.x + 4, LB.y - 2, 12]], P = [[LB.x - 34, LB.y, 13.5], [LB.x + 34, LB.y, 13.5]], th = 1.5 - Math.min(0.7, len / 160);
     for (const p of P) { add("post", mT(p[0], p[1], 0)); blob(p[0], p[1], 9, 9, 0.5); }
     for (const [u, v] of [[P[0], back[0]], [back[0], back[1]], [back[1], P[1]]]) { add("rod", mSeg(u, v, th), red); add("ball", m4(mT(...v), mS(th)), red); }
@@ -10084,9 +10156,12 @@ function g3Draw() {
   g3.ft += (Math.min(80, dt * 1000) - g3.ft) * 0.04; if (!g3.fix && g3.n - (g3.qn || 0) > 75) { if (g3.ft > 24 && g3.q > 0.5) { g3.q = Math.max(0.5, g3.q * 0.84); g3.qn = g3.n; } }
   const qs = g3.q * (G.hdr ? Math.min(1, Math.sqrt(2.1e6 / (cv.width * cv.height))) : 1), w = Math.max(2, Math.round(cv.width * qs)), h = Math.max(2, Math.round(cv.height * qs)); if (G.c.width !== w || G.c.height !== h) { G.c.width = w; G.c.height = h; }
   // Kamera: wie „von hinten“, aber näher dran und mit leichtem Nicken bei Tempo und Sprung
-  const cam = g3Cam, L = car.loop, hd = L ? Math.atan2(L.dx, L.dy) * 0.3 : chaseCam.h, k = 1 - Math.exp(-dt * 16), tx = L ? L.cx - L.s * L.r : chaseCam.x, ty = L ? L.cy : chaseCam.y; if (Math.hypot(tx - cam.x, ty - cam.y) > 300) { cam.x = tx; cam.y = ty; } cam.x += (tx - cam.x) * (L || cam.lp ? k : 1); cam.y += (ty - cam.y) * (L || cam.lp ? k : 1); if (L) cam.lp = 1; else if (cam.lp && Math.hypot(tx - cam.x, ty - cam.y) < 3) cam.lp = 0;
-  const air = (car.z || 0) * (["fly", "done"].includes(game.state) ? 1 : 0); cam.z += (air - cam.z) * Math.min(1, dt * 6); cam.sp += ((game.state === "fly" ? Math.min(1, Math.hypot(car.vx, car.vy) / 720) : 0) - cam.sp) * Math.min(1, dt * 3);
-  const wide = Math.min(1, cssW / cssH / 0.62), Bk = 112 + cam.sp * 10, Hh = 68 + cam.z * 0.5 + cam.bz * 0.25, pi = 0.365 + Math.min(0.1, cam.z * 0.0009), f = (1.78 - cam.sp * 0.24) * (0.86 + 0.14 * wide), sk = shake > 0.2 ? (Math.random() - 0.5) * shake * 0.5 : 0;
+  const cam = g3Cam, L = rp ? null : car.loop, hd = L ? Math.atan2(L.dx, L.dy) * 0.3 : chaseCam.h, k = 1 - Math.exp(-dt * 16), tx = L ? L.cx - L.s * L.r : chaseCam.x, ty = L ? L.cy : chaseCam.y; if (Math.hypot(tx - cam.x, ty - cam.y) > 300) { cam.x = tx; cam.y = ty; } cam.x += (tx - cam.x) * (L || cam.lp ? k : 1); cam.y += (ty - cam.y) * (L || cam.lp ? k : 1); if (L) cam.lp = 1; else if (cam.lp && Math.hypot(tx - cam.x, ty - cam.y) < 3) cam.lp = 0;
+  const air = (car.z || 0) * (["fly", "done"].includes(game.state) ? 1 : 0); cam.z += (air - cam.z) * Math.min(1, dt * 6); cam.sp += ((game.state === "fly" || rpLive() ? (rp ? Math.min(1, rp.sp || 0) : 1) * Math.min(1, Math.hypot(car.vx, car.vy) / 720) : 0) - cam.sp) * Math.min(1, dt * 3);
+  const wide = Math.min(1, cssW / cssH / 0.62); let Bk = 112 + cam.sp * 10, Hh = 68 + cam.z * 0.5 + cam.bz * 0.25, pi = 0.365 + Math.min(0.1, cam.z * 0.0009), f = (1.78 - cam.sp * 0.24) * (0.86 + 0.14 * wide); const sk = shake > 0.2 ? (Math.random() - 0.5) * shake * 0.5 : 0;
+  if (rp && cine) { // Kino: freie Kamera, das Auto sitzt an der gewünschten Stelle im Bild
+    cam.x = chaseCam.x; cam.y = chaseCam.y; cam.lp = 0; Bk = cine.B * 0.9; Hh = cine.H * 0.8 + cine.z * 0.6 + cine.up; f = cine.F * 2.35; pi = Math.atan2(Hh - cine.z - 5, Bk) - Math.atan((cine.C - 0.5) * 2 / f);
+  }
   const s = Math.sin(hd), c = Math.cos(hd), cp = Math.cos(pi), sp = Math.sin(pi), C = [cam.x - s * Bk + c * sk, cam.y - c * Bk - s * sk, Hh + sk * 0.5], Fw = [s * cp, c * cp, -sp]; { const b = cam.roll * 0.35, cb = Math.cos(b), sb = Math.sin(b), R = [c, -s, 0], U = [s * sp, c * sp, cp]; cam.R = R.map((v, i) => v * cb + U[i] * sb); cam.U = U.map((v, i) => v * cb - R[i] * sb); } // legt sich leicht in die Kurve
   const as = w / h, far = 1150, near = 12, V = new Float32Array([cam.R[0], cam.U[0], -Fw[0], 0, cam.R[1], cam.U[1], -Fw[1], 0, cam.R[2], cam.U[2], -Fw[2], 0, 0, 0, 0, 1]), Vt = m4(V, mT(-C[0], -C[1], -C[2])), Pj = new Float32Array([f / as, 0, 0, 0, 0, f, 0, 0, 0, 0, -(far * 1.6 + near) / (far * 1.6 - near), -1, 0, 0, -2 * far * 1.6 * near / (far * 1.6 - near), 0]), VP = m4(Pj, Vt);
   const IV = new Float32Array([cam.R[0] * as / f, cam.R[1] * as / f, cam.R[2] * as / f, 0, cam.U[0] / f, cam.U[1] / f, cam.U[2] / f, 0, 0, 0, 0, 0, Fw[0], Fw[1], Fw[2], 1]);
@@ -10728,6 +10803,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 85, i: "🎬", t: "Wiederholungen wie im Kino", d: "Die Kamera fliegt jetzt in einem Zug um dein Auto herum: vom Gummiband über die Sprünge bis ins Ziel. Auch der Highlight-Film im Grand Prix ist neu." },
   { v: 80, i: "🧹", t: "Aufgeräumtes Menü", d: "Die Versionsnummer bleibt jetzt brav unten in der Ecke und rutscht nicht mehr über die Knöpfe." },
   { v: 79, i: "🅿️", t: "Bremse beim Zielparken", d: "Beim Zielparken gibt es jetzt eine Bremse! Halte unterwegs den Knopf unten in der Mitte gedrückt und bleib genau im Ziel stehen. In der Luft bremst sie nicht." },
   { v: 78, i: "🚗", t: "Team-Fahrt", d: "Fahrt gemeinsam ans Ziel! Gründe mit Familie und Freunden ein Team. Alle eure Meter zählen zusammen, jede Woche gibt es ein neues Ziel. Schafft ihr es, bekommt jeder Münzen und Sticker-Packs. Auch Schüsse mit 🛟 Fahrhilfe helfen mit!" },
