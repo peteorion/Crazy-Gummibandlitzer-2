@@ -702,7 +702,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v81</p>
+          <p class="game-ver" id="gameVer">v82</p>
         </div>
       </div>
 
@@ -1523,7 +1523,7 @@ const isAdminName = n => String(n || "").trim().toLowerCase() === "admin";
   const ours = (st, k) => st === window.localStorage && typeof k === "string" && k.startsWith("gf-");
   S.setItem = function (k, v) {
     if (ours(this, k)) {
-      if (ADMIN.on && k !== "gf-opts") return;
+      if (ADMIN.on) return;
       // Der Name „Admin“ wird nie gespeichert: Nach dem Neustart steht wieder der alte Name da
       if (k === "gf-names") { try { const a = JSON.parse(v); if (Array.isArray(a) && isAdminName(a[0])) { const old = JSON.parse(get0.call(this, k) || "null"); a[0] = Array.isArray(old) && old[0] && !isAdminName(old[0]) ? old[0] : "Spieler 1"; v = JSON.stringify(a); } } catch {} }
     }
@@ -3066,6 +3066,8 @@ document.getElementById("menuSave").addEventListener("click", () => {
   document.getElementById("saveOut").value = exportCode();
   document.getElementById("saveIn").value = ""; saveMsg.textContent = ""; pendingImport = null;
   document.getElementById("saveLoad").textContent = "Code laden";
+  for (const id of ["saveCopy", "saveIn", "saveLoad"]) document.getElementById(id).disabled = ADMIN.on;
+  if (ADMIN.on) saveMsg.textContent = ADM_NOLOAD;
   showOv("ovSave"); document.getElementById("saveCopy").focus({ preventScroll: true });
 });
 document.getElementById("saveCopy").addEventListener("click", async () => {
@@ -3076,8 +3078,10 @@ document.getElementById("saveCopy").addEventListener("click", async () => {
   saveMsg.textContent = ok ? "Code kopiert. Jetzt auf dem anderen Gerät einfügen." : "Code ist markiert. Bitte selbst kopieren.";
 });
 let pendingImport = null;
+const ADM_NOLOAD = "Im Admin-Modus kann kein Spielstand geladen werden. Bitte erst den Admin-Modus beenden.";
 document.getElementById("saveIn").addEventListener("input", () => { pendingImport = null; document.getElementById("saveLoad").textContent = "Code laden"; });
 document.getElementById("saveLoad").addEventListener("click", () => {
+  if (ADMIN.on) { saveMsg.textContent = ADM_NOLOAD; return; }
   const btn = document.getElementById("saveLoad");
   if (pendingImport) {
     garage = pendingImport; pendingImport = null; btn.textContent = "Code laden";
@@ -7398,7 +7402,7 @@ function dvRender() {
   for (const x of frInbox().filter(y => y.t === "save")) {
     const row = frRow("📥 Spielstand von " + nickOf(x.fid), new Date(x.at).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " · ersetzt den Spielstand auf diesem Gerät", "new");
     const acts = frEl("div", "fr-acts");
-    acts.append(frSure("Übernehmen", () => { const ok = applySaveCode(x.s); frInboxSave(frInbox().filter(y => y.k !== x.k)); frBadge(); dvMsg(ok ? "Spielstand übernommen: " + garage.coins + " Münzen, " + garage.owned.length + " Autos." : "Der Spielstand war beschädigt."); dvRender(); }),
+    acts.append(frSure("Übernehmen", () => { if (ADMIN.on) { dvMsg(ADM_NOLOAD); return; } const ok = applySaveCode(x.s); frInboxSave(frInbox().filter(y => y.k !== x.k)); frBadge(); dvMsg(ok ? "Spielstand übernommen: " + garage.coins + " Münzen, " + garage.owned.length + " Autos." : "Der Spielstand war beschädigt."); dvRender(); }),
       frBtn("Verwerfen", "ghost", () => { frInboxSave(frInbox().filter(y => y.k !== x.k)); frBadge(); dvRender(); }));
     row.append(acts); ib.append(row);
   }
