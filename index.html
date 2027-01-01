@@ -446,6 +446,10 @@ html.noselect, html.noselect * { user-select: none !important; -webkit-user-sele
 .steerbtn svg { width: 38px; height: 38px; pointer-events: none; }
 .steerbtn.big { width: 118px; height: 118px; bottom: 18px; border-width: 4px; border-color: #fff; background: rgba(10,16,24,.72); }
 .steerbtn.big svg { width: 56px; height: 56px; }
+.steerbtn.b { left: 0; right: 0; margin: 0 auto; width: 92px; font: 800 14px var(--body); }
+/* Große Knöpfe zu dritt: auf schmalen Handys etwas kleiner, damit sie nebeneinander passen */
+.steerbtn.big.trio { width: min(118px, calc((100% - 44px) / 3)); height: auto; aspect-ratio: 1; }
+.steerbtn.b.on { background: #d8262b; color: #fff; }
 .opt-l { margin: 0 0 -6px; font-weight: 800; font-size: 14px; }
 .overlay { z-index: 1; }
 .hud-r { display: flex; gap: 8px; align-items: center; }
@@ -653,6 +657,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
       <button class="hornbtn" id="hudHorn" type="button" aria-label="Hupen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10H3z" fill="currentColor"/><path d="M15 9c1.5 1 1.5 5 0 6M18 7c3 2 3 8 0 10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Hupe</button>
       <button class="steerbtn l" id="stL" type="button" aria-label="Nach links lenken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 L6 12 L16 20 Z" fill="currentColor"/></svg></button>
       <button class="steerbtn r" id="stR" type="button" aria-label="Nach rechts lenken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 L18 12 L8 20 Z" fill="currentColor"/></svg></button>
+      <button class="steerbtn b" id="stB" type="button" aria-label="Bremsen" hidden>Bremse</button>
       <div class="edtop" id="edTop" hidden>
         <div class="grp"><button class="chip chipbtn" id="edDone" type="button">✓ Fertig</button><button class="chip chipbtn" id="edSet" type="button" aria-label="Name, Welt und Länge">⚙</button><button class="chip chipbtn" id="edUndo" type="button" aria-label="Rückgängig">↶</button></div>
         <button class="chip chipbtn" id="edTest" type="button">▶ Testfahrt</button>
@@ -697,7 +702,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v78</p>
+          <p class="game-ver" id="gameVer">v79</p>
         </div>
       </div>
 
@@ -1128,6 +1133,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <li>Irgendwo aufs Feld drücken, nach <b>unten</b> ziehen, loslassen.</li>
           <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
           <li>Zu schnell? Unter Optionen gibt es das Spieltempo „Gemütlich 🐢“ (Zeitlupe) und die 🛟 Fahrhilfe: Das Auto zieht dann von selbst zur Bahn zurück.</li>
+          <li>Beim Zielparken gibt es eine Bremse: den Knopf unten in der Mitte gedrückt halten (oder <kbd>↓</kbd>). In der Luft wirkt sie nicht.</li>
           <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
         </ul>
           <p class="ogrp">🛣️ Auf der Strecke</p>
@@ -2413,13 +2419,18 @@ function steerUpd(dt) {
   else steerCur = steerIn();
 }
 const steerNow = () => steerCur;
+// Bremse: nur beim Zielparken, gedrückt halten (Knopf oder Pfeil runter). Alle anderen Spielarten gehen auf Weite.
+const BRAKE = 600;
+let keyB = false, btnB = false;
+const brakeOn = () => game.mode === "park" && (keyB || btnB);
+function brakeSound() { const a = sfxA(); if (a) noiseHit(a, a.currentTime, 0.3, "bandpass", 1900, 3, 0.1); }
 
 function curPlayer() { return game.players[game.turn]; }
 function resetCar() {
   Object.assign(car, { x: ANCHOR.x, y: ANCHOR.y, vx: 0, vy: 0, ang: 0, spin: 0 }); LB.x = ANCHOR.x; LB.y = ANCHOR.y; otFate = new Map(); otWarned = false; tt.t = 0; tt.started = false; tt.shots = 0;
   pull = { x: 0, y: 0 }; trail = []; cones = new Map(); camY = 0; maxY = ANCHOR.y; simTime = 0; picked = new Set(); pops = []; insideObs = new Set(); usedFx = new Set(); coinsGot = new Set(); shotCoins = 0;
   car.z = 0; car.vz = 0; car.lz = 0; car.loop = null;
-  keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0; fhUsed = false;
+  keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0; keyB = btnB = false; fhUsed = false;
   chaseCam.x = ANCHOR.x; chaseCam.y = ANCHOR.y - CH_AIM; chaseCam.h = 0; resetExtras();
 }
 function startTurn() {
@@ -2721,12 +2732,13 @@ cv.addEventListener("pointermove", e => {
 const endDrag = e => { if (e.pointerId === steerPtrId) { steerPtrId = null; ptrSteer = 0; return; } if (!dragging) return; dragging = false; tryLaunch(); };
 cv.addEventListener("pointerup", endDrag);
 cv.addEventListener("pointercancel", () => { dragging = false; pull = { x: 0, y: 0 }; steerPtrId = null; ptrSteer = 0; });
-window.addEventListener("keyup", e => { if (e.key === "ArrowLeft") keyL = false; if (e.key === "ArrowRight") keyR = false; });
-window.addEventListener("blur", () => { keyL = keyR = false; ptrSteer = 0; });
+window.addEventListener("keyup", e => { if (e.key === "ArrowLeft") keyL = false; if (e.key === "ArrowRight") keyR = false; if (e.key === "ArrowDown") keyB = false; });
+window.addEventListener("blur", () => { keyL = keyR = keyB = false; ptrSteer = 0; });
 cv.addEventListener("keydown", e => {
   if (game.state === "fly") {
     if (e.key === "ArrowLeft") { keyL = true; e.preventDefault(); }
     if (e.key === "ArrowRight") { keyR = true; e.preventDefault(); }
+    if (e.key === "ArrowDown" && game.mode === "park") { if (!e.repeat) { keyB = true; brakeSound(); } e.preventDefault(); }
     return;
   }
   if (game.state !== "aim") return;
@@ -2797,7 +2809,7 @@ function step(dt) {
   inPuddle = slow > 0;
   if (fhOn()) slow *= 0.7;
   const cm = statsOf(curPlayer());
-  const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul()) + 0.00007 * v * v;
+  const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul()) + 0.00007 * v * v + (!air && brakeOn() ? BRAKE : 0);
   if (v > 0) { const nv = Math.max(0, v - dec * dt), k = nv / v; car.vx *= k; car.vy *= k; }
   // Lenken: Geschwindigkeit drehen, leichter Reibungsverlust beim Einschlagen
   steerUpd(dt); const st = steerNow();
@@ -2881,7 +2893,7 @@ function step(dt) {
   if (game.mode === "time" && distM() >= game.ttTarget) { ttFinish(); return; }
   // Kein festes Zeitlimit: Schluss, wenn das Auto steht oder seit 4 s nicht mehr vorankommt
   if (car.y > progY + 20) { progY = car.y; progT = simTime; }
-  if ((sp < 4 && !car.hold) || simTime - progT > (hillProf(course) ? 7 : 4)) { car.vx = car.vy = 0; if (game.mode === "time") ttRelaunch(); else finishShot(); }
+  if ((sp < 4 && (!car.hold || brakeOn())) || simTime - progT > (hillProf(course) ? 7 : 4)) { car.vx = car.vy = 0; if (game.mode === "time") ttRelaunch(); else finishShot(); }
 }
 
 // Fahrhilfe: Auto zieht sanft zur Bahn (bewusst schwach: ohne Lenken ~75 % eines perfekten Fahrers)
@@ -2998,7 +3010,7 @@ function askMenu() {
   if (["menu", "setup", "final"].includes(game.state)) { goMenu(); return; }
   if (game.state === "paused") return;
   paused = { state: game.state, ov: visibleOv() };
-  dragging = false; keyL = keyR = false; ptrSteer = 0;
+  dragging = false; keyL = keyR = keyB = false; ptrSteer = 0;
   game.state = "paused"; showOv("ovConfirm"); document.getElementById("confirmStay").focus({ preventScroll: true });
 }
 document.getElementById("hudMenu").addEventListener("click", askMenu);
@@ -3792,22 +3804,25 @@ function drawSteerHint() {
 }
 
 // ---------- Lenkknöpfe ----------
-const stL = document.getElementById("stL"), stR = document.getElementById("stR");
-let btnsShown = false;
+const stL = document.getElementById("stL"), stR = document.getElementById("stR"), stB = document.getElementById("stB");
+let btnsShown = false, brakeShown = false;
 function syncSteerBtns() {
   const want = opts.steer === "buttons" && game.state === "fly";
-  const big = fhOn(); if (stL.classList.contains("big") !== big) { stL.classList.toggle("big", big); stR.classList.toggle("big", big); }
+  const big = fhOn(); if (stL.classList.contains("big") !== big) { stL.classList.toggle("big", big); stR.classList.toggle("big", big); stB.classList.toggle("big", big); }
+  // Die Bremse erscheint bei jeder Lenkart
+  const wantB = game.mode === "park" && game.state === "fly";
+  if (wantB !== brakeShown) { brakeShown = wantB; stB.hidden = !wantB; for (const b of [stL, stR, stB]) b.classList.toggle("trio", wantB); if (!wantB) { btnB = false; stB.classList.remove("on"); } }
   if (want !== btnsShown) { btnsShown = want; stL.hidden = stR.hidden = !want; if (!want) { btnL = btnR = false; stL.classList.remove("on"); stR.classList.remove("on"); } }
 }
-for (const [b, side] of [[stL, "L"], [stR, "R"]]) {
-  const set = on => { if (side === "L") btnL = on; else btnR = on; b.classList.toggle("on", on); };
+for (const [b, side] of [[stL, "L"], [stR, "R"], [stB, "B"]]) {
+  const set = on => { if (side === "L") btnL = on; else if (side === "R") btnR = on; else { if (on && !btnB) brakeSound(); btnB = on; } b.classList.toggle("on", on); };
   b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} set(true); if (fhOn() && navigator.vibrate) try { navigator.vibrate(15); } catch {} });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => set(false));
 }
 // Langes Drücken darf kein Handy-Menü öffnen (Kopieren, Lupe, Textauswahl). iOS startet das über
 // touchstart, pointerdown + preventDefault reicht dort nicht. Nur Spielfläche und Lenkknöpfe:
 // alle anderen Knöpfe brauchen ihren click, Textfelder ihr Einfügen-Menü.
-for (const el of [cv, stL, stR]) el.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+for (const el of [cv, stL, stR, stB]) el.addEventListener("touchstart", e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 const isTextField = t => !!(t && t.closest && t.closest("input, textarea, select"));
 document.addEventListener("contextmenu", e => { if (game.state === "fly" || (stage.contains(e.target) && !isTextField(e.target))) e.preventDefault(); });
 // Während der Fahrt ist auf der ganzen Seite nichts markierbar, auch nicht neben dem Spielfeld
@@ -4046,7 +4061,7 @@ function setGameMode(m) {
   document.getElementById("gmTime").setAttribute("aria-pressed", String(m === "time"));
   document.getElementById("ttWrap").hidden = m !== "time";
   document.getElementById("setupNote").textContent = m === "park"
-    ? "Zielparken: Halte möglichst genau im Ziel an. Ein Volltreffer gibt 100 Punkte, je Meter daneben 8 weniger. Zählt nicht für die Highscores."
+    ? "Zielparken: Halte möglichst genau im Ziel an. Mit dem Knopf „Bremse“ wirst du schnell langsamer. Ein Volltreffer gibt 100 Punkte, je Meter daneben 8 weniger. Zählt nicht für die Highscores."
     : m === "time" ? "Zeitfahren: Erreiche das Ziel so schnell wie möglich. Bleibt das Auto stehen, ziehst du dort sofort wieder an – die Uhr läuft weiter. Die kürzeste Gesamtzeit gewinnt. Aufgaben für Sterne zählen hier nicht."
     : "Beide fahren pro Runde dieselbe Strecke. Am Ende zählt die Summe aller Schüsse.";
   try { localStorage.setItem("gf-gmode", m); } catch {}
@@ -9842,6 +9857,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 79, i: "🅿️", t: "Bremse beim Zielparken", d: "Beim Zielparken gibt es jetzt eine Bremse! Halte unterwegs den Knopf unten in der Mitte gedrückt und bleib genau im Ziel stehen. In der Luft bremst sie nicht." },
   { v: 78, i: "🚗", t: "Team-Fahrt", d: "Fahrt gemeinsam ans Ziel! Gründe mit Familie und Freunden ein Team. Alle eure Meter zählen zusammen, jede Woche gibt es ein neues Ziel. Schafft ihr es, bekommt jeder Münzen und Sticker-Packs. Auch Schüsse mit 🛟 Fahrhilfe helfen mit!" },
   { v: 78, i: "👆", t: "Ungestört lenken", d: "Wenn du die Lenkknöpfe lange drückst, geht kein Handy-Menü mehr auf." },
   { v: 77, i: "🎭", t: "Zuckerfasching mit Bonbonflitzer", d: "Am 1. Februar startet die nächste Saison! Alle fahren den neuen Bonbonflitzer durchs Süßigkeitenland. Achtung: Kaugummi klebt an den Rädern und macht dich langsam. Spring ihn ab, dann gibt es einen Zuckerschub! Wer an 3 Spieltagen mitfährt, darf den Bonbonflitzer behalten." },
