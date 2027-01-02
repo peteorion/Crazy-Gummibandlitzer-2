@@ -1,6 +1,6 @@
 // Offline-Speicher: Spiel einmal laden, danach läuft es auch ohne Internet.
 // Neue Versionen werden im Hintergrund geholt. Die Seite fragt nach der Version und lädt sich im Menü selbst neu (tools/update.js).
-const BUILD = "v110-fdc55c1516", CACHE = "gummiflitzer-" + BUILD;
+const BUILD = "v111-40604a8d49", CACHE = "gummiflitzer-" + BUILD;
 const FILES = ["./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil((async () => {
   const fresh = u => new Request(u, { cache: "no-cache" });

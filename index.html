@@ -372,6 +372,15 @@ td.sum { font-weight: 800; }
 .tm-road .tm-b { right: 4px; top: 8px; }
 .tm-road .tm-h { left: 50%; top: 14px; font-size: 17px; transform: translateX(-50%); color: #1f6b30; font-weight: 800; }
 .tm-road .tm-car { top: 27px; font-size: 26px; transform: translateX(-50%) scaleX(-1); transition: left .6s; }
+.tm-st { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tm-st li { display: grid; grid-template-columns: 24px 54px minmax(0, 1fr) auto; gap: 6px; align-items: center; padding: 5px 8px; border-radius: 9px; border: 1px solid var(--line); font-size: 13.5px; text-align: left; }
+.tm-st b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tm-se { font-size: 18px; line-height: 1; }
+.tm-sn { min-width: 0; overflow-wrap: anywhere; }
+.tm-sp { font-weight: 700; white-space: nowrap; }
+.tm-st li.next { border: 2px solid #2f9e44; background: var(--panel); }
+.tm-st li.ready { border: 2px solid #f4c430; background: color-mix(in srgb, #f4c430 22%, var(--panel)); }
+.tm-st li.got { color: #2f9e44; background: color-mix(in srgb, #b2e8a8 30%, var(--panel)); }
 .tm-big { font-size: 15px; } .tm-big b { font-size: 24px; color: #2f9e44; }
 .sz-rank li.tm-m { grid-template-columns: minmax(0, 1fr) auto; }
 .tm-m .sz-nm small { color: #2f9e44; }
@@ -930,7 +939,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v110</p>
+          <p class="game-ver" id="gameVer">v111</p>
         </div>
       </div>
 
@@ -2060,18 +2069,19 @@ function normExtras(g, out) {
   const tc = arr(g && g.tc, v => typeof v === "string" && /^[0-9a-z]{8,24}$/.test(v)).slice(0, 40);
   const szc = {}; for (const [k, v] of Object.entries(obj(g && g.szc))) if (/^20\d\d-\d\d$/.test(k) && Array.isArray(v)) szc[k] = [Math.max(0, Math.min(20, Math.floor(Number(v[0]) || 0))), v[1] ? 1 : 0];
   const szt = typeof (g && g.szt) === "string" && /^20\d\d-\d\d:[a-z]{2,10}$/.test(g.szt) ? g.szt : "";
-  const tmc = {}; for (const k of Object.keys(obj(g && g.tmc)).filter(k => /^20\d\d-\d\d-\d\d$/.test(k) && Array.isArray(g.tmc[k])).sort().slice(-12)) tmc[k] = [g.tmc[k][0] ? 1 : 0, g.tmc[k][1] ? 1 : 0];
+  const tmc = {}; /* je Woche [halber Weg, Ziel, Zahl der abgeholten Stationen] */ for (const k of Object.keys(obj(g && g.tmc)).filter(k => /^20\d\d-\d\d-\d\d$/.test(k) && Array.isArray(g.tmc[k])).sort().slice(-12)) tmc[k] = [g.tmc[k][0] ? 1 : 0, g.tmc[k][1] ? 1 : 0, Math.max(0, Math.min(50, Math.floor(Number(g.tmc[k][2]) || 0)))];
   return Object.assign(out, { tc, tmc, szc, szt, stars, paint, stk, cols, stks, horns, horn, inv, pk, kd, parts, daily, echt, alb, cups, sc, sp });
 }
 function pkMerge(a, b) { const o = Object.assign({}, a); for (const [k, v] of Object.entries(b || {})) o[k] = Math.max(o[k] || 0, v); return o; }
 function kdMerge(a, b) { return a.d === b.d ? { d: a.d, n: Math.max(a.n, b.n) } : a.d > b.d ? a : b; }
+function tmcMerge(a, b) { const o = {}; for (const x of [a || {}, b || {}]) for (const [k, v] of Object.entries(x)) o[k] = [0, 1, 2].map(i => Math.max((o[k] || [])[i] || 0, v[i] || 0)); return o; }
 function szcMerge(a, b) { const o = {}; for (const x of [a || {}, b || {}]) for (const [k, v] of Object.entries(x)) { const c = o[k] || [0, 0]; o[k] = [Math.max(c[0], v[0] || 0), Math.max(c[1], v[1] || 0)]; } return o; }
 function mergeGarage(remote, local) {
   const up = {};
   for (const c of ALL_CARS) { const a = remote.up[c.id], b = local.up[c.id]; if (a || b) up[c.id] = [0, 1, 2, 3].map(i => Math.max(a ? a[i] : 0, b ? b[i] : 0)); }
   const stars = Object.assign({}, local.stars); for (const [k, v] of Object.entries(remote.stars)) stars[k] = (stars[k] || 0) | v;
   const u = (a, b) => [...new Set([...a, ...b])];
-  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), pk: pkMerge(remote.pk, local.pk), kd: kdMerge(remote.kd, local.kd), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), szc: szcMerge(remote.szc, local.szc), tmc: szcMerge(remote.tmc, local.tmc), szt: remote.szt || local.szt || "", daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
+  return normGarage(Object.assign({}, local, remote, { v: GARAGE_V, coins: remote.coins, owned: u(remote.owned, local.owned), up, worlds: u(remote.worlds, local.worlds), levels: u(remote.levels, local.levels), stars, cups: cupMerge(remote.cups, local.cups), sc: scMerge(remote.sc, local.sc), cols: u(remote.cols, local.cols), stks: u(remote.stks, local.stks), horns: u(remote.horns, local.horns), paint: Object.assign({}, local.paint, remote.paint), stk: Object.assign({}, local.stk, remote.stk), inv: u(remote.inv, local.inv), pk: pkMerge(remote.pk, local.pk), kd: kdMerge(remote.kd, local.kd), parts: Object.assign({}, local.parts, remote.parts), echt: (remote.echt.t || 0) >= (local.echt.t || 0) ? remote.echt : local.echt, alb: mergeAlb(remote.alb, local.alb), sp: Math.max(remote.sp || 0, local.sp || 0), tc: u(remote.tc || [], local.tc || []).slice(0, 40), szc: szcMerge(remote.szc, local.szc), tmc: tmcMerge(remote.tmc, local.tmc), szt: remote.szt || local.szt || "", daily: (remote.daily.last || "") >= (local.daily.last || "") ? remote.daily : local.daily }));
 }
 
 
@@ -12673,6 +12683,14 @@ setTimeout(() => szSync(true), 1500);
 // Ziele: [Emoji, Ziel, km]. Nur hinten erweitern, gleiche Länge und km wie TM_KM im Server.
 const TM_Z = [["🍦", "zum Eisladen", 5], ["🏊", "zum Badesee", 10], ["🐧", "zum Nordpol", 20], ["🦖", "zur Dino-Insel", 30], ["🏰", "zur Ritterburg", 45], ["🌋", "zum Vulkan", 60], ["🐙", "zur Tiefsee", 80], ["🍭", "zum Bonbonland", 100], ["🐉", "zum Drachenberg", 130], ["🌙", "zum Mond", 160], ["👽", "zum Mars", 200], ["🪐", "zum Saturn", 250], ["🌈", "zum Ende des Regenbogens", 320], ["🌌", "zur Milchstraße", 400], ["✨", "zur Sternenstadt", 500]];
 const TM_NL = [TN_E, TN_B, TN_C], TM_MAXP = 8, TM_TOPN = 10, TM_HALF = 200;
+// Stationen der Wochenfahrt, seit Montag, 4.1.2027 für alle Teams gleich: [Ziel in TM_Z, Münzen, Packs]. Gespeichert wird nur die Anzahl, also nur hinten erweitern.
+const TM_ST = [[0, 300, 0], [1, 0, 1], [2, 500, 0], [3, 0, 1], [5, 0, 1], [7, 700, 0], [9, 1000, 1], [10, 300, 0], [11, 300, 0], [12, 400, 0], [13, 500, 0], [14, 1000, 0]];
+const TM_NEU = "2027-01-04", TM_MOND = 7;   // ab dieser Woche gilt TM_ST, bis zum Mond sind es 7 Stationen
+function tmNeu(w) { return w >= TM_NEU; }
+function tmStM(i) { return TM_Z[TM_ST[i][0]][2] * 1000; }
+function tmReach(sum) { return TM_ST.filter((_, i) => sum >= tmStM(i)).length; }   // so viele Stationen sind geschafft
+function tmGot(w) { const c = tmClaimed(w); return Math.max(c[2] || 0, c[1] ? TM_MOND : 0); }   // c[1]: in einer älteren Fassung schon das ganze Ziel abgeholt
+function tmPrize(c, p) { return [c ? c.toLocaleString("de-DE") + " 🪙" : "", p ? p + " 🎁" : ""].filter(Boolean).join(" + "); }
 const tm = { v: null, at: 0, busy: null, err: "", skew: 0, timer: null, sel: { nm: null, fr: [] }, add: false, toasted: {} };
 function tmCoins(l) { return 500 + 100 * l; }
 function tmPacks(l) { const km = tmZ(l)[2]; return km >= 160 ? 4 : km >= 60 ? 3 : 2; }   // weitere Ziele lohnen sich mehr als jede Woche ein neues Team
@@ -12686,14 +12704,18 @@ function tmClaimed(w) { const c = (garage.tmc || {})[w]; return Array.isArray(c)
 // Was gibt es noch abzuholen? x = laufende Woche oder vorige Woche
 function tmReward(x) {
   if (!x || !(x.my > 0)) return null;
+  if (tmNeu(x.w)) {
+    const a = tmGot(x.w), n = tmReach(x.sum), L = TM_ST.slice(a, n); if (!L.length) return null;
+    return { f: L.some(s => s[2]), coins: L.reduce((q, s) => q + s[1], 0), packs: L.reduce((q, s) => q + s[2], 0), set: [n >= TM_MOND ? 1 : 0, n >= TM_MOND ? 1 : 0, n] };
+  }
   const c = tmClaimed(x.w), h = x.sum >= x.goal / 2 && !c[0], f = x.sum >= x.goal && !c[1];
-  return h || f ? { h, f, coins: (h ? TM_HALF : 0) + (f ? tmCoins(x.l) : 0), packs: f ? tmPacks(x.l) : 0 } : null;
+  return h || f ? { h, f, coins: (h ? TM_HALF : 0) + (f ? tmCoins(x.l) : 0), packs: f ? tmPacks(x.l) : 0, set: [h ? 1 : c[0], f ? 1 : c[1], 0] } : null;
 }
 function tmClaim(x) {
   const R = tmReward(x); if (!R) return;
-  const c = tmClaimed(x.w); garage.tmc = Object.assign({}, garage.tmc, { [x.w]: [R.h ? 1 : c[0], R.f ? 1 : c[1]] });
+  garage.tmc = Object.assign({}, garage.tmc, { [x.w]: R.set });
   szGive(R.coins, R.packs); saveGarage(); updateCoinUI(); if (R.f) fanfare(); else kaching();
-  toast("🎁 +" + R.coins + " Münzen" + (R.packs ? " und " + R.packs + " Sticker-Packs" : "") + "!"); tmMenu(); tmRender();
+  toast("🎁 +" + [R.coins ? R.coins + " Münzen" : "", R.packs ? R.packs + (R.packs === 1 ? " Sticker-Pack" : " Sticker-Packs") : ""].filter(Boolean).join(" und ") + "!"); tmMenu(); tmRender();
 }
 // Schuss schon auf diesem Gerät dazuzählen, bis der Server geantwortet hat. Liefert die neuen Meter.
 function tmApply(d) {
@@ -12703,7 +12725,9 @@ function tmApply(d) {
   let g = d; if (t.td.length >= TM_TOPN) { const mn = Math.min(...t.td); g = Math.max(0, d - mn); if (g > 0) t.td.splice(t.td.indexOf(mn), 1); }
   if (!(g > 0)) return 0;
   const was = t.sum; t.td.push(d); t.sum += g; t.my += g; const me = t.mem.find(m => m.id === t.me); if (me) { me.s += g; me.td += g; }
-  if (was < t.goal && t.sum >= t.goal) setTimeout(() => toast("🎉 Geschafft! Euer Team ist " + tmZ(t.l)[1] + " gefahren!"), 900);
+  const n = tmReach(t.sum);
+  if (tmNeu(t.w)) { if (n > tmReach(was)) setTimeout(() => toast("🎉 Geschafft! Euer Team ist " + TM_Z[TM_ST[n - 1][0]][1] + " gefahren!"), 900); }
+  else if (was < t.goal && t.sum >= t.goal) setTimeout(() => toast("🎉 Geschafft! Euer Team ist " + tmZ(t.l)[1] + " gefahren!"), 900);
   return g;
 }
 function tmShot(d, ex) {
@@ -12742,11 +12766,12 @@ function tmMenu() {
   let ic = "🚗", top, sub, hot = false;
   if (t && (tmReward(t.prev) || tmReward(t))) { ic = "🎁"; top = "Team-Belohnung abholen!"; sub = tmName(t.nm); hot = true; }
   else if (v.inv.length) { ic = "📨"; top = nickOf(v.inv[0].fr) + " lädt dich ins Team ein!"; sub = tmName(v.inv[0].nm); hot = true; }
-  else if (t) { const z = tmZ(t.l); ic = z[0]; top = old ? "Team-Fahrt: neues Wochenziel!" : t.sum >= t.goal ? "Team-Fahrt: Ziel erreicht! 🎉" : "Zusammen bis " + z[1]; sub = old ? tmName(t.nm) : tmKm(t.sum) + " von " + tmKm(t.goal) + " km"; }
+  else if (t && tmNeu(t.w) && !old) { const S = tmNext(t); ic = S.z[0]; top = S.end ? "Team-Fahrt: alles geschafft! 🎉" : "Zusammen bis " + S.z[1]; sub = tmKm(t.sum) + " von " + tmKm(S.to) + " km"; }
+  else if (t) { const z = tmZ(t.l); ic = z[0]; top = old ? "Team-Fahrt: neue Woche!" : t.sum >= t.goal ? "Team-Fahrt: Ziel erreicht! 🎉" : "Zusammen bis " + z[1]; sub = old ? tmName(t.nm) : tmKm(t.sum) + " von " + tmKm(t.goal) + " km"; }
   else { top = "Team-Fahrt"; sub = "Mit Freunden gemeinsam ans Ziel!"; }
   el.textContent = "";
   const x = frEl("span"); x.append(frEl("b", null, top), frEl("small", null, sub));
-  if (t && !hot && !old) { const b = frEl("span", "tm-mini"), i = frEl("i"); i.style.width = Math.min(100, t.sum / t.goal * 100) + "%"; b.append(i); x.append(b); }
+  if (t && !hot && !old) { const b = frEl("span", "tm-mini"), i = frEl("i"); i.style.width = Math.min(100, tmNeu(t.w) ? tmNext(t).p * 100 : t.sum / t.goal * 100) + "%"; b.append(i); x.append(b); }
   el.append(frEl("span", "tb-i", ic), x, frEl("span", "tb-go", "›")); el.classList.toggle("hot", hot); el.hidden = false;
 }
 function tmOpen() {
@@ -12758,6 +12783,36 @@ async function tmDo(a, x) {
   const r = await szCall(a, x); if (r.err) { toast(r.err === "off" ? "Keine Verbindung zum Server." : r.err); return false; }
   tmSet(r); tmMenu(); tmRender(); return true;
 }
+// Nächste Station: von (Meter), bis (Meter), Anteil dazwischen
+function tmNext(t) {
+  const n = tmReach(t.sum), i = Math.min(n, TM_ST.length - 1), from = i ? tmStM(i - 1) : 0, to = tmStM(i);
+  return { n, z: TM_Z[TM_ST[i][0]], a: i ? TM_Z[TM_ST[i - 1][0]][0] : "🏠", from, to, p: Math.max(0, Math.min(1, (t.sum - from) / (to - from))), end: n >= TM_ST.length };
+}
+function tmRoadNeu(t) {
+  const S = tmNext(t), r = frEl("div", "tm-road"), fill = frEl("i"), car = frEl("span", "tm-car", "🚗");
+  r.setAttribute("role", "img"); r.setAttribute("aria-label", tmKm(t.sum) + " von " + tmKm(S.to) + " Kilometern bis " + S.z[1]);
+  fill.style.width = S.p * 100 + "%"; car.style.left = 9 + S.p * 74 + "%";
+  r.append(fill, frEl("span", "tm-a", S.a), frEl("span", "tm-b", S.z[0]), car); return r;
+}
+// Diese Woche mit Stationen
+function tmWeekNeu(body, t) {
+  const S = tmNext(t), R = tmReward(t), got = tmGot(t.w), box = frEl("div", "sz-day tm-box"), left = t.end - tmNow(), days = Math.floor(left / 864e5);
+  box.append(frEl("p", "sz-dh", S.end ? "🎉 Ihr habt alle Stationen geschafft!" : "Nächste Station: " + tmStName(S.z)), tmRoadNeu(t));
+  const big = frEl("p", "tm-big"); big.append(frEl("b", null, tmKm(t.sum) + " km"), frEl("span", null, S.end ? " geschafft" : " geschafft, noch " + tmKm(Math.ceil((S.to - t.sum) / 100) * 100) + " km")); box.append(big);
+  if (R) box.append(frBtn("🎁 Belohnung abholen", "btn", () => tmClaim(t)));
+  else if (!S.end) box.append(frBtn("▶ Meter sammeln", "btn", () => { clearInterval(tm.timer); document.getElementById("menuNew").click(); }));
+  const ul = frEl("ul", "tm-st");
+  for (let i = 0; i < (S.n >= TM_MOND ? TM_ST.length : TM_MOND); i++) {
+    const s = TM_ST[i], z = TM_Z[s[0]], li = frEl("li", i < got ? "got" : i < S.n ? "ready" : i === S.n ? "next" : "");
+    li.append(frEl("span", "tm-se", z[0]), frEl("b", null, z[2] + " km"), frEl("span", "tm-sn", tmStName(z)), frEl("span", "tm-sp", (i < got ? "✓ " : "") + tmPrize(s[1], s[2]))); ul.append(li);
+  }
+  box.append(ul);
+  if (S.n < TM_MOND) box.append(frEl("p", "note", "Jede Station ist ein Erfolg! Hinter dem Mond geht die Fahrt sogar noch weiter."));
+  box.append(frEl("p", "note", left <= 0 ? "Eine neue Woche beginnt …" : "Ihr habt noch " + (days >= 2 ? days + " Tage" : toLeft(left).replace(/\.$/, "")) + ". Am Montag startet ihr wieder zu Hause."));
+  if (!(t.my > 0)) box.append(frEl("p", "note", "Belohnungen bekommt jeder, der in dieser Woche mindestens einen Schuss beisteuert."));
+  body.append(box);
+}
+function tmStName(z) { return z[1].replace(/^\S+ /, ""); }
 function tmRoad(x) {
   const r = frEl("div", "tm-road"), p = Math.min(1, x.sum / x.goal), z = tmZ(x.l);
   r.setAttribute("role", "img"); r.setAttribute("aria-label", tmKm(x.sum) + " von " + tmKm(x.goal) + " Kilometern geschafft");
@@ -12793,21 +12848,23 @@ function tmRender() {
   const pr = t.prev, PR = tmReward(pr);
   if (PR) {
     const box = frEl("div", "sz-end"), z = tmZ(pr.l);
-    box.append(frEl("p", "sz-dh", pr.sum >= pr.goal ? z[0] + " Letzte Woche geschafft!" : "👏 Letzte Woche: mehr als der halbe Weg!"), frEl("p", null, pr.sum >= pr.goal ? "Zusammen seid ihr " + tmKm(pr.sum) + " km gefahren. Bis " + z[1] + " waren es " + tmKm(pr.goal) + " km." : "Zusammen seid ihr " + tmKm(pr.sum) + " von " + tmKm(pr.goal) + " km bis " + z[1] + " gefahren."));
+    if (tmNeu(pr.w)) { const y = TM_Z[TM_ST[tmReach(pr.sum) - 1][0]]; box.append(frEl("p", "sz-dh", y[0] + " Letzte Woche seid ihr bis " + y[1] + " gefahren!"), frEl("p", null, "Zusammen waren es " + tmKm(pr.sum) + " km.")); }
+    else box.append(frEl("p", "sz-dh", pr.sum >= pr.goal ? z[0] + " Letzte Woche geschafft!" : "👏 Letzte Woche: mehr als der halbe Weg!"), frEl("p", null, pr.sum >= pr.goal ? "Zusammen seid ihr " + tmKm(pr.sum) + " km gefahren. Bis " + z[1] + " waren es " + tmKm(pr.goal) + " km." : "Zusammen seid ihr " + tmKm(pr.sum) + " von " + tmKm(pr.goal) + " km bis " + z[1] + " gefahren."));
     box.append(frBtn("🎁 Belohnung abholen", "btn", () => tmClaim(pr))); body.append(box);
   }
   // Diese Woche
+  if (tmNeu(t.w)) tmWeekNeu(body, t); else {   // Wochenziel nach alter Regel, nur noch bis Sonntag, 3.1.2027
   const z = tmZ(t.l), box = frEl("div", "sz-day tm-box"), done = t.sum >= t.goal, R = tmReward(t);
   box.append(frEl("p", "sz-dh", done ? "🎉 Ihr seid " + z[1] + " gefahren!" : "Zusammen " + tmKm(t.goal) + " km bis " + z[1]), tmRoad(t));
   const big = frEl("p", "tm-big"); big.append(frEl("b", null, tmKm(t.sum) + " km"), frEl("span", null, done ? " geschafft" : " geschafft, noch " + tmKm(Math.ceil((t.goal - t.sum) / 100) * 100) + " km")); box.append(big);
   const left = t.end - tmNow(), days = Math.floor(left / 864e5);
-  box.append(frEl("p", "note", left <= 0 ? "Eine neue Woche beginnt …" : (done ? "Nächste Woche wartet ein weiteres Ziel. Es startet in " : "Ihr habt noch ") + (days >= 2 ? days + (done ? " Tagen." : " Tage.") : toLeft(left).replace(/\.$/, "") + ".")));
+  box.append(frEl("p", "note", left <= 0 ? "Eine neue Woche beginnt …" : (done ? "Die neue Fahrt startet in " : "Ihr habt noch ") + (days >= 2 ? days + (done ? " Tagen." : " Tage.") : toLeft(left).replace(/\.$/, "") + ".")));
   if (R) box.append(frBtn("🎁 Belohnung abholen", "btn", () => tmClaim(t)));
   else if (!done) box.append(frBtn("▶ Meter sammeln", "btn", () => { clearInterval(tm.timer); document.getElementById("menuNew").click(); }));
   const c = tmClaimed(t.w), ms = frEl("div", "sz-ms");
   ms.append(frEl("span", c[0] ? "got" : t.sum >= t.goal / 2 ? "ready" : "", (c[0] ? "✓ " : "") + "Halber Weg: " + TM_HALF + " 🪙"), frEl("span", c[1] ? "got" : done ? "ready" : "", (c[1] ? "✓ " : "") + "Ziel: " + tmCoins(t.l) + " 🪙 + " + tmPacks(t.l) + " 🎁")); box.append(ms);
   if (!(t.my > 0)) box.append(frEl("p", "note", "Belohnungen bekommt jeder, der in dieser Woche mindestens einen Schuss beisteuert."));
-  body.append(box);
+  body.append(box); }
   // Mitglieder: bewusst ohne Plätze, alle helfen zusammen
   body.append(frEl("h3", "gp-h", "👫 Unser Team"));
   const ul = frEl("ul", "sz-rank");
@@ -12830,12 +12887,12 @@ function tmRender() {
 }
 function tmHelp(body) {
   const d = frEl("details", "more"), ul = frEl("ul", "help"); d.append(frEl("summary", null, "❓ So geht die Team-Fahrt"));
-  for (const x of ["Alle Meter aus „Weit fahren“ zählen zusammen: im Spiel, auf der Tagesstrecke, im Grand Prix, im Turnier, in der Saison und im Online-Rennen.", "Jeder hilft mit! Schüsse mit 🛟 Fahrhilfe zählen ganz normal.", "Pro Tag zählen von jedem die " + TM_TOPN + " weitesten Schüsse.", "Jeden Montag gibt es ein neues Ziel. Habt ihr es geschafft, wird das nächste weiter. Sonst wird es etwas kürzer.", "Je weiter das Ziel, desto mehr Sticker-Packs: 2 bis 45 km, 3 ab 60 km und 4 ab 160 km.", "Eigene Strecken, Zielparken und Zeitfahren zählen nicht."]) ul.append(frEl("li", null, x));
+  for (const x of ["Alle Meter aus „Weit fahren“ zählen zusammen: im Spiel, auf der Tagesstrecke, im Grand Prix, im Turnier, in der Saison und im Online-Rennen.", "Jeder hilft mit! Schüsse mit 🛟 Fahrhilfe zählen ganz normal.", "Pro Tag zählen von jedem die " + TM_TOPN + " weitesten Schüsse.", ...(tmTeam() && !tmNeu(tmTeam().w) ? ["Ab Montag, 4. Januar, gibt es unterwegs viele Stationen vom Eisladen bis zum Mond. An jeder wartet eine Belohnung."] : ["Unterwegs gibt es Stationen vom Eisladen bis zum Mond. An jeder wartet eine Belohnung für alle, die mitgefahren sind.", "Wer weiter als zum Mond kommt, sammelt dort noch mehr Münzen.", "Jeden Montag geht es für alle Teams wieder zu Hause los."]), "Eigene Strecken, Zielparken und Zeitfahren zählen nicht."]) ul.append(frEl("li", null, x));
   d.append(ul); body.append(d);
 }
 function tmRenderNew(body) {
   const S = tm.sel, rnd = () => TM_NL.map(l => Math.floor(Math.random() * l.length)); if (!S.nm) S.nm = rnd();
-  body.append(frEl("p", "note", "Fahrt zusammen zu einem Ziel! Alle Meter von euch zählen gemeinsam, jede Woche neu. Schafft ihr es, bekommt jeder eine Belohnung."));
+  body.append(frEl("p", "note", "Fahrt zusammen los! Alle Meter von euch zählen gemeinsam, jede Woche neu. Für jedes Ziel, das ihr erreicht, bekommt jeder eine Belohnung."));
   body.append(frEl("p", "opt-l", "Name eures Teams"));
   const nb = frEl("div", "to-nm"), pv = frEl("p", "to-nm-pv", tmName(S.nm)), se = frEl("div", "to-nm-sel tm-sel");
   TM_NL.forEach((l, j) => { const s = frEl("select"); s.id = "tmNm" + j; s.setAttribute("aria-label", ["Symbol", "Eigenschaft", "Wer"][j]); l.forEach((x, k) => { const o = frEl("option", null, x); o.value = k; s.append(o); }); s.value = S.nm[j]; s.addEventListener("change", () => { S.nm[j] = +s.value; pv.textContent = tmName(S.nm); }); se.append(s); });
@@ -12968,7 +13025,7 @@ if (FR_API) {
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
-  { v: 110, i: "🎁", t: "Mehr Packs für weite Team-Ziele", d: "Bleibt als Team zusammen! Je weiter euer Wochenziel bei der Team-Fahrt ist, desto mehr Sticker-Packs bekommt ihr: 2 bis 45 km, 3 ab 60 km und 4 ab 160 km." },
+  { v: 111, i: "🚏", t: "Team-Fahrt mit Stationen", d: "Ab Montag, 4. Januar, fahren alle Teams jede Woche vom Eisladen bis zum Mond. An jeder Station wartet eine Belohnung: Münzen oder ein Sticker-Pack. Wer noch weiter kommt, reist bis zur Sternenstadt!" },
   { v: 109, i: "👋", t: "Soll dein Gerät Bescheid sagen?", d: "Das Spiel fragt dich einmal im Hauptmenü, ob du Benachrichtigungen möchtest. Später findest du sie unter Optionen." },
   { v: 108, i: "🔔", t: "Nachricht bei Einladungen", d: "Dein Handy oder Tablet kann dir jetzt Bescheid sagen: bei einer Einladung zum Turnier, wenn du dran bist, bei einer neuen Herausforderung und wenn jemand Sticker tauschen möchte. Ein Erwachsener schaltet es ein: Optionen → Benachrichtigungen." },
   { v: 107, i: "🏷️", t: "Album heißt jetzt Erfolge", d: "Das Album mit den Stickern für deine Erfolge heißt im Menü jetzt „Erfolge“. So verwechselst du es nicht mehr mit den Sammelstickern. Alles Geklebte ist noch da." },
@@ -13045,7 +13102,7 @@ resize(); renderBoard(); renderGarage(); fillCarSelects(); renderWorlds(); fillL
 // und die Seite neu geladen: nur im Hauptmenü und nur, wenn gerade niemand tippt. Nie während einer Fahrt.
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-  const SW = navigator.serviceWorker, ME = "v110-fdc55c1516", KEY = "gf-upd";
+  const SW = navigator.serviceWorker, ME = "v111-40604a8d49", KEY = "gf-upd";
   let reg = null, neu = "", idle = 0, busy = false, last = 0, tapped = false, going = false, btn = null;
   const tried = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
   const inMenu = () => game.state === "menu" && visibleOv() === "ovMenu";

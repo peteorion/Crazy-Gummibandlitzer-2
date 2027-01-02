@@ -612,6 +612,9 @@ async function szHandle(st, id, b) {
 // tmg/<team>/<montag>: Wochenziel · tmw/<team>/<montag>/<gerät>: gezählte Schüsse je Tag (eigener Schlüssel je Gerät, damit sich niemand überschreibt)
 const TM_NM = [T_NM[0], T_NM[2], T_NM[3]];   // Emoji, Eigenschaft, Wer
 const TM_KM = [5, 10, 20, 30, 45, 60, 80, 100, 130, 160, 200, 250, 320, 400, 500];   // Ziele in km, gleiche Länge wie TM_Z im Spiel, nur hinten erweitern
+// Ab dieser Woche fahren alle dieselbe Strecke mit Stationen (Belohnungen stehen in TM_ST im Spiel). Gesendet wird immer das Ziel Mond,
+// damit auch ältere Spielfassungen etwas Sinnvolles anzeigen. Davor: Ziel passt sich dem Team an.
+const TM_NEU = "2027-01-04", TM_MOND = 9;
 const TM_L0 = 1, TM_MAX = 8, TM_TOP = 10, TM_DMAX = 20000, TM_INV = 14 * DAY;
 const DEV_RE = /^[a-f0-9]{32}$/;
 const tmMon = n => n - (new Date(n * SZ_DAY).getUTCDay() + 6) % 7;
@@ -639,10 +642,11 @@ async function tmWeek(st, t, w) {
   for (const [o, m] of Object.entries(M)) { let s = 0; for (const n of Object.keys(m)) { m[n] = tmTop(m[n]); for (const x of m[n]) s += x[0]; } by[o] = { s: r1(s), d: m }; sum += s; }
   return { sum: r1(sum), by };
 }
-// Wochenziel: geschafft = nächstes Ziel ist weiter (höchstens 3 Stufen auf einmal), nicht geschafft = eine Stufe kürzer, Pause = gleich
+// Wochenziel bis TM_NEU: geschafft = nächstes Ziel ist weiter (höchstens 3 Stufen auf einmal), nicht geschafft = eine Stufe kürzer, Pause = gleich
 async function tmGoal(st, t, w) {
   const key = "tmg/" + t + "/" + w, g = await st.get(key, { type: "json" }); if (g) return g;
   const p = (await tmIds(st, "tmg/" + t + "/", 2)).filter(x => x < w).sort().pop();
+  if (w >= TM_NEU) { const n = { l: TM_MOND, p: p || null }; await st.setJSON(key, n); return n; }
   let l = TM_L0;
   if (p) {
     const pg = await st.get("tmg/" + t + "/" + p, { type: "json" }), s = (await tmWeek(st, t, p)).sum;
