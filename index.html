@@ -55,6 +55,7 @@ canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .card h2 { font-family: var(--display); font-weight: 400; font-size: 24px; margin: 0; line-height: 1.1; text-wrap: balance; }
 .card p { margin: 0; color: var(--muted); }
 .big { font-family: var(--display); font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums; }
+.big.kgd { font-size: min(44px, 8vw); white-space: nowrap; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
 .seg button { border: 0; background: transparent; color: var(--ink); font: 600 14px var(--body); padding: 8px; border-radius: 8px; cursor: pointer; }
 .seg.s3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -485,6 +486,8 @@ td.sum { font-weight: 800; }
 .palette .sw { height: 30px; border-radius: 8px; border: 2px solid rgba(0,0,0,.2); cursor: pointer; }
 .palette .sw.on { outline: 3px solid var(--accent); outline-offset: 1px; }
 .seg3 { grid-template-columns: 1fr 1fr 1fr; }
+.seg.gmsel { grid-template-columns: 1fr 1fr; grid-auto-flow: row; gap: 3px; }
+.kg-w { white-space: pre-line; } .kg-w b { color: var(--ink); }
 #optTempo button { padding: 8px 2px; font-size: 13px; white-space: nowrap; }
 .ghost[aria-pressed="true"] { border-color: var(--accent); background: var(--bg); }
 .steerbtn { position: absolute; bottom: 14px; width: 84px; height: 84px; border-radius: 50%; border: 3px solid rgba(255,255,255,.75); background: rgba(20,28,36,.55); color: #fff; display: grid; place-items: center; z-index: 3; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; cursor: pointer; padding: 0; }
@@ -927,7 +930,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v104</p>
+          <p class="game-ver" id="gameVer">v105</p>
         </div>
       </div>
 
@@ -1374,6 +1377,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <li>Während der Fahrt lenken: die Knöpfe ◀ ▶ unten gedrückt halten (oder <kbd>←</kbd><kbd>→</kbd>). Andere Lenkarten gibt es unter Optionen. Lenken kostet ein wenig Tempo.</li>
           <li>Zu schnell? Beim Spielstart und unter Optionen gibt es das Tempo „Gemütlich 🐢“ (Zeitlupe) und die 🛟 Fahrhilfe: Das Auto zieht dann von selbst zur Bahn zurück.</li>
           <li>Beim Zielparken gibt es eine Bremse: den Knopf unten in der Mitte gedrückt halten (oder <kbd>↓</kbd>). In der Luft wirkt sie nicht.</li>
+          <li>🎳 Kegelbahn: Zielen, aufziehen und auf der Anlaufbahn um Hindernisse lenken. Ab der roten Abwurflinie rutscht das Auto von allein in die Kegel. Jede Runde hat zwei Versuche. Ein Strike bringt 20 Punkte, alle Kegel mit zwei Versuchen 15, sonst zählt jeder Kegel 1 Punkt. Schwere Autos räumen mehr ab.</li>
           <li>Auf der Straße rollt es weiter als auf dem Teppich.</li>
         </ul>
           <p class="ogrp">🛣️ Auf der Strecke</p>
@@ -1428,25 +1432,27 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
             <button type="button" id="m1" aria-pressed="false">1 Spieler</button>
             <button type="button" id="m2" aria-pressed="true">2 Spieler</button>
           </div>
-          <div class="seg seg3" role="group" aria-label="Spielmodus">
-            <button type="button" id="gmFar" aria-pressed="true">Weitschuss</button>
-            <button type="button" id="gmPark" aria-pressed="false">Zielparken</button>
-            <button type="button" id="gmTime" aria-pressed="false">Zeitfahren</button>
+          <div class="seg gmsel" role="group" aria-label="Spielmodus">
+            <button type="button" id="gmFar" aria-pressed="true"><span aria-hidden="true">🏁</span> Weitschuss</button>
+            <button type="button" id="gmPark" aria-pressed="false"><span aria-hidden="true">🅿️</span> Zielparken</button>
+            <button type="button" id="gmTime" aria-pressed="false"><span aria-hidden="true">⏱️</span> Zeitfahren</button>
+            <button type="button" id="gmBowl" aria-pressed="false"><span aria-hidden="true">🎳</span> Kegelbahn</button>
           </div>
+          <p class="note" id="setupNote"></p>
           <label for="ttDist" id="ttWrap" hidden>Zielstrecke
             <select id="ttDist"><option value="500">500 m</option><option value="1000">1000 m</option><option value="2500">2500 m</option><option value="5000">5000 m</option></select>
           </label>
           <div class="prow-h"><span></span><span>Name</span><span>Auto</span></div>
           <div class="prow"><span class="dot" style="background:var(--p1)"></span><input type="text" id="n1" maxlength="16" value="Lena" autocomplete="off" aria-label="Name von Spieler 1"><select id="c1" aria-label="Auto von Spieler 1"></select><select id="t1" class="tsel" aria-label="Tempo von Spieler 1"><option value="1" title="Normal">🐇</option><option value="0.75" title="Gemütlich">🐢</option><option value="0.5" title="Schnecke">🐌</option></select><div class="seg seg3 tseg" data-t="t1" role="group" aria-label="Tempo von Spieler 1"><button type="button" data-v="1">🐇 Normal</button><button type="button" data-v="0.75">🐢 Gemütlich</button><button type="button" data-v="0.5">🐌 Schnecke</button></div></div>
           <div class="prow" id="n2wrap"><span class="dot" style="background:var(--p2)"></span><input type="text" id="n2" maxlength="16" value="Max" autocomplete="off" aria-label="Name von Spieler 2"><select id="c2" aria-label="Auto von Spieler 2"></select><select id="t2" class="tsel" aria-label="Tempo von Spieler 2"><option value="1" title="Normal">🐇</option><option value="0.75" title="Gemütlich">🐢</option><option value="0.5" title="Schnecke">🐌</option></select><div class="seg seg3 tseg" data-t="t2" role="group" aria-label="Tempo von Spieler 2"><button type="button" data-v="1">🐇 Normal</button><button type="button" data-v="0.75">🐢 Gemütlich</button><button type="button" data-v="0.5">🐌 Schnecke</button></div></div>
+          <p class="note kg-w" id="kgW" hidden></p>
           <div class="two"><label for="lvlSel">Strecke<select id="lvlSel"></select></label>
           <label for="rounds">Runden
             <select id="rounds"><option value="3" selected>3 Runden</option><option value="5">5 Runden</option><option value="1">1 Runde</option></select>
           </label></div>
           <button class="btn" id="start" type="button">Los geht’s</button>
-          <div class="mbox"><b>Aufgaben für Sterne</b><ul class="mlist" id="setupMList"></ul></div>
+          <div class="mbox" id="setupMBox"><b>Aufgaben für Sterne</b><ul class="mlist" id="setupMList"></ul></div>
           <button class="ghost" id="setupBack" type="button">Zurück zum Menü</button>
-          <p class="note" id="setupNote">Beide fahren pro Runde dieselbe Strecke. Am Ende zählt die Summe aller Schüsse.</p>
         </div>
       </div>
 
@@ -1994,7 +2000,7 @@ const SET_START = 8, SET_RAM = 5, SET_ROCKET = 420, SET_TANK = 190;
 function setOfParts(pa) { return pa ? PART_SETS.find(S => PART_SLOTS.every(([sl]) => pa[sl] === S.p[sl])) || null : null; }
 // Fair: In Turnier und Online-Rennen zählen alle Teile als Stufe 1, Sets ruhen. Beim Zielparken ruhen nur die Sets.
 function partsFlat() { return !!(game.tour || game.online); }
-function activeSet() { if (game.season || partsFlat() || game.mode === "park" || !curPlayer()) return ""; const S = setOfParts(garage.parts && garage.parts[curPlayer().car]); return S ? S.id : ""; }
+function activeSet() { if (game.season || partsFlat() || game.mode === "park" || game.mode === "bowl" || !curPlayer()) return ""; const S = setOfParts(garage.parts && garage.parts[curPlayer().car]); return S ? S.id : ""; }
 function setPush(add, text) {
   const v = Math.hypot(car.vx, car.vy), nv = Math.max(v, Math.min(VMAX * 1.3, v + add)), dx = v > 1 ? car.vx / v : Math.sin(car.ang), dy = v > 1 ? car.vy / v : Math.cos(car.ang);
   car.vx = dx * nv; car.vy = dy * nv; pops.push({ x: car.x, y: car.y, t: 0, text }); whoosh(); shake = Math.min(7, shake + 3);
@@ -2275,6 +2281,7 @@ function fillCarSelects() {
 function coinsBetween(c, y0, y1) {
   const out = [];
   if (c.custom) y1 = Math.min(y1, c.endY - 30);
+  if (c.bowl) y1 = Math.min(y1, KG.foul - 40);
   for (let k = Math.max(1, Math.ceil((y0 - ANCHOR.y) / COIN_STEP)); ANCHOR.y + k * COIN_STEP <= y1; k++) {
     const y = ANCHOR.y + k * COIN_STEP, r = rng(c.seed * 977 + k * 31);
     const off = r() < 0.5 ? (r() - 0.5) * 30 : (r() < 0.5 ? -1 : 1) * (40 + r() * 40);
@@ -2298,7 +2305,9 @@ function makeCourse(seed, levelId) {
   const r = rng(seed);
   return { seed, a: r() * 6.28, b: r() * 6.28, chunks: new Map(), th: THEMES[levelId] || THEMES["1-1"], lv: THEMES[levelId] ? levelId : "1-1" };
 }
+const roadHalf = () => course.bowl ? KG.hw : ROAD_HALF;
 function roadX(c, y) {
+  if (c.bowl) return W / 2;
   if (c.custom) return customRoadX(c.custom, y);
   const amp = Math.min(1, Math.max(0, (y - 160) / 600));
   return W / 2 + amp * (105 * Math.sin(y / 480 + c.a) + 35 * Math.sin(y / 170 + c.b));
@@ -2590,6 +2599,7 @@ function fillLevelSelect() {
 }
 function chunk(c, i) {
   if (c.chunks.has(i)) return c.chunks.get(i);
+  if (c.bowl) { const items = kgChunk(c, i); c.chunks.set(i, items); return items; }
   if (c.custom) { const items = customChunk(c, i); c.chunks.set(i, items); return items; }
   const r = rng(c.seed * 7919 + i * 104729 + 13), y0 = i * CH, items = [], th = c.th;
   const free = (x, y, rad) => items.every(o => o.type === "puddle" || (o.type === "river" ? Math.abs(y - o.y) > o.h / 2 + rad + 6 : o.type === "house"
@@ -2757,11 +2767,13 @@ function curPlayer() { return game.players[game.turn]; }
 function resetCar() {
   Object.assign(car, { x: ANCHOR.x, y: ANCHOR.y, vx: 0, vy: 0, ang: 0, spin: 0 }); LB.x = ANCHOR.x; LB.y = ANCHOR.y; otFate = new Map(); otWarned = false; tt.t = 0; tt.started = false; tt.shots = 0;
   pull = { x: 0, y: 0 }; trail = []; cones = new Map(); camY = 0; maxY = ANCHOR.y; simTime = 0; picked = new Set(); pops = []; insideObs = new Set(); usedFx = new Set(); coinsGot = new Set(); shotCoins = 0;
+  if (kg) kg.past = false;
   car.z = 0; car.vz = 0; car.lz = 0; car.loop = null;
   keyL = keyR = false; ptrSteer = 0; steerPtrId = null; btnL = btnR = false; steerCur = 0; keyB = btnB = false; fhUsed = false;
   chaseCam.x = ANCHOR.x; chaseCam.y = ANCHOR.y - CH_AIM; chaseCam.h = 0; resetExtras();
 }
 function startTurn() {
+  if (game.mode === "bowl") { kgStart(); return; }
   course = makeCourse(game.chal ? game.chal.sd : game.daily ? dailySeed(game.daily) : game.seed + game.round * 31, game.level);
   resetCar();
   game.state = "aim";
@@ -3052,7 +3064,7 @@ function ptrSteerFrom(e) {
 cv.addEventListener("pointerdown", e => {
   if (game.state === "fly") { if (opts.steer === "hold" || opts.steer === "slide") { steerPtrId = e.pointerId; cv.setPointerCapture(e.pointerId); slideX0 = pointerPos(e).x; ptrSteerFrom(e); } e.preventDefault(); return; }
   if (game.state !== "aim") return;
-  audio();
+  kg.intro = 0; audio();
   dragging = true; dragStart = pointerPos(e); cv.setPointerCapture(e.pointerId); e.preventDefault();
 });
 cv.addEventListener("pointermove", e => {
@@ -3092,7 +3104,7 @@ function tryLaunch() {
   car.vx = -pull.x / len * sp; car.vy = -pull.y / len * sp;
   car.x = LB.x + pull.x; car.y = LB.y + pull.y;
   pull = { x: 0, y: 0 };
-  game.state = "fly"; progY = car.y; progT = simTime; rcStart(); scLaunch(); tourPre(); szPre();
+  game.state = "fly"; progY = car.y; progT = simTime; kg.intro = 0; if (course.bowl) rc = null; else rcStart(); scLaunch(); tourPre(); szPre();
   if (game.mode === "time") { tt.started = true; tt.shots++; }
   twang(p);
 }
@@ -3114,7 +3126,7 @@ function step(dt) {
   else if (!otWarned && simTime > OT_START) { otWarned = true; pops.push({ x: car.x, y: car.y, t: 0, text: "Die Puste lässt nach …" }); }
   if (car.loop) { stepLoop(dt); return; }
   const v = Math.hypot(car.vx, car.vy);
-  let onRoad = Math.abs(car.x - roadX(course, car.y)) < ROAD_HALF, inPuddle = false;
+  let onRoad = Math.abs(car.x - roadX(course, car.y)) < roadHalf(), inPuddle = false;
   const air = car.z > 0;
   const items = air ? [] : nearbyLive(course, car.y);
   if (air && v >= LOOP_MIN) for (const o of nearbyLive(course, car.y)) if (o.type === "loop") { if (loopHit(o)) { loopEnter(o, v); return; } loopPull(o, v, dt); } // Landeanflug direkt in den Looping
@@ -3136,7 +3148,7 @@ function step(dt) {
       nowIn.add(o);
       if (pw.shielded === o) continue;
       slow = Math.max(slow, o.type === "puddle" || o.type === "river" ? k * statsOf(curPlayer()).wet : k);
-      if (!insideObs.has(o)) { onHitExtra(o); hitSound(o, v); if (o.type !== "puddle" && o.type !== "river") shake = Math.min(6, shake + v * 0.008); if (!shot.hit) { shot.hit = true; shot.clean = distM(); } }
+      if (!insideObs.has(o)) { if (course.bowl) kgBump(o); onHitExtra(o); hitSound(o, v); if (o.type !== "puddle" && o.type !== "river") shake = Math.min(6, shake + v * 0.008); if (!shot.hit) { shot.hit = true; shot.clean = distM(); } }
     }
   }
   insideObs = nowIn;
@@ -3144,17 +3156,17 @@ function step(dt) {
   inPuddle = slow > 0;
   if (fhOn()) slow *= 0.7;
   const cm = statsOf(curPlayer());
-  const dec = air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul() * (pset === "renn" && simTime < SET_START ? 0 : 1)) + 0.00007 * v * v + (!air && brakeOn() ? BRAKE : 0);
+  const dec = kg.past ? kgDrag(v) : air ? 0.00003 * v * v : (slow ? slow * cm.tough : (onRoad ? 30 : 60) * cm.roll * fricMul() * (pset === "renn" && simTime < SET_START ? 0 : 1)) + 0.00007 * v * v + (!air && brakeOn() ? BRAKE : 0);
   if (v > 0) { const nv = Math.max(0, v - dec * dt), k = nv / v; car.vx *= k; car.vy *= k; }
   if (pset === "tank" && !shot.tank && !air && simTime > 1.5 && v < 170) { shot.tank = 1; setPush(SET_TANK, "🔋 Reservetank!"); }
   // Lenken: Geschwindigkeit drehen, leichter Reibungsverlust beim Einschlagen
-  steerUpd(dt); const st = steerNow();
+  steerUpd(dt); const st = kg.past ? 0 : steerNow(); // Kegelbahn: hinter der Abwurflinie ist Schluss mit Lenken
   if (st && v > 5 && !air) {
     const w = st * 0.7 * cm.steer * steerMul() * Math.min(1, v / 300) * dt, c = Math.cos(w), sn = Math.sin(w);
     const nvx = car.vx * c - car.vy * sn; car.vy = car.vx * sn + car.vy * c; car.vx = nvx;
     const loss = 1 - 0.03 * Math.abs(st) * dt; car.vx *= loss; car.vy *= loss;
   }
-  if (!air && v > 5 && car.vy > 0 && fhOn() && !course.custom) fhAssist(dt, st);
+  if (!air && v > 5 && car.vy > 0 && fhOn() && !course.custom && !kg.past) fhAssist(dt, st);
   if (!air) hillStep(dt, onRoad, cm);
   const spm = spMul(); car.x += car.vx * dt * spm; car.y += car.vy * dt * spm;
   if (air || car.vz > 0) {
@@ -3223,6 +3235,7 @@ function step(dt) {
   car.ang += car.spin * dt * 10; car.spin *= Math.pow(0.02, dt);
   maxY = Math.max(maxY, car.y);
   if (game.mode === "time" && distM() >= game.ttTarget) { ttFinish(); return; }
+  if (course.bowl && kgStep(dt)) return;
   // Kein festes Zeitlimit: Schluss, wenn das Auto steht oder seit 4 s nicht mehr vorankommt
   if (car.y > progY + 20) { progY = car.y; progT = simTime; }
   if ((sp < 4 && (!car.hold || brakeOn())) || simTime - progT > (hillProf(course) ? 7 : 4)) { car.vx = car.vy = 0; if (game.mode === "time") ttRelaunch(); else finishShot(); }
@@ -3271,6 +3284,7 @@ function stepLoop(dt) {
 // ---------- Ablauf ----------
 function distM() { if (!rp && game.mode !== "park" && hillProf(course)) return Math.max(0, (Math.max(maxY, car.y) - ANCHOR.y) / UNITS_PER_M); return Math.max(0, (car.y - ANCHOR.y) / UNITS_PER_M); }
 function finishShot() {
+  if (course.bowl) { kgDone(); return; }
   game.state = "done";
   const d = Math.round(distM() * 10) / 10, p = curPlayer(), park = game.mode === "park";
   if (fhUsed) p.fh = true;
@@ -3284,11 +3298,11 @@ function finishShot() {
   document.getElementById("resWho").textContent = p.name + " · Runde " + (game.round + 1);
   const ex = document.getElementById("resExtra");
   if (park) {
-    document.getElementById("resDist").textContent = p.shots[game.round] + " Punkte";
+    document.getElementById("resDist").className = "big"; document.getElementById("resDist").textContent = p.shots[game.round] + " Punkte";
     ex.className = dev <= 0.5 ? "record" : "";
     ex.textContent = dev <= 0.5 ? "Volltreffer! Genau im Ziel." : fmt(dev) + " m " + (d < parkTarget() ? "vor" : "hinter") + " dem Ziel";
   } else {
-    document.getElementById("resDist").textContent = fmt(d) + " m";
+    document.getElementById("resDist").className = "big"; document.getElementById("resDist").textContent = fmt(d) + " m";
     ex.className = isRecord ? "record" : "";
     ex.textContent = course.custom ? customResText(d) : game.daily ? dailyResText(d) : isRecord ? "Neuer Rekord für alle Spiele!" : d === 0 ? "Rückwärts zählt nicht. Nach unten ziehen!" : "Rekord: " + fmt(bestAll) + " m";
   }
@@ -3324,7 +3338,7 @@ function showOv(id) {
   if (id === "ovResult") { const rb = document.getElementById("resBoard"); if (rb) rb.hidden = !!(game.gp || game.tour || game.season) || !(game.players.length > 1 || game.rounds > 1); }
   for (const o of OVS) { const el = document.getElementById(o); if (o === id && el.hidden) { const c = el.querySelector(".card"); if (c) c.scrollTop = 0; } el.hidden = o !== id; }
   if (id === "ovGarage") renderGarage(); else if (id === "ovTune") renderTune(); else if (id === "ovWorlds") renderWorlds();
-  if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); }
+  if (id === "ovSetup") { fillCarSelects(); fillLevelSelect(); renderSetupMissions(); kgWeights(); }
   document.querySelector(".hud").hidden = game.state === "menu" || game.state === "setup" || game.state === "edit" || id === "ovGPEnd" || id === "ovTourEnd"; // bei der Siegerehrung würde die Anzeige die Überschrift verdecken
   document.getElementById("edTop").hidden = document.getElementById("edTools").hidden = !(game.state === "edit" && !id);
   if (game.state === "menu" || game.state === "setup") setMusic("menu");
@@ -3355,7 +3369,7 @@ document.getElementById("confirmMenu").addEventListener("click", () => { paused 
 document.getElementById("confirmStay").addEventListener("click", () => {
   const p = paused; paused = null; if (!p) return;
   game.state = p.state;
-  showOv(p.state === "done" ? "ovResult" : p.ov === "ovConfirm" ? null : p.ov);
+  showOv(p.state === "done" && kg.wait > 0 ? null : p.state === "done" ? "ovResult" : p.ov === "ovConfirm" ? null : p.ov);
   if (p.state === "done") document.getElementById("next").focus({ preventScroll: true }); else cv.focus({ preventScroll: true });
   last = performance.now();
 });
@@ -3450,6 +3464,7 @@ function finishGame() {
   if (game.mode === "far" && !isCustom(game.level) && !game.daily) saves.forEach(saveScore);
   else if (isCustom(game.level)) document.getElementById("finNote").textContent = "Eigene Strecken zählen nicht für die Highscores.";
   else if (game.mode === "park") document.getElementById("finNote").textContent = "Zielparken: Punkte nach Abstand zum Ziel. Zählt nicht für die Highscores.";
+  else if (game.mode === "bowl") document.getElementById("finNote").textContent = kgFinal(ranked);
   else document.getElementById("finNote").textContent = "Zeitfahren über " + game.ttTarget + " m: Die kürzeste Gesamtzeit gewinnt. Bestzeit hier: " + (ttBest() ? fmtTime(ttBest()) + " min" : "–") + ".";
   if (game.daily) dailyFinal(ranked);
   if (ADMIN.on) document.getElementById("finNote").textContent = "🛠️ Admin-Modus: Highscores und Fortschritt werden nicht gespeichert.";
@@ -3458,7 +3473,7 @@ function finishGame() {
 }
 function newGame() {
   game.players.forEach(p => { p.shots = []; p.dist = []; });
-  game.round = 0; game.turn = 0; game.seed = game.online ? game.online.sd : LP_SEED + Math.floor(Math.random() * 1e6);
+  kg.try = 0; game.round = 0; game.turn = 0; game.seed = game.online ? game.online.sd : LP_SEED + Math.floor(Math.random() * 1e6);
   chalStart();
   showOv(null); startTurn();
 }
@@ -3484,6 +3499,7 @@ document.getElementById("start").addEventListener("click", () => {
   game.rounds = +document.getElementById("rounds").value;
   game.mode = gameMode; game.ttTarget = +document.getElementById("ttDist").value || 500; game.testDrive = false; game.daily = null; game.chal = null;
   game.level = levelOpen(document.getElementById("lvlSel").value) ? document.getElementById("lvlSel").value : "1-1";
+  if (game.mode === "bowl" && isCustom(game.level)) { const T = trackById(game.level); game.level = T && THEMES[T.lv] ? T.lv : "1-1"; } // die Kegelbahn ist immer gleich gebaut, nur die Landschaft wechselt
   if (isCustom(game.level)) game.ttTarget = Math.min(game.ttTarget, trackById(game.level).len - 5);
   audio();
   newGame();
@@ -3499,7 +3515,7 @@ function renderBoard() {
   const t = document.getElementById("board"); t.textContent = "";
   const head = t.insertRow(); const th0 = document.createElement("th"); th0.textContent = "Spieler"; head.append(th0);
   for (let r = 0; r < game.rounds; r++) { const th = document.createElement("th"); th.textContent = "R" + (r + 1); head.append(th); }
-  const ths = document.createElement("th"); ths.textContent = "Σ " + (game.mode === "park" ? "Pkt" : game.mode === "time" ? "Zeit" : "m"); head.append(ths);
+  const ths = document.createElement("th"); ths.textContent = "Σ " + (game.mode === "park" || game.mode === "bowl" ? "Pkt" : game.mode === "time" ? "Zeit" : "m"); head.append(ths);
   if (!game.players.length) { const row = t.insertRow(); const c = row.insertCell(); c.colSpan = game.rounds + 2; c.textContent = "Noch kein Spiel gestartet."; c.style.color = "var(--muted)"; return; }
   game.players.forEach((p, i) => {
     const row = t.insertRow(); if (i === game.turn && (game.state === "aim" || game.state === "fly")) row.className = "active";
@@ -3901,13 +3917,13 @@ function draw() {
   if (sg && sgDraw()) return;
   if (!document.getElementById("ovWorlds").hidden && !g3.bad && wdDraw()) return;
   if (pk && pkDraw()) return; if (mnDraw()) return;
-  { const g = g3On(); if (g !== g3.was) { g3.was = g; resize(); } if (game.state === "edit") { drawEditor(); return; } if (g && g3Draw()) { drawSteerHint(); drawTutorial(); drawTimer(); return; } }
-  if (opts.cam === "chase") { drawChase(); drawSteerHint(); drawTutorial(); drawTimer(); return; }
+  { const g = g3On(); if (g !== g3.was) { g3.was = g; resize(); } if (game.state === "edit") { drawEditor(); return; } if (g && g3Draw()) { drawSteerHint(); drawTutorial(); drawTimer(); kgHud(); return; } }
+  if (opts.cam === "chase") { drawChase(); drawSteerHint(); drawTutorial(); drawTimer(); kgHud(); return; }
   const H = cv.height, sh = shake > 0.2 ? (Math.random() - 0.5) * shake : 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.setTransform(s * dpr, 0, 0, -s * dpr, sh * s * dpr, H + camY * s * dpr);
   drawScene(camY - 20, camY + viewH + 20, false);
-  drawSteerHint(); drawTutorial(); drawTimer();
+  drawSteerHint(); drawTutorial(); drawTimer(); kgHud();
 }
 function drawScene(y0, y1, chase) {
   // Teppich
@@ -3923,7 +3939,8 @@ function drawScene(y0, y1, chase) {
   // Mittelstriche fest auf der Strecke, weit auseinander: dichte Striche flimmern bei hohem Tempo auf 60-Hz-Bildschirmen
   const dashPath = () => { ctx.beginPath(); for (let a = Math.floor(Math.max(0, y0) / ROAD_DASH) * ROAD_DASH; a <= y1; a += ROAD_DASH) for (let k = 0; k <= 5; k++) { const y = a + 21 + k * 6, x = roadX(course, y); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
   const hideRoad = !!(course.custom && course.custom.noRoad && course.custom.photo);
-  if (!hideRoad || game.state === "edit") {
+  if (course.bowl) kgLane2D(y0, y1, th);
+  else if (!hideRoad || game.state === "edit") {
     if (hideRoad) ctx.globalAlpha = 0.3;
     roadPath(); ctx.strokeStyle = th.road.edge; ctx.lineWidth = ROAD_HALF * 2 + 6; ctx.stroke();
     roadPath(); ctx.strokeStyle = th.road.fill; ctx.lineWidth = ROAD_HALF * 2; ctx.stroke();
@@ -3936,7 +3953,7 @@ function drawScene(y0, y1, chase) {
   ctx.fillStyle = "#222"; for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 1) ctx.fillRect(W / 2 - ROAD_HALF + i * (ROAD_HALF / 4), ANCHOR.y + 22 + j * 8, ROAD_HALF / 4, 8);
   // Meter-Markierungen
   for (let m = 10; ; m += 10) {
-    const y = ANCHOR.y + m * UNITS_PER_M; if (y > y1) break; if (y < y0) continue;
+    const y = ANCHOR.y + m * UNITS_PER_M; if (y > y1 || (course.bowl && y > KG.foul)) break; if (y < y0) continue;
     ctx.fillStyle = "rgba(255,255,255,.28)"; for (let x = EDGE; x < W - EDGE; x += 12) ctx.fillRect(x, y - 0.75, 6, 1.5);
     flipText(m + " m", EDGE + 6, y + 8, "800 11px Figtree, sans-serif", "rgba(255,255,255,.8)");
   }
@@ -3988,6 +4005,7 @@ function drawScene(y0, y1, chase) {
   for (const o of items) if (o.type === "cone") {
     drawConeItem(o, cones.get(o.id) || o);
   }
+  if (course.bowl) for (const q of kg.pins) kgPin2D(q, chase);
   // Schleuder
   const pL = { x: LB.x - 34, y: LB.y }, pR = { x: LB.x + 34, y: LB.y };
   const p = curPlayer(), col = carOf(p);
@@ -4103,6 +4121,7 @@ function updateChaseCam(dt) {
   let tx = LB.x, ty = LB.y - CH_AIM + (game.state === "aim" ? pull.y * 0.75 : 0), th = 0;
   const flying = game.state === "fly" || game.state === "done" || game.state === "final" || (game.state === "paused" && paused && paused.state !== "aim");
   if (flying) { tx = car.x; ty = car.y; th = chaseCam.h; if (!car.loop && !car.rev && Math.hypot(car.vx, car.vy) > 40) th = Math.atan2(car.vx, car.vy); }
+  if (course.bowl) { if (flying && kg.past) { ty = Math.min(ty, KG.pin - 75); tx = W / 2 + Math.max(-22, Math.min(22, tx - W / 2)); th = Math.max(-0.12, Math.min(0.12, th)); } else if (kg.intro > 0 && game.state === "aim") ty = kgPan(ty); }
   const k = 1 - Math.exp(-dt * (flying ? 22 : 9)); chaseCam.x += (tx - chaseCam.x) * k; chaseCam.y += (ty - chaseCam.y) * k;
   let d = th - chaseCam.h; d = Math.atan2(Math.sin(d), Math.cos(d)); chaseCam.h += d * Math.min(1, dt * 2.5);
 }
@@ -4145,7 +4164,8 @@ function drawCurveHint() {
 }
 // Hinweisleiste für die Lenkung mit dem Bildschirm (in Bildschirmkoordinaten)
 function drawSteerHint() {
-  drawCurveHint();
+  if (kg.past && course.bowl) return;
+  if (!course.bowl) drawCurveHint();
   if (game.state === "fly" && opts.steer === "slide") { drawSlideHint(); return; }
   if (game.state !== "fly" || opts.steer !== "hold") return;
   const st = steerNow(), k = Math.min(1.2, s);
@@ -4163,7 +4183,7 @@ function drawSteerHint() {
 const stL = document.getElementById("stL"), stR = document.getElementById("stR"), stB = document.getElementById("stB"), stZ = document.getElementById("stZ");
 let btnsShown = false, brakeShown = false, rocketShown = false;
 function syncSteerBtns() {
-  const want = opts.steer === "buttons" && game.state === "fly";
+  const want = opts.steer === "buttons" && game.state === "fly" && !kg.past;
   const big = fhOn(); if (stL.classList.contains("big") !== big) { stL.classList.toggle("big", big); stR.classList.toggle("big", big); stB.classList.toggle("big", big); stZ.classList.toggle("big", big); }
   // Die Bremse erscheint bei jeder Lenkart
   const wantB = game.mode === "park" && game.state === "fly";
@@ -4287,6 +4307,185 @@ function renderMissionList(el, lvl) {
 function renderSetupMissions() { const sel = document.getElementById("lvlSel"); renderMissionList(document.getElementById("setupMList"), sel.value || "1-1"); }
 document.getElementById("lvlSel").addEventListener("change", renderSetupMissions);
 
+/*KEGEL0*/
+// ---------- Kegelbahn ----------
+// Anlauf bis foul (hier lenkt man), dann rutscht das Auto von allein bis zu den Kegeln. hw = halbe Breite der Bahn, pin = erster Kegel, back = Polster
+const KG = { hw: 80, foul: 1500, pin: 1660, gap: 28, r: 5.5, h: 29, back: 1850, wait: 1.9, intro: 2.1 };
+// Gewicht je Auto, 1 (leicht) bis 5 (schwer). Nicht genannte Autos haben 3
+const KG_W = { kart: 1, kaefer: 1, wanne: 1, cabrio: 2, taxi: 2, renner: 2, sport: 2, hover: 2, heli: 2, ufo: 2, flugzeug: 2, mycar: 2, schnee: 2, bonbon: 2, kranken: 4, eiswagen: 4, monster: 4, shuttle: 4, ultimativ: 4, bus: 5, feuerwehr: 5, bagger: 5, traktor: 5, schiff: 5, zug: 5 };
+const KG_M = [0, 1.3, 2.2, 3.6, 5.4, 8];
+const kgWeight = id => KG_W[id] || 3;
+// var: der Spielablauf weiter oben fragt diese Werte schon beim Laden ab
+var kg = { try: 0, pins: [], past: false, wait: 0, intro: 0, slow: 1, zoom: 0, t: 0, first: 0, coins: 0, fh: false, msg: "", hit: false, snd: 0 };
+const kgDown = () => kg.pins.filter(q => q.down).length;
+function kgStart() {
+  course = makeCourse(game.seed + game.round * 31, game.level); course.bowl = true; course.th = Object.assign({}, course.th, { crit: course.th.crit });
+  if (!kg.try || !kg.pins.length) { kg.try = 0; kg.pins = []; kg.coins = 0; kg.fh = false; for (let r = 0; r < 4; r++) for (let k = 0; k <= r; k++) kg.pins.push({ i: kg.pins.length, x0: W / 2 + (k - r / 2) * KG.gap, y0: KG.pin + r * KG.gap * 0.866, down: false, gone: false }); }
+  for (const q of kg.pins) { q.gone = q.down; Object.assign(q, { x: q.x0, y: q.y0, z: 0, vx: 0, vy: 0, vz: 0, a: 0, w: 0, h: 0, yaw: 0 }); }
+  Object.assign(kg, { past: false, wait: 0, t: 0, slow: 1, zoom: 0, hit: false, first: kgDown(), intro: kg.try ? 0 : KG.intro, msg: "" });
+  resetCar(); game.state = "aim"; document.querySelector(".hud").hidden = false; hintWorld = null; ghostData = null;
+  setMusic(course.lv); updateHud(); renderBoard(); cv.focus({ preventScroll: true });
+}
+// Hindernisse im Anlauf und Landschaft daneben. Je Runde für alle Spieler und beide Versuche gleich
+function kgChunk(c, i) {
+  if (!c.kgI) {
+    const r = rng(c.seed * 7919 + 77), L = c.kgI = [], m = W / 2; let s = r() < 0.5 ? -1 : 1;
+    const tree = (x, y, q = 15) => L.push({ type: "tree", x, y, r: q, tone: r(), kg: 1 });
+    const rows = [
+      y => { tree(m + s * (4 + r() * 18), y, 16); },
+      y => { tree(m - 50, y); tree(m + 50, y); },
+      y => { const q = 24; L.push({ type: "puddle", x: m + s * 26, y, r: q, rx: q * 1.5, ry: q, kg: 1 }); tree(m - s * 52, y + 20); },
+      y => { for (let k = 0; k < 4; k++) L.push({ type: "cone", id: "kg" + y + "-" + k, x: m + s * (k * 15 - 10), y: y + k * 5, r: 6 }); },
+      y => { L.push({ type: "critter", id: "kgc" + y, x0: m, x: m, y, amp: 48, spd: 0.9 + r() * 0.5, ph: r() * 6, tone: r(), r: 16, kind: pickCrit(c, r), kg: 1 }); }];
+    let last = -1; for (const y of [470, 790, 1110]) { let k; do k = Math.floor(r() * rows.length); while (k === last); last = k; s = -s; rows[k](y); }
+    L.push({ type: "power", id: "kgt", kind: "turbo", x: m + s * (22 + r() * 26), y: 1290, r: 10 });
+    for (const sd of [-1, 1]) for (let y = 300 + r() * 80; y < KG.back + 900; y += 95 + r() * 70) {
+      const x = sd < 0 ? EDGE + 4 : m + KG.hw + 16, w = m - KG.hw - 20 - EDGE;
+      if (r() < 0.42) { const bw = 52 + r() * 30, h = 42 + r() * 24; L.push({ type: "house", x: x + r() * (w - bw), y, w: bw, h, col: HOUSE_COLORS[Math.floor(r() * HOUSE_COLORS.length)], ridgeX: bw > h, chim: r() }); y += h; }
+      else { const q = 13 + r() * 9; L.push({ type: "tree", x: x + q + r() * (w - 2 * q), y: y + q, r: q, tone: r() }); }
+    }
+  }
+  return c.kgI.filter(o => Math.floor(o.y / CH) === i);
+}
+// Hindernis erwischt: bremst und drückt das Auto etwas zur Seite, leichte mehr als schwere
+function kgBump(o) {
+  if (!o.kg || kg.past) return; const v = Math.hypot(car.vx, car.vy); if (v < 40) return;
+  const k = Math.max(0.5, Math.min(1.3, 3 / KG_M[kgWeight(curPlayer().car)])), sd = car.x >= o.x ? -1 : 1, a = (o.type === "puddle" ? 0.02 : 0.08) * k * sd, q = 1 - (o.type === "puddle" ? 0.06 : 0.11) * k, c = Math.cos(a), s = Math.sin(a), x = car.vx * c - car.vy * s;
+  car.vy = (car.vx * s + car.vy * c) * q; car.vx = x * q;
+}
+// Hinter der Abwurflinie rutscht es fast ohne Reibung, das Polster fängt das Auto auf
+function kgDrag(v) { const off = Math.abs(car.x - W / 2) > KG.hw; return car.y > KG.pin + 100 ? 900 : off ? 420 : car.y > KG.pin - 12 ? 90 : 10; }
+function kgFall(q, nx, ny, v) { // Kegel kippt in Stoßrichtung und fliegt bei viel Wucht hoch
+  if (!q.down) { q.down = true; kg.hit = true; q.h = Math.atan2(nx, ny); q.w = 4 + Math.min(16, v * 0.022); q.sp = ((q.i * 7919) % 13 - 6) * Math.min(1, v / 500); if (v > 130) q.vz = Math.min(230, v * 0.24) * (0.55 + ((q.i * 31) % 10) / 14); }
+  if (simTime - kg.snd > 0.018) { kg.snd = simTime; kgClack(v); }
+}
+function kgClack(v) { const a = sfxA(); if (!a) return; const t = a.currentTime, k = Math.min(1, v / 500); tone(a, t, "triangle", 900 + Math.random() * 500, 420, 0.07, 0.05 + 0.09 * k); noiseHit(a, t, 0.05, "bandpass", 2400, 2, 0.05 + 0.1 * k); }
+// Ein Schritt Kegel-Physik. Liefert true, wenn der Versuch hier zu Ende ging oder noch ausrollt
+function kgStep(dt) {
+  if (!kg.past) { if (car.y < KG.foul) return false; kg.past = true; kg.t = 0; ptrSteer = 0; pops.push({ x: car.x, y: KG.foul, t: 0, text: Math.abs(car.x - W / 2) > KG.hw ? "Daneben!" : "Abwurf!" }); whoosh(); }
+  kg.t += dt;
+  const M = KG_M[kgWeight(curPlayer().car)], P = kg.pins, RC = R + KG.r, m = W / 2;
+  // Auto gegen Kegel
+  for (const q of P) {
+    if (q.gone || q.z > 16) continue; const dx = q.x - car.x, dy = q.y - car.y, d2 = dx * dx + dy * dy; if (d2 >= RC * RC || d2 === 0) continue;
+    const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, vn = (car.vx - q.vx) * nx + (car.vy - q.vy) * ny; q.x = car.x + nx * RC; q.y = car.y + ny * RC; if (vn <= 0) continue;
+    const j = (q.down ? 1.1 : 1.7) * vn / (1 + 1 / M); q.vx += nx * j; q.vy += ny * j; car.vx -= nx * j / M; car.vy -= ny * j / M;
+    if (vn > 22) { if (!q.down) shake = Math.min(7, shake + 1.5); kgFall(q, nx, ny, vn); }
+  }
+  // Kegel gegen Kegel: ein kippender Kegel reicht weiter als ein stehender
+  for (let i = 0; i < P.length; i++) for (let k = i + 1; k < P.length; k++) {
+    const a = P[i], b = P[k]; if (a.gone || b.gone || (a.down && b.down) || a.z > 24 || b.z > 24) continue;
+    const L = KG.r * 2 + (a.down || b.down ? 4.5 : 0), dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if (d2 >= L * L || d2 === 0) continue;
+    const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, vn = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny; if (vn <= 0) continue;
+    const j = vn * 0.86; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; if (vn > 16) { kgFall(a, -nx, -ny, vn); kgFall(b, nx, ny, vn); }
+  }
+  let calm = true;
+  for (const q of P) {
+    if (q.gone) continue; const v = Math.hypot(q.vx, q.vy), fr = (q.z > 0 ? 20 : q.down ? 330 : 620) * dt;
+    if (v > 0) { const k = Math.max(0, v - fr) / v; q.vx *= k; q.vy *= k; q.x += q.vx * dt; q.y += q.vy * dt; }
+    if (!q.down && Math.hypot(q.x - q.x0, q.y - q.y0) > 9) kgFall(q, q.x - q.x0, q.y - q.y0, 40);
+    if (q.z > 0 || q.vz > 0) { q.vz -= 620 * dt; q.z = Math.max(0, q.z + q.vz * dt); if (q.z === 0) q.vz = q.vz < -70 ? -q.vz * 0.32 : 0; }
+    if (q.down) { q.yaw += (q.sp || 0) * dt * Math.min(1, v / 60); if (q.z > 0) q.a += q.w * dt; else { const n = Math.round((q.a - Math.PI / 2) / Math.PI), t = Math.PI / 2 + Math.max(0, n) * Math.PI; q.a += Math.sign(t - q.a) * Math.min(Math.abs(t - q.a), q.w * dt); if (Math.abs(t - q.a) > 0.05) calm = false; } }
+    // Banden neben und hinter den Kegeln
+    if (q.y > KG.pin - 34) { const e = KG.hw - 2; if (q.x < m - e) { q.x = m - e; q.vx = Math.abs(q.vx) * 0.55; } if (q.x > m + e) { q.x = m + e; q.vx = -Math.abs(q.vx) * 0.55; } }
+    if (q.y > KG.back - 8) { q.y = KG.back - 8; q.vy = -Math.abs(q.vy) * 0.3; }
+    if (v > 9 || q.z > 0) calm = false;
+  }
+  if (car.y > KG.pin - 40) { const dx = car.x - m, e = KG.hw; if (Math.abs(dx) < e && Math.abs(dx) > e - R) { car.x = m + Math.sign(dx) * (e - R); if (car.vx * dx > 0) car.vx *= -0.3; } else if (Math.abs(dx) >= e && Math.abs(dx) < e + R + 5) { car.x = m + Math.sign(dx) * (e + R + 5); if (car.vx * dx < 0) car.vx *= -0.3; } }
+  if (car.y > KG.back - 13) { car.y = KG.back - 13; if (car.vy > 60) { thud(car.vy, 70); shake = Math.min(8, shake + car.vy * 0.01); } car.vy = -Math.abs(car.vy) * 0.18; }
+  const cs = Math.hypot(car.vx, car.vy); if (cs < 7) car.vx = car.vy = 0;
+  if ((calm && cs < 7) || kg.t > 9) { car.vx = car.vy = 0; kgDone(); }
+  return true;
+}
+// Zeitlupe beim Einschlag. Wer schon „Gemütlich“ oder „Schnecke“ fährt, bekommt nicht noch mehr davon
+function kgTime(dt, ts) {
+  let w = 1; if (kg.past && game.state === "fly" && Math.abs(car.x - W / 2) < KG.hw) w = car.y < KG.pin - 110 ? 1 : kg.hit && car.y > KG.pin + 110 ? Math.min(1, 0.6 / ts) : Math.min(1, 0.3 / ts);
+  kg.slow += (w - kg.slow) * Math.min(1, dt * 9); return kg.slow;
+}
+function kgTick(dt) {
+  if (game.state === "aim" && kg.intro > 0) { kg.intro = Math.max(0, kg.intro - dt); if (dragging) kg.intro = 0; }
+  kg.zoom += ((kg.past ? 1 : kg.intro > 0 && game.state === "aim" ? sstep(kg.intro / KG.intro * 2 - 0.6) : 0) - kg.zoom) * Math.min(1, dt * 4);
+  if (game.state === "aim") camY = kg.intro > 0 ? Math.max(0, kgPan(LB.y) - viewH * 0.38) : camY * Math.exp(-dt * 8);
+  if (game.state === "done" && kg.wait > 0) { kg.wait -= dt; if (kg.wait <= 0) { kg.wait = 0; kg.try = 1; startTurn(); } }
+}
+function kgPan(y) { const k = sstep(Math.min(1, kg.intro / (KG.intro * 0.72))); return y + (KG.pin - 75 - y) * k; } // zuerst die Kegel zeigen, dann zurück zum Gummiband
+// Versuch zu Ende
+function kgDone() {
+  const p = curPlayer(), all = kgDown(), now = all - kg.first, strike = all === 10 && !kg.try, spare = all === 10 && !!kg.try;
+  game.state = "done"; if (fhUsed) { kg.fh = true; p.fh = true; }
+  const c = strike ? 25 : spare ? 10 : now; shotCoins += c; garage.coins += c; kg.coins += shotCoins; updateCoinUI();
+  kg.msg = strike ? "STRIKE!" : spare ? "Abgeräumt!" : !kg.past ? "Zu wenig Schwung!" : now === 0 ? "Daneben!" : now === 1 ? "1 Kegel!" : now + " Kegel!";
+  if (strike || spare) { fanfare(); kgConfetti(); } else jingle(false);
+  if (!kg.try && all < 10) { kg.wait = KG.wait; saveGarage(); updateHud(); return; } // gleich weiter mit dem zweiten Versuch
+  const pts = strike ? 20 : spare ? 15 : all; p.shots[game.round] = pts; if (strike) kgCount();
+  renderBoard(); updateHud();
+  const $ = id => document.getElementById(id), ex = $("resExtra");
+  $("resWho").textContent = p.name + " · Runde " + (game.round + 1);
+  $("resDist").className = "big kgd"; $("resDist").textContent = strike ? "🎳 Strike!" : spare ? "Abgeräumt!" : all + " Kegel";
+  ex.className = strike || spare ? "record" : "";
+  ex.textContent = (strike ? "Alle auf einmal! 20 Punkte" : spare ? "Alle mit zwei Versuchen! 15 Punkte" : all + (all === 1 ? " Punkt" : " Punkte")) + (kg.fh ? " · 🛟 mit Fahrhilfe" : "") + (kg.coins > 0 ? " · +" + kg.coins + (kg.coins === 1 ? " Münze" : " Münzen") : "");
+  const ml = $("resMissions"); ml.textContent = ""; ml.hidden = true;
+  for (const id of ["scOpen", "rpPlay", "rpSave", "rpMsg", "duShare", "gpRes", "olRes", "olEmRes"]) $(id).hidden = true;
+  albumShot({ d: 0, clean: 0, park: null, rec: false }, ml); if (!tutDone()) setTut(); saveGarage();
+  const nxt = nextTurn(true); $("next").textContent = nxt ? "Weiter: " + game.players[nxt.turn].name + " ist dran" : "Zum Endstand";
+  setTimeout(() => { if (game.state === "done" && game.mode === "bowl") { kg.try = 0; kg.pins = kg.pins.slice(); showOv("ovResult"); $("next").focus({ preventScroll: true }); } }, strike || spare ? 1700 : 1000);
+}
+function kgConfetti() { if (opts.fx === "low") return; const C = ["#e0402f", "#ffd23f", "#3cb043", "#2c6cd6", "#ff7ac0"]; for (let k = 0; k < 70; k++) fx.push({ x: W / 2 + (Math.random() - 0.5) * 150, y: KG.pin + Math.random() * 120, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, z: 10, vz: 130 + Math.random() * 190, life: 0, max: 1.6 + Math.random(), s: 2 + Math.random() * 2, col: C[k % 5], kc: [...hex3(C[k % 5]), 1] }); }
+// Rekorde der Kegelbahn nur auf diesem Gerät: bestes Ergebnis je Rundenzahl und Zahl der Strikes
+function kgBest() { try { const o = JSON.parse(localStorage.getItem("gf-kegel") || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } }
+function kgSave(o) { if (ADMIN.on) return; try { localStorage.setItem("gf-kegel", JSON.stringify(o)); } catch {} }
+function kgCount() { const o = kgBest(); o.s = (o.s || 0) + 1; kgSave(o); }
+function kgFinal(ranked) {
+  const o = kgBest(), k = "r" + game.rounds, t = total(ranked[0]), neu = t > 0 && t > ((o[k] && o[k].p) || 0); if (neu) { o[k] = { p: t, n: ranked[0].name }; kgSave(o); }
+  const rd = game.rounds === 1 ? "einer Runde" : game.rounds + " Runden";
+  return (neu ? "🎳 Neuer Kegel-Rekord bei " + rd + "!" : o[k] ? "Kegel-Rekord bei " + rd + ": " + o[k].p + " Punkte (" + o[k].n + ")." : "") + (o.s ? " Strikes bisher: " + o.s + "." : "");
+}
+function kgHudText() { return kg.past || game.state === "done" ? "🎳 " + kgDown() + "/10" : game.state === "fly" ? "Noch " + Math.max(0, Math.ceil((KG.foul - car.y) / UNITS_PER_M)) + " m" : "🎳 " + (10 - kgDown()) + " stehen"; }
+function kgWeights() {
+  const el = document.getElementById("kgW"); if (!el) return; el.hidden = gameMode !== "bowl"; if (el.hidden) return; el.textContent = "";
+  for (const [k, n] of [["c1", "n1"], ["c2", "n2"]]) { if (k === "c2" && mode !== 2) continue; const id = document.getElementById(k).value || "cabrio", w = kgWeight(id), b = document.createElement("b"); b.textContent = (document.getElementById(n).value.trim() || "Spieler") + " · " + carById(id).name; if (el.childNodes.length) el.append("\n"); el.append(b, " · Gewicht " + "●".repeat(w) + "○".repeat(5 - w) + (w > 3 ? " räumt viel ab" : w < 2 ? " leicht, gut zielen" : "")); }
+}
+for (const id of ["c1", "c2", "m1", "m2", "n1", "n2"]) document.getElementById(id).addEventListener(id[0] === "c" ? "change" : id[0] === "n" ? "input" : "click", () => setTimeout(kgWeights, 0));
+// ---- Anzeige über dem Spielfeld: Kegelbild und große Schrift ----
+function kgHud() {
+  if (!course.bowl || game.mode !== "bowl" || !["aim", "fly", "done"].includes(game.state) || visibleOv()) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = 1;
+  const g = 13, bw = 4 * g + 18, x = 8, y = 62, ink = hudBox(x, y, bw, bw + 10, 12, "rgba(20,28,36,.6)"); ctx.font = "800 10.5px Figtree, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = ink; ctx.fillText((kg.try + 1) + ". Versuch", x + bw / 2, y + bw - 1);
+  kg.pins.forEach(q => { const r = Math.round((q.y0 - KG.pin) / (KG.gap * 0.866)), px = x + bw / 2 + (q.x0 - W / 2) / KG.gap * g, py = y + 10 + (3 - r) * g; ctx.beginPath(); ctx.arc(px, py, 4.6, 0, 7); ctx.fillStyle = q.down ? "rgba(120,130,140,.28)" : "#ffffff"; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = q.down ? "rgba(120,130,140,.5)" : "#e0402f"; ctx.stroke(); });
+  let big = "", sub = ""; if (game.state === "done") { big = kg.msg; sub = kg.wait > 0 ? "Noch ein Versuch" : ""; } else if (game.state === "aim" && kg.intro > 0.4) { big = game.players.length > 1 ? curPlayer().name : "Runde " + (game.round + 1); sub = "Triff die Kegel!"; }
+  if (!big) return; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; let fs = 44; ctx.font = "900 44px Figtree, sans-serif"; const w = ctx.measureText(big).width; if (w > cssW - 40) { fs = 44 * (cssW - 40) / w; ctx.font = `900 ${fs}px Figtree, sans-serif`; }
+  const cy = cssH * (game.state === "aim" ? 0.7 : 0.27); ctx.lineWidth = 9; ctx.strokeStyle = "#1c2833"; ctx.strokeText(big, cssW / 2, cy); ctx.fillStyle = "#ffd23f"; ctx.fillText(big, cssW / 2, cy);
+  if (sub) { ctx.font = "800 19px Figtree, sans-serif"; ctx.lineWidth = 6; ctx.strokeText(sub, cssW / 2, cy + 38); ctx.fillStyle = "#fff"; ctx.fillText(sub, cssW / 2, cy + 38); }
+}
+// ---- 3D ----
+function kgScene(add, blob, say, t) {
+  const m = W / 2, RD = [0.86, 0.16, 0.12, 1], WT = [0.97, 0.96, 0.93, 1], WD = [0.62, 0.38, 0.18, 1], len = KG.back - KG.pin + 40;
+  for (const q of kg.pins) { if (q.gone) continue; const a = q.a, up2 = Math.abs(Math.sin(a)) * KG.r * 0.9; add("pin", mMul(mT(q.x, q.y, q.z + up2 + (Math.cos(a) < 0 ? -Math.cos(a) * KG.h : 0)), mRz(-q.h - q.yaw), mRx(-a), mS(2.1))); const l = Math.sin(a) * KG.h / 2, h = q.h + q.yaw; blob(q.x + Math.sin(h) * l, q.y + Math.cos(h) * l, 9 + Math.abs(l) * Math.abs(Math.sin(h)), 9 + Math.abs(l) * Math.abs(Math.cos(h)), Math.max(0.1, 0.5 - q.z / 90)); }
+  for (const s of [-1, 1]) { const x = m + s * (KG.hw + 3); add("slab", m4(mT(x, KG.pin - 40 + len / 2, 0), mS(6, len, 17)), WD); add("slab", m4(mT(x, KG.pin - 40 + len / 2, 17), mS(8, len, 3)), RD); add("ball", m4(mT(x, KG.pin - 40, 19), mS(6)), [1, 0.82, 0.25, 1]);
+    add("rod", mSeg([x + s * 3, KG.back + 14, 0], [x + s * 3, KG.back + 14, 62], 3), RD); add("ball", m4(mT(x + s * 3, KG.back + 14, 64), mS(5.5)), [1, 0.82, 0.25, 1]); }
+  for (let k = 0; k < 8; k++) add("slab", m4(mT(m - KG.hw + (k + 0.5) * KG.hw / 4, KG.back + 6, 0), mS(KG.hw / 4 + 0.1, 12, 24)), k % 2 ? WT : RD);
+  add("slab", m4(mT(m, KG.back + 14, 44), mS(KG.hw * 2 + 14, 5, 20)), [0.16, 0.36, 0.72, 1]); say("KEGELBAHN", m, KG.back + 6, 54, 11, "#ffe27a");
+  say("ABWURFLINIE", m, KG.foul - 14, 3, 6.5, "#ffffff");
+}
+// ---- Klassischer Look ----
+function kgLane2D(y0, y1, th) {
+  const m = W / 2, h = KG.hw, a = Math.max(0, y0), b = Math.min(y1, KG.back), f = KG.foul; if (b <= a) return;
+  ctx.fillStyle = th.road.edge; ctx.fillRect(m - h - 5, a, h * 2 + 10, b - a);
+  if (a < f) { ctx.fillStyle = th.road.fill; ctx.fillRect(m - h, a, h * 2, Math.min(b, f) - a); ctx.strokeStyle = th.road.edge; ctx.lineWidth = 7; for (let y = Math.max(190, Math.floor(a / 90) * 90); y < Math.min(b, f) - 20; y += 90) { ctx.beginPath(); ctx.moveTo(m - 20, y); ctx.lineTo(m, y + 18); ctx.lineTo(m + 20, y); ctx.stroke(); } }
+  if (b > f) { const c = Math.max(a, f); for (let k = 0; k < 16; k++) { ctx.fillStyle = k % 2 ? "#e0b071" : "#d6a463"; ctx.fillRect(m - h + k * h / 8, c, h / 8 + 0.3, b - c); } ctx.fillStyle = "#9c3a1c"; for (let k = -3; k <= 3; k++) { const x = m + k * 20, y = f + 62 - Math.abs(k) * 12; ctx.beginPath(); ctx.moveTo(x - 4, y - 7); ctx.lineTo(x + 4, y - 7); ctx.lineTo(x, y + 8); ctx.fill(); }
+    for (const s of [-1, 1]) { ctx.fillStyle = "#8a5a2c"; ctx.fillRect(m + s * (h + 3) - 4, KG.pin - 40, 8, KG.back - KG.pin + 48); } for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? "#f6f2ea" : "#e0402f"; ctx.fillRect(m - h + k * h / 4, KG.back, h / 4, 12); } }
+  ctx.fillStyle = "#d92b1f"; ctx.fillRect(m - h, f - 4, h * 2, 8); flipText("ABWURFLINIE", m, f - 16, "800 13px Figtree, sans-serif", "#fff", "center");
+}
+function kgPin2D(q, chase) { // von oben: Fuß und Kopf, dazwischen der Körper, je nach Kippwinkel gestreckt
+  if (q.gone) return; const l = Math.sin(q.a) * KG.h, h = q.h + q.yaw, x = q.x, y = q.y + q.z * 0.35, tx = x + Math.sin(h) * l, ty = y + Math.cos(h) * l;
+  ctx.lineCap = "round"; ctx.strokeStyle = "rgba(0,0,0,.22)"; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(q.x + 2, q.y - 2); ctx.lineTo(q.x + 2 + Math.sin(h) * l, q.y - 2 + Math.cos(h) * l + 0.01); ctx.stroke(); if (chase) return;
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx, ty + 0.01); ctx.stroke(); circ(x + (tx - x) * 0.3, y + (ty - y) * 0.3, 6, "#fff"); circ(x + (tx - x) * 0.68, y + (ty - y) * 0.68, 4.4, "#e0402f"); circ(tx, ty, 3.6, "#fff");
+}
+function kgPinUp(q, px, py, m, cam) { // von hinten: aufrecht stehendes Bild
+  const g = ctx, s = Math.sin(q.a), c = Math.cos(q.a), h = q.h + q.yaw - cam, r = Math.atan2(s * Math.sin(h), Math.max(-1, c + s * Math.cos(h) * 0.35)), k = Math.max(0.45, Math.hypot(s * Math.sin(h), c + s * Math.cos(h) * 0.35));
+  g.save(); g.translate(px, py - 3 * m * Math.abs(s)); g.rotate(r); g.scale(m * 2.1, -m * 2.1 * k); g.fillStyle = "#fff"; g.strokeStyle = "#1c2833"; g.lineWidth = 0.5; g.beginPath(); g.moveTo(-1.5, 0); g.bezierCurveTo(-3.4, 4, -2.4, 6, -1.25, 9); g.bezierCurveTo(-1.2, 10.4, -2.4, 13.8, 0, 14); g.bezierCurveTo(2.4, 13.8, 1.2, 10.4, 1.25, 9); g.bezierCurveTo(2.4, 6, 3.4, 4, 1.5, 0); g.closePath(); g.fill(); g.stroke(); g.fillStyle = "#e0402f"; g.fillRect(-1.3, 8.9, 2.6, 1.4); g.restore();
+}
+/*KEGEL1*/
 // ---------- Werte eines Schusses ----------
 let shot = {}, trickT = -9, combo = 0, mult = 1, multUntil = 0, pw = {}, pwGot = new Set(), fx = [], ghostRec = [], ghostData = null;
 function resetExtras() {
@@ -4415,30 +4614,34 @@ function drawGhost() {
 
 // ---------- Zielparken ----------
 let gameMode = "far";
-try { const gm = localStorage.getItem("gf-gmode"); if (gm === "park" || gm === "time") gameMode = gm; } catch {}
+try { const gm = localStorage.getItem("gf-gmode"); if (gm === "park" || gm === "time" || gm === "bowl") gameMode = gm; } catch {}
 function setGameMode(m) {
   gameMode = m;
   document.getElementById("gmFar").setAttribute("aria-pressed", String(m === "far"));
   document.getElementById("gmPark").setAttribute("aria-pressed", String(m === "park"));
   document.getElementById("gmTime").setAttribute("aria-pressed", String(m === "time"));
+  document.getElementById("gmBowl").setAttribute("aria-pressed", String(m === "bowl"));
   document.getElementById("ttWrap").hidden = m !== "time";
+  document.getElementById("setupMBox").hidden = m === "bowl"; kgWeights();
   document.getElementById("setupNote").textContent = m === "park"
-    ? "Zielparken: Halte möglichst genau im Ziel an. Mit dem Knopf „Bremse“ wirst du schnell langsamer. Ein Volltreffer gibt 100 Punkte, je Meter daneben 8 weniger. Zählt nicht für die Highscores."
-    : m === "time" ? "Zeitfahren: Erreiche das Ziel so schnell wie möglich. Bleibt das Auto stehen, ziehst du dort sofort wieder an – die Uhr läuft weiter. Die kürzeste Gesamtzeit gewinnt. Aufgaben für Sterne zählen hier nicht."
-    : "Beide fahren pro Runde dieselbe Strecke. Am Ende zählt die Summe aller Schüsse.";
+    ? "Halte genau im Ziel an. Volltreffer: 100 Punkte, je Meter daneben 8 weniger."
+    : m === "bowl" ? "Lenke um die Hindernisse und triff die Kegel. Zwei Versuche je Runde, Strike: 20 Punkte."
+    : m === "time" ? "So schnell wie möglich ins Ziel. Bleibst du stehen, ziehst du dort gleich wieder auf."
+    : "So weit wie möglich fahren. Am Ende zählt die Summe aller Schüsse.";
   try { localStorage.setItem("gf-gmode", m); } catch {}
 }
 document.getElementById("gmFar").addEventListener("click", () => setGameMode("far"));
 document.getElementById("gmPark").addEventListener("click", () => setGameMode("park"));
 document.getElementById("gmTime").addEventListener("click", () => setGameMode("time"));
+document.getElementById("gmBowl").addEventListener("click", () => setGameMode("bowl"));
 try { const d = localStorage.getItem("gf-ttdist"); if (["500", "1000", "2500", "5000"].includes(d)) document.getElementById("ttDist").value = d; } catch {}
 document.getElementById("ttDist").addEventListener("change", e => { try { localStorage.setItem("gf-ttdist", e.target.value); } catch {} });
 setGameMode(gameMode);
 function parkTarget() { const r = rng(game.seed * 3 + game.round * 17 + 1); return Math.round(45 + r() * 110); }
-function valFmt(v) { return game.mode === "park" ? String(Math.round(v)) : game.mode === "time" ? fmtTime(v) : fmt(v); }
-function unitTxt() { return game.mode === "park" ? " Punkte" : game.mode === "time" ? " min" : " m"; }
-function markM(p) { return game.mode === "park" ? (p.dist || [])[game.round] : game.mode === "time" ? null : p.shots[game.round]; }
-function hudDistText() { return game.mode === "park" ? fmt(distM()) + " / " + parkTarget() + " m" : game.mode === "time" ? Math.floor(Math.min(distM(), game.ttTarget)) + "/" + game.ttTarget + " m" : fmt(distM()) + " m"; }
+function valFmt(v) { return game.mode === "park" || game.mode === "bowl" ? String(Math.round(v)) : game.mode === "time" ? fmtTime(v) : fmt(v); }
+function unitTxt() { return game.mode === "park" || game.mode === "bowl" ? " Punkte" : game.mode === "time" ? " min" : " m"; }
+function markM(p) { return game.mode === "bowl" ? null : game.mode === "park" ? (p.dist || [])[game.round] : game.mode === "time" ? null : p.shots[game.round]; }
+function hudDistText() { return game.mode === "bowl" ? kgHudText() : game.mode === "park" ? fmt(distM()) + " / " + parkTarget() + " m" : game.mode === "time" ? Math.floor(Math.min(distM(), game.ttTarget)) + "/" + game.ttTarget + " m" : fmt(distM()) + " m"; }
 let hornShown = false;
 function syncHorn() { const want = ["aim", "fly", "done"].includes(game.state) && !rp; if (want !== hornShown) { hornShown = want; document.getElementById("hudHorn").hidden = !want; } }
 function drawParkTarget(y0, y1) {
@@ -4609,7 +4812,7 @@ function tutBox(lines, y) {
   ctx.fillStyle = hudBox(cssW / 2 - w / 2, y, w, h, 12, "rgba(20,28,36,.82)"); lines.forEach((l, i) => ctx.fillText(l, cssW / 2, y + 18 + i * 21));
 }
 function drawTutorial() {
-  if (tutDone()) return drawWorldHint();
+  if (tutDone()) return course.bowl ? undefined : drawWorldHint();
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const t = performance.now() / 1000;
   if (game.state === "aim" && !dragging && Math.hypot(pull.x, pull.y) === 0) {
@@ -4653,6 +4856,7 @@ function drawChaseSprites(f, hzY, shx) {
     if (pr.z < 45 || pr.z > zMax || Math.abs(pr.x - cssW / 2) > cssW / 2 + half * pr.m) continue;
     list.push({ pr, o });
   }
+  if (course.bowl) { for (const q of kg.pins) if (!q.gone) list.push({ pr: proj(q.x, q.y), pin: q }); for (const x of [-1, 1]) list.push({ pr: proj(W / 2 + x * (KG.hw + 10), KG.back + 8), post: 1 }); }
   const gp = ghostPos(); if (gp) list.push({ pr: proj(gp.x, gp.y), ghost: gp });
   for (const q of gpPos()) list.push({ pr: proj(q.x, q.y), ghost: q });
   const pkp = scPackPos(); if (pkp) list.push({ pr: proj(pkp.x, pkp.y), pack: pkp });
@@ -4673,6 +4877,8 @@ function drawChaseSprites(f, hzY, shx) {
       if (it.car && car.dirty && game.state !== "aim") { ctx.save(); ctx.rotate(-(P.ang - h)); drawDirtOn(ctx); ctx.restore(); }
       if (it.car && car.gum > simTime && game.state !== "aim") { ctx.save(); ctx.rotate(-(P.ang - h)); drawGumOn(ctx); ctx.restore(); }
       if (it.car && (pw.shield || simTime < pw.magnet) && game.state === "fly") { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.strokeStyle = pw.shield ? "rgba(120,180,255,.85)" : "rgba(224,64,47,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(pr.x, pr.y - P.hz * m * 0.9 - 4 * m, 15 * m, 13 * m, 0, 0, 7); ctx.stroke(); }
+    } else if (it.pin) { ctx.globalAlpha = 1; ctx.setTransform(dpr, 0, 0, dpr, shx, 0); kgPinUp(it.pin, pr.x, pr.y - it.pin.z * pr.m, pr.m, h);
+    } else if (it.post) { ctx.setTransform(dpr, 0, 0, dpr, shx, 0); ctx.fillStyle = "#8a5a2c"; ctx.fillRect(pr.x - 3 * pr.m, pr.y - 42 * pr.m, 6 * pr.m, 42 * pr.m); ctx.fillStyle = "#e0402f"; ctx.beginPath(); ctx.arc(pr.x, pr.y - 42 * pr.m, 5 * pr.m, 0, 7); ctx.fill();
     } else if (it.pack) {
       ctx.setTransform(dpr, 0, 0, dpr, shx, 0);
       scPackArt(ctx, pr.x, pr.y - 30 * pr.m, pr.m * 1.8, false);
@@ -5452,7 +5658,7 @@ function addWorldExtras(c, i, items) {
   if (th.rare === "dragon") for (const o of items.filter(o => o.type === "volcano")) items.push({ type: "fire", id: "f" + i, x: o.x, y: o.y, r: o.r, ph: o.ph });
 }
 // Reibung, Lenkung, Schwerkraft und Schmutz
-function fricMul() { const th = themeOf(); let k = th.slip ? (slickNow ? 0.2 : th.slip) : 1; if (car.dirty) k *= 1.9; if (car.gum > simTime) k *= GUM_FRIC; return k; }
+function fricMul() { if (course.bowl) return 0.5; const th = themeOf(); let k = th.slip ? (slickNow ? 0.2 : th.slip) : 1; if (car.dirty) k *= 1.9; if (car.gum > simTime) k *= GUM_FRIC; return k; }
 // Saison „Zuckerfasching“: Kaugummi bleibt an den Rädern kleben und bremst, bis er abfällt oder ein Sprung ihn abschüttelt (mit Zuckerschub)
 const GUM_T = 4, GUM_FRIC = 3, GUM_BOOST = 90;
 function gumStep() {
@@ -5462,7 +5668,7 @@ function gumStep() {
   if (v > 1) { car.vx *= nv / v; car.vy *= nv / v; }
   pops.push({ x: car.x, y: car.y + 24, t: 0, text: "Kaugummi ab! Zuckerschub!" }); chime();
 }
-function steerMul() { const th = themeOf(); return th.slip ? (slickNow ? 0.35 : 0.55 + 0.45 * th.slip) : 1; }
+function steerMul() { if (course.bowl) return 1; const th = themeOf(); return th.slip ? (slickNow ? 0.35 : 0.55 + 0.45 * th.slip) : 1; }
 function gravMul() { return themeOf().grav || 1; }
 function onHitExtra(o) {
   const th = themeOf(); shot.hi = (shot.hi || 0) + 1; if (o.type === "critter") shot.cr = (shot.cr || 0) + 1;
@@ -5672,7 +5878,7 @@ function otExtra(c, i) {
 }
 function liveChunk(c, i) {
   const base = chunk(c, i);
-  if (c !== course || game.mode === "time" || !["aim", "fly", "done", "paused"].includes(game.state)) return base;
+  if (c !== course || c.bowl || game.mode === "time" || !["aim", "fly", "done", "paused"].includes(game.state)) return base;
   const p = otLevel(), out = [];
   for (const o of otExtra(c, i)) { let f = otFate.get(o); if (f === undefined) { f = otHash(o) < p; otFate.set(o, f); } if (f) out.push(o); }
   for (const o of base) {
@@ -5706,7 +5912,7 @@ function ttFinish() {
   const best0 = ttBest(), rec = ttSaveBest(t);
   renderBoard(); updateHud(); jingle(rec);
   document.getElementById("resWho").textContent = p.name + " · Runde " + (game.round + 1) + " · " + game.ttTarget + " m";
-  document.getElementById("resDist").textContent = fmtTime(t) + " min";
+  document.getElementById("resDist").className = "big"; document.getElementById("resDist").textContent = fmtTime(t) + " min";
   const ex = document.getElementById("resExtra");
   ex.className = rec ? "record" : "";
   ex.textContent = (rec ? (best0 ? "Neue Bestzeit!" : "Erste Bestzeit!") : "Bestzeit: " + fmtTime(best0) + " min") + " · " + tt.shots + (tt.shots === 1 ? " Schuss" : " Schüsse");
@@ -8215,7 +8421,7 @@ ED_TOOLS.splice(ED_TOOLS.length - 1, 0, ["hill", "Hügel", "⛰️"], ["dip", "M
 
 const HILL_L = 260, HILL_A = 48;
 function hillProf(c) {
-  if (!c) return null;
+  if (!c || c.bowl) return null;
   if (c.hp === undefined) {
     if (c.custom) { const it = (c.custom.items || []).filter(x => x.t === "hill" || x.t === "dip").map(x => ({ y: x.y, s: x.t === "hill" ? 1 : -1 })); c.hp = it.length ? { items: it } : false; }
     else c.hp = c.th && c.th.hills ? Object.assign({}, c.th.hills) : false;
@@ -10639,7 +10845,7 @@ const G3_GVS = `#version 300 es
 precision highp float; layout(location=0) in vec2 p; uniform mat4 uVP; uniform vec3 uCam; ${G3_ROW} out vec3 w; void main(){ w = vec3(p.x + 210., p.y + uR0, 0.); w.z = row(w.y).g; gl_Position = uVP * vec4(w, 1.); }`;
 // Boden: Muster, Straße, Fluss und Pfützen werden je Bildpunkt berechnet und bleiben dadurch immer scharf. Alle Farben kommen aus THEMES, BANDS und PUDDLES
 const G3_GFS = G3_LIB + `in vec3 w; out vec4 o; ${G3_ROW}
-uniform vec4 uRiv[4], uPud[20], uLin[5], uCu[3]; uniform vec3 uLiC[5], uG[2], uE[2], uRd[3], uB[4], uPc[6], uZg[5]; uniform float uPk[20]; uniform int uNR, uNP, uNL, uNC, uNZ, uPat, uRk, uOut, uWk, uLn; uniform vec3 uTgt; uniform float uFinish, uZo, uHi, uEnd, uPh; uniform vec2 uPg; uniform sampler2D uFoto;
+uniform vec4 uRiv[4], uPud[20], uLin[5], uCu[3]; uniform vec3 uLiC[5], uG[2], uE[2], uRd[3], uB[4], uPc[6], uZg[5]; uniform float uPk[20]; uniform int uNR, uNP, uNL, uNC, uNZ, uPat, uRk, uOut, uWk, uLn; uniform vec3 uTgt; uniform float uFinish, uZo, uHi, uEnd, uPh; uniform vec4 uBl; uniform vec2 uPg; uniform sampler2D uFoto;
 vec2 rot(vec2 q, float a){ float c = cos(a), s = sin(a); return vec2(q.x * c - q.y * s, q.x * s + q.y * c); }
 float disc(vec2 q, float r, float a){ return smoothstep(r + a, r - a, length(q)); }
 float caps(vec2 P, float s, float l, float t, float a, float se){ vec2 c = floor(P / s), q = P - (c + .5 + .3 * (vec2(hs(c + se), hs(c + se + 7.)) - .5)) * s; q = rot(q, hs(c + se + 13.) * 6.28); q.x = max(abs(q.x) - l, 0.); return smoothstep(t + a, t - a, length(q)); } // kurzer Strich je Kästchen
@@ -10702,6 +10908,17 @@ void main(){
       else { as *= .92 + .12 * smoothstep(.49, .51, texture(uN, P / 300.).r); float g = smoothstep(1.3 + aw, 1.3 - aw, abs(ad - 31.)); as = mix(as, uRd[2], g); glow += uRd[2] * g * 1.1; }
       float li = float(uLn) * smoothstep(1.5 + aw, 1.5 - aw, ad) * smoothstep(0., py * 2. / 72. + .02, .2083 - abs(fract(P.y / 72.) - .5)); as = mix(as, uRd[2], li); if (uRk == 3) glow += uRd[2] * li * .9;
       al = mix(al, mix(k, as, rd), e0);
+    }
+    // ---- Kegelbahn: breiter Anlauf, rote Abwurflinie, dahinter poliertes Holz ----
+    if (uBl.w > .5 && P.y < uBl.y && ad < uBl.z + 7.) {
+      float li = P.x - 210., q = li / 10., pi = floor(q), f = fract(q), g = hs(vec2(pi, floor(P.y / 130. + hs(vec2(pi, 2.)) * 5.)));
+      vec3 wd = lin(mix(vec3(.80,.55,.30), vec3(.92,.70,.43), g)) * (.94 + .10 * texture(uN, vec2(P.x * .03 + g, P.y * .002)).r); wd *= mix(.78, 1., smoothstep(.0, .05 + aw * .1, min(f, 1. - f)));
+      vec3 ap = uRd[1]; ap = mix(ap, uRd[0], smoothstep(1.2 + aw, 1.2 - aw, abs(ad - uBl.z + 5.)) * .8);
+      if (ad < 22. && P.y > 190.) { float v = fract((P.y + ad * .9) / 90.); ap = mix(ap, uRd[0], smoothstep(.02, .035, v) * smoothstep(.115, .10, v) * .55); }
+      vec3 c = mix(ap, wd, step(uBl.x, P.y)); float d2 = P.y - uBl.x;
+      for (int k = -3; k <= 3; k++) { vec2 m = vec2(li - float(k) * 20., d2 - 62. + abs(float(k)) * 12.); c = mix(c, vec3(.45,.10,.04), smoothstep(aw, -aw, abs(m.x) * 2.2 + m.y - 7.) * step(-7., m.y)); } // Zielpfeile
+      c = mix(c, vec3(.80,.03,.02), smoothstep(4.5 + py, 4.5 - py, abs(d2)));
+      al = mix(mix(uRd[0], vec3(.05), step(uBl.x, P.y) * .75), c, smoothstep(uBl.z + aw, uBl.z - aw, ad));
     }
     // ---- Hügel: bergauf dunkler mit orangen Pfeilen, bergab heller mit blauen ----
     if (uHi > .5) { float sl = (row(P.y + 6.).g - row(P.y - 6.).g) / 12., k = floor(clamp(sl, -.5, .5) * 9. + .5) / 9.; al *= 1. - .95 * k; float h = R.g / 16. + sin(P.x / 37.) * .1, g = abs(fract(h) - .5), fh = fwidth(h); if (ad > 38.) al = mix(al, vec3(.95), smoothstep(.5 - fh * 1.1 - .02, .5, g) * .34 * step(fh, .4));
@@ -11220,7 +11437,7 @@ function g3Text(G, txt, col = "#ffffff", edge = "rgba(20,28,36,.75)") {
 // Gras, Blumen und Kleinkram je Streckenabschnitt: nur Schmuck, darum nicht dort, wo Hindernisse oder Straße sind
 const g3H = y => hillProf(course) ? hillV(y) : 0;
 function g3Meadow(G, i) {
-  const key = (course.custom ? course.custom.id + "." + edVer + "." : "") + course.lv + ":" + course.seed + ":" + i; let m = G.ch.get(key); if (m) { m.at = g3.n; return m; }
+  const ROAD_HALF = course.bowl ? KG.hw + 8 : 34, key = (course.bowl ? "kegel" : "") + (course.custom ? course.custom.id + "." + edVer + "." : "") + course.lv + ":" + course.seed + ":" + i; let m = G.ch.get(key); if (m) { m.at = g3.n; return m; }
   const R = rng(course.seed * 53 + i * 977 + 1), items = i < 0 ? [] : chunk(course, i), L = g3Lv(), Z = g3Zn(i * CH + 150), zg = Z.g, st = new Map(), dz = [], bare = course.custom && course.custom.photo;
   const ok = (x, y) => Math.abs(x - roadX(course, y)) > ROAD_HALF + 8 && items.every(o => o.type === "river" ? Math.abs(y - o.y) > o.h / 2 + 9 : o.type === "house" ? x < o.x - 2 || x > o.x + o.w + 2 || y < o.y - 6 || y > o.y + o.h + 2 : o.type === "puddle" ? Math.hypot((x - o.x) / o.rx, (y - o.y) / o.ry) > 1.15 : o.type === "critter" || o.type === "current" ? true : Math.hypot(x - o.x, y - o.y) > (o.type === "volcano" ? o.r : o.type === "tree" ? o.r * 0.6 : o.type === "drawing" ? 30 : 14));
   const put = (k, x, y, M, c) => { let a = st.get(k); if (!a) st.set(k, a = []); const n = a.length; a.push(...M, ...c); a[n + 14] += g3H(y); };
@@ -11281,7 +11498,7 @@ function g3Scene(G, now, dt) {
     if (L && game.state !== "aim") { const a = Math.min(1, L.t / L.dur) * Math.PI * 2; ang = rdA(L.cy); const ex = car.x - L.cx + L.s * L.r * Math.cos(a), ez = Math.max(0, car.lz - 14 * (1 - Math.cos(a))); x = L.cx - L.s * L.r + Math.sin(ang) * Math.sin(a) * 26 + (Math.abs(ex) < 30 ? ex : 0); y = L.cy + Math.cos(ang) * Math.sin(a) * 26; z = 27 - Math.cos(a) * 26 + ez; pitch = a; } // ex, ez: weiches Einfädeln vom Rand
     else if (pose.hz > 0.5) pitch = Math.max(-0.35, Math.min(0.4, (car.vz || 0) / 700));
     { // Federung: Aufsetzen, Beschleunigen und Bremsen bewegen die Karosserie, die Räder bleiben am Boden
-      const acc = Math.max(-1500, Math.min(2600, (v - cam.v) / dt)), rough = game.state === "fly" && !pose.hz && Math.abs(pose.x - roadX(course, pose.y)) > ROAD_HALF ? 1 : 0; cam.v = v; if (cam.hz > 4 && z < 0.5) cam.bv -= 60; cam.hz = pose.hz; cam.bv += (-cam.bz * 420 - cam.bv * 13) * dt; cam.bz = Math.max(-1.5, Math.min(2.2, cam.bz + cam.bv * dt)); if (rough && v > 60) cam.bv += (Math.random() - 0.5) * 34;
+      const acc = Math.max(-1500, Math.min(2600, (v - cam.v) / dt)), rough = game.state === "fly" && !pose.hz && Math.abs(pose.x - roadX(course, pose.y)) > roadHalf() ? 1 : 0; cam.v = v; if (cam.hz > 4 && z < 0.5) cam.bv -= 60; cam.hz = pose.hz; cam.bv += (-cam.bz * 420 - cam.bv * 13) * dt; cam.bz = Math.max(-1.5, Math.min(2.2, cam.bz + cam.bv * dt)); if (rough && v > 60) cam.bv += (Math.random() - 0.5) * 34;
       const np = game.state === "fly" && !pose.hz ? Math.max(-0.05, Math.min(0.09, acc * 0.00005)) : 0; cam.pt += (np - cam.pt) * Math.min(1, dt * 7); }
     g3Decal(G, pose.col);
     carAt(x, y, z, ang, pose.steer || 0, pose.col, 1, { up: garage.owned.includes(pose.col.id) ? upsOf(pose.col.id) : null, lv: partLevel, pitch, dirt: car.gum > simTime && game.state !== "aim" ? [1, 0.5, 0.75] : car.dirty ? [0.36, 0.24, 0.13] : null, roll: -cam.roll, spin: g3Spin, bz: cam.bz, nick: cam.pt }); S.car = [x, y, z]; g3.carP = S.car;
@@ -11292,7 +11509,7 @@ function g3Scene(G, now, dt) {
       if (sl && Math.hypot(x - g3SkAt[0], y - g3SkAt[1]) > 5) { g3SkAt = [x, y]; for (const q of [-5.6, 5.6]) { const sx = x - fx * 8 + fy * q, sy = y - fy * 8 - fx * q; g3Skid.push({ x: sx, y: sy, fx, fy, t }); if (opts.fx !== "low") g3Dust.push({ x: sx, y: sy, z: 1.5, vx: car.vx * 0.1, vy: car.vy * 0.1, vz: 14, l: 0, m: 0.8, g: false, w: 1, s: 2.6 + Math.random() * 2 }); } }
       if (on && v > 620 && low) for (const q of [-3.1, 3.1]) for (let k = 0; k < 3; k++) { const fl = 0.8 + Math.random() * 0.4; bill(x - fx * (15 + k * 3.2) + fy * q, y - fy * (15 + k * 3.2) - fx * q, z + 2.3, (2.3 - k * 0.55) * fl, k ? [1.5, 0.55, 0.1] : [1.6, 1.3, 0.7], 0.85 - k * 0.2); } }
     // Staub und Grashalme beim Fahren
-    if (fly3 && !pose.hz && !L && v > 60 && opts.fx !== "low") { const off = Math.abs(car.x - roadX(course, car.y)) > ROAD_HALF, n = dt * (off ? 70 : 16); for (let k = 0; k < Math.floor(n + Math.random()); k++) g3Dust.push({ x: x - Math.sin(ang) * 11 + (Math.random() - 0.5) * 12, y: y - Math.cos(ang) * 11, z: 1.5, vx: car.vx * 0.15 + (Math.random() - 0.5) * 40, vy: car.vy * 0.15, vz: off ? 40 + Math.random() * 60 : 12, l: 0, m: off ? 0.7 : 0.5, g: off && Math.random() < 0.6, s: 2 + Math.random() * 3 }); }
+    if (fly3 && !pose.hz && !L && v > 60 && opts.fx !== "low") { const off = Math.abs(car.x - roadX(course, car.y)) > roadHalf(), n = dt * (off ? 70 : 16); for (let k = 0; k < Math.floor(n + Math.random()); k++) g3Dust.push({ x: x - Math.sin(ang) * 11 + (Math.random() - 0.5) * 12, y: y - Math.cos(ang) * 11, z: 1.5, vx: car.vx * 0.15 + (Math.random() - 0.5) * 40, vy: car.vy * 0.15, vz: off ? 40 + Math.random() * 60 : 12, l: 0, m: off ? 0.7 : 0.5, g: off && Math.random() < 0.6, s: 2 + Math.random() * 3 }); }
     if (live && game.state === "fly" && pw.shield) add("bubble", mMul(mT(x, y, z + 6), mS(1.55, 1.75, 1.2)), [0.5, 0.75, 1, 1]);
     if (live && game.state === "fly" && simTime < pw.magnet) for (let k = 0; k < 3; k++) { const q = (t * 0.9 + k / 3) % 1; add("ring", mMul(mT(x, y, 2), mS(70 * (1 - q) + 8)), [1, 0.3, 0.25, 0.5 * q]); }
   }
@@ -11417,7 +11634,7 @@ function g3Scene(G, now, dt) {
     else if (q.k === "fly" && q.y < cam.y + 380) { const a = t * 0.8 + q.p, x = q.x + Math.sin(a) * 16, y = q.y + Math.cos(a * 1.3) * 12, z = 11 + Math.sin(a * 2.3) * 4, fl = 0.5 + 0.9 * Math.sin(t * 18 + q.p), T = mMul(mT(x, y, z), mRz(-a), mS(1.3)); add("wing", m4(T, mRy(-fl)), [...q.c, 1]); add("wing", mMul(T, mRy(fl), mS(-1, 1, 1)), [...q.c, 1]); }
   }
   // Wimpelkette mit Namen, wo ein neuer Abschnitt beginnt
-  for (let n = Math.max(0, Math.floor((y0 - 200) / G3_ZL)); n * G3_ZL < y1; n++) { let y = n * G3_ZL + (n ? 0 : 190); for (let k = 0; k < 8 && items.some(o => ["loop", "ramp", "river", "house"].includes(o.type) && Math.abs(o.y + (o.type === "house" ? o.h / 2 : 0) - y) < (o.type === "loop" ? 110 : 52)); k++) y += 26; if (y > y1) continue; const x = roadX(course, y), a = rdA(y); add("bunt", mMul(mT(x, y, 0), mRz(-a), mS(1.06, 1, 1))); for (const s of [-1, 1]) blob(x + s * 49, y, 5, 5, 0.4); say(g3Zn(y).n, x, y, 62, 6.5, "#ffffff", 1, 1); }
+  if (course.bowl) kgScene(add, blob, say, t); else for (let n = Math.max(0, Math.floor((y0 - 200) / G3_ZL)); n * G3_ZL < y1; n++) { let y = n * G3_ZL + (n ? 0 : 190); for (let k = 0; k < 8 && items.some(o => ["loop", "ramp", "river", "house"].includes(o.type) && Math.abs(o.y + (o.type === "house" ? o.h / 2 : 0) - y) < (o.type === "loop" ? 110 : 52)); k++) y += 26; if (y > y1) continue; const x = roadX(course, y), a = rdA(y); add("bunt", mMul(mT(x, y, 0), mRz(-a), mS(1.06, 1, 1))); for (const s of [-1, 1]) blob(x + s * 49, y, 5, 5, 0.4); say(g3Zn(y).n, x, y, 62, 6.5, "#ffffff", 1, 1); }
   // Luftballons, Papierflieger und Vögel
   { const [big, pl, fl] = g3Lv().air; const q = big && g3Tok(big), far1 = q && !["balloon", "ptero", "fee", "qualle", "schildk"].includes(q.m);
     if (q) for (let n = Math.floor(y0 / 640); n <= y1 / 640; n++) { const r = rng(course.seed + n * 71), s = n % 2 ? 1 : -1, x = W / 2 + s * (270 + r() * 130), y = n * 640 + r() * 300, b = q.m === "balloon", a = t * 0.3 + n * 2; if (b || far1) add(q.m, mMul(mT(x + Math.sin(a) * 8, y, 34 + r() * 30 + Math.sin(t * 0.8 + n) * 5), mRz(t * 0.1 + n), mS(1.25)), g3Col(q, r())); else { const X = W / 2 + Math.sin(a) * 230, Y = y + Math.cos(a) * 110; add(q.m, mMul(mT(X, Y, 74 + Math.sin(a * 2) * 8), mRz(Math.atan2(-Math.cos(a) * 230, -Math.sin(a) * 110)), mS(1.15)), g3Col(q, r())); blob(X, Y, 15, 15, 0.2); } if (b) blob(x, y, 30, 30, 0.25); }
@@ -11432,14 +11649,14 @@ function g3Scene(G, now, dt) {
     if (aim && len > 12 && pull.y < -4) for (let d = 24, k = 0; d < 40 + len * 1.6; d += 13, k++) { const q = 1 + 0.25 * Math.sin(t * 8 - k); add("ball", m4(mT(bx + fx * d, by + fy * d, 1.5), mS(1.9 * q, 1.9 * q, 1)), [1, 0.95, 0.6, 1]); }
   }
   // ---- Linien und Schriften am Boden ----
-  for (let m = Math.max(10, Math.ceil((y0 - ANCHOR.y) / 200) * 10); ANCHOR.y + m * 20 < cam.y + (up ? 1000 : 620); m += 10) { const y = ANCHOR.y + m * 20, side = roadX(course, y) > 90 ? -1 : 1, x = roadX(course, y) + side * 52, T = g3Text(G, m + " m", "#5b3a1d", "rgba(0,0,0,0)"), h = Math.min(4.4, 11 / T.r); add("plank", m4(mT(x, y + 1, 5), mS(1.8, 1.8, 10))); if (up) { add("plank", mMul(mT(x, y, 12.5), mRx(-0.85), mS(27, 1.4, 12)), G3_W); txt.push({ T, a: [x, y - 0.9, 13.6], r: [h * 1.25 * T.r, 0, 0], u: [0, h * 0.94, h * 0.83], al: 1 }); } else { add("plank", m4(mT(x, y, 12.5), mS(25, 1.4, 10)), G3_W); txt.push({ T, a: [x, y - 1.2, 12.2], r: [h * T.r, 0, 0], u: [0, 0, h], al: 1 }); } }
+  for (let m = Math.max(10, Math.ceil((y0 - ANCHOR.y) / 200) * 10); ANCHOR.y + m * 20 < Math.min(cam.y + (up ? 1000 : 620), course.bowl ? KG.foul : 1e9); m += 10) { const y = ANCHOR.y + m * 20, side = roadX(course, y) > 90 ? -1 : 1, x = roadX(course, y) + side * (course.bowl ? KG.hw + 19 : 52), T = g3Text(G, m + " m", "#5b3a1d", "rgba(0,0,0,0)"), h = Math.min(4.4, 11 / T.r); add("plank", m4(mT(x, y + 1, 5), mS(1.8, 1.8, 10))); if (up) { add("plank", mMul(mT(x, y, 12.5), mRx(-0.85), mS(27, 1.4, 12)), G3_W); txt.push({ T, a: [x, y - 0.9, 13.6], r: [h * 1.25 * T.r, 0, 0], u: [0, h * 0.94, h * 0.83], al: 1 }); } else { add("plank", m4(mT(x, y, 12.5), mS(25, 1.4, 10)), G3_W); txt.push({ T, a: [x, y - 1.2, 12.2], r: [h * T.r, 0, 0], u: [0, 0, h], al: 1 }); } }
   if (bestAll > 0 && game.mode === "far") { const y = ANCHOR.y + bestAll * 20; if (y > y0 && y < y1) { S.lin.push([y, 1.5, 1, [1, 0.82, 0.25]]); say("Rekord " + fmt(bestAll) + " m", W / 2, y, 30, 7, "#ffe27a"); } }
   game.players.forEach((p, i) => { if (i === game.turn || markM(p) == null || S.lin.length > 4) return; const y = ANCHOR.y + markM(p) * 20; if (y < y0 || y > y1) return; S.lin.push([y, 1.5, 0, hex3(/^#[0-9a-f]{6}$/i.test(p.color) ? p.color : "#2c6cd6")]); say(p.name + " " + fmt(markM(p)) + " m", W / 2, y, 20, 6.5, "#ffffff"); });
   const play = game.players.length && !["menu", "setup"].includes(game.state);
   if (game.mode === "park" && play) { const T = parkTarget(), y = ANCHOR.y + T * 20; S.tgt = [roadX(course, y), y, 1]; if (y < y1) say("ZIEL " + T + " m", roadX(course, y), y + 40, 46, 9, "#ffffff"); }
   if (game.mode === "time" && play) { S.fin = ANCHOR.y + game.ttTarget * 20; if (S.fin < y1) { for (const x of [EDGE + 8, W - EDGE - 8]) add("rod", mSeg([x, S.fin, 0], [x, S.fin, 60], 2.4), [1, 0.82, 0.25, 1]); add("plank", m4(mT(W / 2, S.fin, 58), mS(W - 2 * EDGE, 2, 14)), G3_W); say("ZIEL " + game.ttTarget + " m", W / 2, S.fin - 3, 58, 7, "#ffffff"); } }
   // ---- Effekte aus dem Spiel ----
-  for (const p of fx) { const k = p.life / p.max; if (p.col) add("ball", m4(mT(p.x, p.y, p.z), mS(p.s)), [1, 1, 1, 1]); else { add("spark", m4(mT(p.x, p.y, p.z + 1), mS(p.s * 0.8)), [1, 0.6 - k * 0.5, 0.1, 1]); if (k < 0.5) bill(p.x, p.y, p.z + 1, p.s * 3, [1, 0.5, 0.1], 0.3); } }
+  for (const p of fx) { const k = p.life / p.max; if (p.col) add("ball", m4(mT(p.x, p.y, p.z), mS(p.s)), p.kc || [1, 1, 1, 1]); else { add("spark", m4(mT(p.x, p.y, p.z + 1), mS(p.s * 0.8)), [1, 0.6 - k * 0.5, 0.1, 1]); if (k < 0.5) bill(p.x, p.y, p.z + 1, p.s * 3, [1, 0.5, 0.1], 0.3); } }
   for (const p of pops) { const a = Math.max(0, 1 - p.t / 0.9); say(p.text || "+ Schwung", p.x, p.y + 6, 26 + p.t * 34, 5.4, "#ffec96", Math.min(1, a * 1.6)); add("ring", m4(mT(p.x, p.y, 2), mS(10 + p.t * 50)), [1, 0.84, 0.3, 0.9 * a]); }
   if (fhOn() && game.state === "fly" && car.vy > 20) for (const o of items) { if (!["tree", "volcano", "critter", "house"].includes(o.type)) continue; const ox = o.type === "house" ? o.x + o.w / 2 : o.type === "critter" ? crX(o) : o.x, oy = o.type === "house" ? o.y + o.h / 2 : o.y, d = oy - car.y, r = o.type === "house" ? Math.max(o.w, o.h) / 2 : o.r; if (d < 30 || d > 460 || Math.abs(car.x + car.vx / car.vy * d - ox) > r + 22) continue; add("ring", mMul(mT(ox, oy, 2.5), mS(r + 10, r + 10, 30)), [1, 0.2, 0.12, 1]); say("!", ox, oy, 62, 14, "#ff5040"); }
   // ---- Rand und Umgebung ----
@@ -11508,7 +11725,7 @@ function g3Draw() {
   }
   const hl = !!hillProf(course), ta = hl ? hillV(cam.y) : 0; cam.alt = !hl ? 0 : Math.abs(ta - (cam.alt || 0)) > 60 || rp ? ta : cam.alt + (ta - cam.alt) * Math.min(1, dt * 9); if (hl && !g3Top() && !rp) pi -= Math.max(-0.16, Math.min(0.2, (hillV(cam.y + 60) - hillV(cam.y - 20)) / 80 * 0.75));
   const up = g3Top(), hc = up ? 0 : hd; { const q = cam.x + (roadX(course, cam.y + 260) - cam.x) * 0.3; cam.ux = cam.ux == null || Math.abs(q - cam.ux) > 200 ? q : cam.ux + (q - cam.ux) * Math.min(1, dt * 5); } // schaut in die nächste Kurve
-  let bw = 0; if (up) { const ed = game.state === "edit"; pi = ed ? 1.18 : G3_UP; bw = ed ? W + 34 : Math.max(310, 520 * w / h) * (1 + cam.sp * 0.16); // im Baukasten: ganze Breite, steiler von oben
+  let bw = 0; if (up) { const ed = game.state === "edit"; pi = ed ? 1.18 : G3_UP; bw = ed ? W + 34 : Math.max(310, 520 * w / h) * (1 + cam.sp * 0.16) * (course.bowl ? 1 - 0.34 * kg.zoom : 1); // im Baukasten: ganze Breite, steiler von oben
     Bk = UD * Math.cos(pi); Hh = UD * Math.sin(pi); f = w / h * UD / (bw / 2); cam.roll = 0; }
   const s = Math.sin(hc), c = Math.cos(hc), cp = Math.cos(pi), sp = Math.sin(pi), C = [(up ? W / 2 + Math.max(-1, Math.min(1, (cam.ux - W / 2) / (W / 2))) * Math.max(0, W + 24 - bw) / 2 : cam.x) - s * Bk + c * sk, (up ? cam.y + bw / w * h * 0.29 : cam.y) - c * Bk - s * sk, Hh + sk * 0.5 + cam.alt], Fw = [s * cp, c * cp, -sp]; { const b = cam.roll * 0.35, cb = Math.cos(b), sb = Math.sin(b), R = [c, -s, 0], U = [s * sp, c * sp, cp]; cam.R = R.map((v, i) => v * cb + U[i] * sb); cam.U = U.map((v, i) => v * cb - R[i] * sb); } // legt sich leicht in die Kurve
   if (up && game.state !== "edit") { // Auto immer im Bild: je näher es dem Bildrand kommt, desto mehr fährt die Kamera seitlich mit
@@ -11534,7 +11751,7 @@ function g3Draw() {
   for (const m of S.lit) for (const l of m.l) if (l.n) { gl.bindVertexArray(l.v); gl.drawElementsInstanced(gl.TRIANGLES, G.mesh[l.k].n, gl.UNSIGNED_INT, 0, l.k === "grass" && g3.q < 0.7 ? Math.floor(l.n * 0.5) : l.n); }
   { const u = use(G.P.gnd), pad = (a, n) => { const o = new Float32Array(n * 4); a.slice(0, n).forEach((v, i) => o.set(v.slice(0, 4), i * 4)); return o; }, L = pal.L, pk = new Float32Array(20); S.pud.forEach((v, i) => pk[i] = v[4] || 0);
     gl.uniform4fv(u.uRiv, pad(S.riv, 4)); gl.uniform4fv(u.uPud, pad(S.pud, 20)); gl.uniform1fv(u.uPk, pk); gl.uniform4fv(u.uCu, pad(S.cur, 3)); gl.uniform1i(u.uNR, S.riv.length); gl.uniform1i(u.uNP, S.pud.length); gl.uniform1i(u.uNC, S.cur.length); gl.uniform1i(u.uNL, Math.min(5, S.lin.length)); gl.uniform4fv(u.uLin, pad(S.lin.slice(0, 5).map(l => [l[0], l[1], l[2], 0]), 5)); const lc = new Float32Array(15); S.lin.slice(0, 5).forEach((l, i) => lc.set(l[3], i * 3)); gl.uniform3fv(u.uLiC, lc); gl.uniform3fv(u.uTgt, S.tgt || [0, 0, 0]); gl.uniform1f(u.uFinish, S.fin); gl.uniform1f(u.uZo, g3Zo());
-    for (const [k, v] of [["uG", pal.G], ["uE", pal.E], ["uRd", pal.Rd], ["uB", pal.Bn], ["uPc", pal.Pc], ["uZg", pal.Z]]) gl.uniform3fv(u[k], v); for (const [k, v] of [["uPat", L.p], ["uRk", L.rk], ["uOut", L.out], ["uWk", pal.wk], ["uLn", pal.ln], ["uNZ", pal.nz]]) gl.uniform1i(u[k], v); gl.uniform1f(u.uHi, hl ? 1 : 0); gl.uniform1f(u.uEnd, course.custom ? course.endY : 0);
+    for (const [k, v] of [["uG", pal.G], ["uE", pal.E], ["uRd", pal.Rd], ["uB", pal.Bn], ["uPc", pal.Pc], ["uZg", pal.Z]]) gl.uniform3fv(u[k], v); for (const [k, v] of [["uPat", L.p], ["uRk", L.rk], ["uOut", L.out], ["uWk", pal.wk], ["uLn", pal.ln], ["uNZ", pal.nz]]) gl.uniform1i(u[k], v); gl.uniform1f(u.uHi, hl ? 1 : 0); gl.uniform4fv(u.uBl, course.bowl ? [KG.foul, KG.back, KG.hw, 1] : [0, 0, 0, 0]); gl.uniform1f(u.uEnd, course.custom ? course.endY : 0);
     let ph = 0; if (course.custom && course.custom.photo) { const e = photoEntry(course.custom); if (e.ok) { ph = course.custom.noRoad ? 2 : 1; gl.activeTexture(gl.TEXTURE9); if (G.fo !== e.src) { G.fo = e.src; if (!G.foT) G.foT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, G.foT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, e.src); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } else gl.bindTexture(gl.TEXTURE_2D, G.foT); gl.uniform2f(u.uPg, W, e.src.height * W / e.src.width); gl.activeTexture(gl.TEXTURE0); } } gl.uniform1i(u.uFoto, 9); gl.uniform1f(u.uPh, ph);
     gl.bindVertexArray(G.vg); gl.drawArrays(gl.TRIANGLES, 0, G.vn); }
   { const u = use(G.P.sky); gl.uniformMatrix4fv(u.uIV, false, IV); gl.bindVertexArray(G.vq); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
@@ -12037,7 +12254,7 @@ function pkDraw() {
 let last = performance.now(), acc = 0;
 function frame(now) {
   let dt = Math.min(0.05, (now - last) / 1000); last = now;
-  const ts = game.players.length && ["aim", "fly", "done", "paused"].includes(game.state) ? tempoOf(curPlayer()) : 1, sdt = dt * ts;
+  const ts = game.players.length && ["aim", "fly", "done", "paused"].includes(game.state) ? tempoOf(curPlayer()) * (course.bowl ? kgTime(dt, tempoOf(curPlayer())) : 1) : 1, sdt = dt * ts;
   if (game.state === "fly") {
     acc += sdt; const h = 1 / 240;
     while (acc >= h && game.state === "fly") { step(h); acc -= h; }
@@ -12046,7 +12263,8 @@ function frame(now) {
     document.getElementById("hudDist").textContent = hudDistText();
   } else acc = 0;
   if (game.state === "aim") document.getElementById("hudDist").textContent = hudDistText();
-  const target = Math.max(0, car.y - viewH * 0.38);
+  const target = Math.max(0, (kg.past ? Math.min(car.y, KG.pin - 40) : car.y) - viewH * 0.38);
+  if (course.bowl) kgTick(dt);
   if (game.state === "fly" || game.state === "done" || (game.state === "aim" && tt.shots)) camY += (target - camY) * Math.min(1, dt * 6);
   if (game.state === "aim" && tt.started) tt.t += dt;
   if (game.state === "edit") edTick(dt);
@@ -12629,6 +12847,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 105, i: "🎳", t: "Kegelbahn", d: "Neue Spielart! Tipp auf „Spielen“ und dann auf „Kegelbahn“. Zieh das Gummiband auf, lenke um die Hindernisse und rutsche in Zeitlupe in die Kegel. Du hast zwei Versuche pro Runde. Wirfst du alle auf einmal um, ist das ein Strike! Schwere Autos räumen mehr ab." },
   { v: 104, i: "📒", t: "Neue Bilder im Album", d: "Auch die Erfolgs-Sticker sind jetzt neu gezeichnet: Känguru, Froschkönig, Igel und viele mehr! Alles, was du schon geklebt hast, bleibt." },
   { v: 103, i: "🦈", t: "100 neue Sticker-Bilder", d: "Alle Sammelsticker sind neu gezeichnet, vom Hai bis zum Einhorn! Glitzer-Sticker funkeln in Gold und Regenbogen, die schwarz-weißen haben einen Silberrand. Deine Sammlung bleibt, wie sie ist." },
   { v: 102, i: "🎁", t: "Sticker-Packs in 3D", d: "Die Karten fliegen jetzt aus dem Beutel, drehen sich in 3D um und seltene Sticker funkeln extra." },
