@@ -5,15 +5,17 @@
 // Team-Fahrt: Freunde sammeln gemeinsam Meter für ein Wochenziel (nur Weiten, Teamname aus Bausteinen).
 // Kinderschutz: Es gibt keine Freitext-Nachrichten. Der Server nimmt nur fest
 // vorgegebene Nachrichtenarten an und prüft jedes Feld. Namen werden nie übertragen.
+// Push-Nachrichten: nur mit Zustimmung (Eltern-Prüfung im Spiel). Verschickt wird nur die Art der Nachricht,
+// die Texte stehen fest im Spiel. Ablauf für Nachtruhe und neue Turnier-Runden: push-tick.mjs.
 // Feedback (fb): Kinder nur Auswahl, Freitext nur nach Eltern-Prüfung. Geht nur an den Entwickler
 // (Netlify Blobs und optional GitHub-Issues über GH_TOKEN/GH_REPO), nie an andere Spieler.
 import { getStore } from "@netlify/blobs";
-import { createHash, randomInt } from "node:crypto";
+import { createCipheriv, createECDH, createHash, createPrivateKey, generateKeyPairSync, hkdfSync, randomBytes, randomInt, sign } from "node:crypto";
 
 export const config = { path: "/api" };
 
 const HOUR = 3600e3, DAY = 24 * HOUR, KEEP = 30 * DAY;
-const LIMITS = { all: 3000, req: 15, send: 80, pair: 12, minv: 30 };   // je Gerät und Stunde (ein Online-Rennen fragt alle 2 s nach)
+const LIMITS = { all: 3000, req: 15, send: 80, pair: 12, minv: 30, push: 20 };   // je Gerät und Stunde (ein Online-Rennen fragt alle 2 s nach)
 const MAX_FRIENDS = 40, MAX_BOX = 120;
 const COLORS = ["ROT", "BLAU", "GRUEN", "GELB", "LILA", "PINK", "ORANGE", "TUERKIS", "SILBER", "GOLD", "BUNT", "MINT"];
 const ANIMALS = ["TIGER", "PANDA", "FUCHS", "HASE", "DACHS", "ADLER", "KOALA", "OTTER", "LOEWE", "ZEBRA", "DELFIN", "EULE", "IGEL", "PINGUIN", "WAL", "LUCHS", "BIBER", "KROKO", "LAMA", "RABE"];
@@ -124,7 +126,7 @@ function tStartNow(t, acc, now) {
   t.start = now; t.ph = [now];
 }
 // Stand fortschreiben: Start nach 24 h oder wenn alle geantwortet haben, Phasen enden nach 24 h oder wenn alle gefahren sind
-async function tAdvance(st, t) {
+async function tAdvance(st, t, by) {      // by = Gerät, das gerade zuschaut (bekommt keine Push-Nachricht)
   const now = tNow(); let changed = false;
   if (t.del) return { t, R: [] };
   if (!t.start) {
@@ -144,7 +146,11 @@ async function tAdvance(st, t) {
       } else R.push(raw);
     } else R.push(await tLoadRes(st, t, i, true));
   }
-  if (changed) await st.setJSON("t/" + t.id, t);
+  if (changed) {
+    await st.setJSON("t/" + t.id, t);
+    const i = tCur(t);
+    if (i >= 0) await puNotify(st, tNeed(t, i, R).map(s => t.sl[s]).filter(d => d && d !== by), "turn", t.id + "." + i);
+  }
   return { t, R };
 }
 function tRank(t, R) {       // Endplatzierung (Slots) nach dem Finale
@@ -170,6 +176,117 @@ async function newCode(st, id) {
     if (!(await st.get("code/" + code))) { await st.setJSON("code/" + code, { id }); return code; }
   }
   throw new Error("kein Code frei");
+}
+
+// ---------- Push-Nachrichten (Web Push: RFC 8291 Verschlüsselung, RFC 8292 Absender-Ausweis) ----------
+// Gespeichert: push/<Gerät> Empfangsadresse und Auswahl, pc/<Gerät> Zähler, pq/<Gerät>/… wartet bis morgens, vapid Schlüsselpaar des Servers.
+const PU_K = ["tinv", "turn", "duel", "trade"];   // Bits der Auswahl, nur hinten erweitern
+const PU_MAX = 5, PU_GAP = HOUR / 2, PU_FROM = 8, PU_TO = 20;   // je Tag und Gerät; Abstand gleicher Art; Uhrzeiten in Deutschland
+const PU_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
+const PU_HM = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const puMin = t => { const [h, m] = PU_HM.format(new Date(t)).split(":").map(Number); return h * 60 + m; };
+const puNight = t => { const m = puMin(t); return m < PU_FROM * 60 || m >= PU_TO * 60; };
+const b64 = v => Buffer.from(v).toString("base64url");
+// Der Server ruft nur die bekannten Push-Dienste auf, nie beliebige Adressen (PUSH_TEST erlaubt den Testserver)
+function puHostOk(e) {
+  let u; try { u = new URL(e); } catch { return false; }
+  if (process.env.PUSH_TEST && e.startsWith(process.env.PUSH_TEST)) return true;
+  return e.length < 1000 && u.protocol === "https:" && !u.port && !u.username && PU_HOSTS.test(u.hostname);
+}
+async function puKeys(st) {      // Schlüsselpaar legt der Server beim ersten Mal selbst an
+  let v = await st.get("vapid", { type: "json" });
+  if (!v) {
+    const j = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" });
+    const pub = b64(Buffer.concat([Buffer.from([4]), Buffer.from(j.x, "base64url"), Buffer.from(j.y, "base64url")]));
+    await st.setJSON("vapid", { pub, key: j, sub: "", jwt: {} }, { onlyIfNew: true });
+    v = await st.get("vapid", { type: "json" });
+  }
+  return v;
+}
+async function puAuth(st, aud) { // Ausweis je Push-Dienst, 12 Stunden gültig und so lange wiederverwendet
+  const v = await puKeys(st), now = Math.floor(Date.now() / 1000);
+  let x = v.jwt[aud];
+  if (!x || x.exp < now + 600) {
+    const exp = now + 12 * 3600, head = b64(JSON.stringify({ typ: "JWT", alg: "ES256" })) + "." + b64(JSON.stringify({ aud, exp, sub: v.sub || process.env.URL || "https://www.netlify.com" }));
+    x = { exp, t: head + "." + b64(sign("sha256", Buffer.from(head), { key: createPrivateKey({ key: v.key, format: "jwk" }), dsaEncoding: "ieee-p1363" })) };
+    v.jwt[aud] = x; await st.setJSON("vapid", v);
+  }
+  return "vapid t=" + x.t + ", k=" + v.pub;
+}
+function puEncrypt(s, text) {
+  const ua = Buffer.from(String(s.p), "base64url"), auth = Buffer.from(String(s.a), "base64url");
+  if (ua.length !== 65 || ua[0] !== 4 || auth.length !== 16) throw new Error("Schlüssel ungültig");
+  const me = createECDH("prime256v1"), pub = me.generateKeys(), salt = randomBytes(16);
+  const kdf = (k, sl, info, n) => Buffer.from(hkdfSync("sha256", k, sl, info, n));
+  const ikm = kdf(me.computeSecret(ua), auth, Buffer.concat([Buffer.from("WebPush: info\0"), ua, pub]), 32);
+  const c = createCipheriv("aes-128-gcm", kdf(ikm, salt, "Content-Encoding: aes128gcm\0", 16), kdf(ikm, salt, "Content-Encoding: nonce\0", 12));
+  const head = Buffer.alloc(21); salt.copy(head); head.writeUInt32BE(4096, 16); head[20] = 65;
+  return Buffer.concat([head, pub, c.update(Buffer.concat([Buffer.from(text), Buffer.from([2])])), c.final(), c.getAuthTag()]);
+}
+async function puDrop(st, id) {
+  const p = await st.get("push/" + id, { type: "json" });
+  if (p) await st.delete("pe/" + sha(p.e));
+  await st.delete("push/" + id);
+}
+async function puDeliver(st, id, p, k, ttl) {
+  if (!puHostOk(p.e)) return 0;
+  const r = await fetch(p.e, { method: "POST", redirect: "manual", signal: AbortSignal.timeout(4000), body: puEncrypt(p, JSON.stringify({ k })),
+    headers: { Authorization: await puAuth(st, new URL(p.e).origin), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: String(ttl), Urgency: "high", Topic: k } });
+  if (r.status === 404 || r.status === 410) await puDrop(st, id);      // Gerät hat sich abgemeldet
+  else if (!r.ok) console.log("push", new URL(p.e).hostname, r.status, (await r.text().catch(() => "")).slice(0, 200));
+  return r.status;
+}
+async function puSend(st, id, p, k, ref) {
+  const now = tNow(), day = szDn(now), c = (await st.get("pc/" + id, { type: "json" })) || { l: {}, r: [] };
+  if (c.d !== day) { c.d = day; c.n = 0; }
+  if (c.n >= PU_MAX || c.r.includes(k + ref) || ((k === "duel" || k === "trade") && now - (c.l[k] || 0) < PU_GAP)) return;
+  c.n++; c.l[k] = now; c.r = [k + ref, ...c.r].slice(0, 12); await st.setJSON("pc/" + id, c);
+  await puDeliver(st, id, p, k, Math.max(60, (PU_TO * 60 - puMin(now)) * 60));   // kommt das Gerät erst nachts ins Netz, verfällt die Nachricht
+}
+// Ein Fehler hier darf nie die eigentliche Aktion (Einladung, Tausch …) stören
+async function puNotify(st, ids, k, ref) {
+  const bit = 1 << PU_K.indexOf(k);
+  await Promise.all(ids.map(async id => {
+    try {
+      const p = await st.get("push/" + id, { type: "json" }); if (!p || !(p.w & bit)) return;
+      if (puNight(tNow())) await st.setJSON("pq/" + id + "/" + k + "-" + ref, { at: tNow() });
+      else await puSend(st, id, p, k, ref);
+    } catch (e) { console.log("Push-Fehler", k, e && e.message || e); }
+  }));
+}
+// Lohnt sich die aufgehobene Nachricht morgens noch?
+async function puFresh(st, id, k, ref) {
+  if (k === "duel" || k === "trade") return !!(await st.get("box/" + id + "/" + ref, { type: "json" }));
+  const [tid, ph] = ref.split("."), t = await st.get("t/" + tid, { type: "json" }), me = t ? t.sl.indexOf(id) : -1;
+  if (!t || t.del || t.end || me < 0) return false;
+  if (k === "tinv") return !t.start && !(await st.get("ta/" + tid + "/" + me, { type: "json" }));
+  const i = tCur(t); if (i !== +ph) return false;
+  return !tDone(t, i, (await tLoadRes(st, t, i, false))[me]);
+}
+// Läuft stündlich (push-tick.mjs): tagsüber abgelaufene Turnier-Runden weiterschalten und Aufgehobenes verschicken
+export async function pushTick() {
+  if (puNight(tNow())) return;
+  const st = getStore({ name: "gummiflitzer", consistency: "strong" }), tids = new Set();
+  await Promise.all((await st.list({ prefix: "push/" })).blobs.map(async bl => {
+    for (const x of (await st.list({ prefix: "ti/" + bl.key.split("/")[1] + "/" })).blobs) tids.add(x.key.split("/")[2]);
+  }));
+  await Promise.all([...tids].map(async tid => {
+    try { const t = await st.get("t/" + tid, { type: "json" }); if (t && !t.del && !t.end && tNow() > (t.start ? t.ph[t.ph.length - 1] : t.at) + DAY) await tAdvance(st, t); }
+    catch (e) { console.log("Push-Fehler Turnier", e && e.message || e); }
+  }));
+  const by = {};
+  for (const bl of (await st.list({ prefix: "pq/" })).blobs) { const id = bl.key.split("/")[1]; (by[id] = by[id] || []).push(bl.key); }
+  await Promise.all(Object.entries(by).map(async ([id, keys]) => {
+    try {
+      const p = await st.get("push/" + id, { type: "json" }), sent = {};
+      for (const key of keys) {
+        const x = key.split("/")[2], n = x.indexOf("-"), k = x.slice(0, n), ref = x.slice(n + 1);
+        await st.delete(key);
+        if (!p || sent[k] || !(p.w & (1 << PU_K.indexOf(k))) || !(await puFresh(st, id, k, ref))) continue;
+        sent[k] = 1; await puSend(st, id, p, k, ref);
+      }
+    } catch (e) { console.log("Push-Fehler Warteliste", e && e.message || e); }
+  }));
 }
 
 // ---------- Feedback: Fehler, Wünsche, Bewertungen, Absturzberichte ----------
@@ -636,7 +753,7 @@ export default async (req) => {
   // Bremse gegen zu viele Anfragen
   const hk = Math.floor(Date.now() / HOUR), rk = "rl/" + id;
   let rl = await st.get(rk, { type: "json" }); if (!rl || rl.k !== hk) rl = { k: hk };
-  const kind = { req: "req", send: "send", pair: "pair", pairnew: "pair", minv: "minv" }[b.a];
+  const kind = { req: "req", send: "send", pair: "pair", pairnew: "pair", minv: "minv", pset: "push", ptest: "push" }[b.a];
   for (const k of ["all", kind]) if (k) { rl[k] = (rl[k] || 0) + 1; if (rl[k] > LIMITS[k]) return err("Zu viele Versuche. Bitte später nochmal probieren.", 429); }
   await st.setJSON(rk, rl);
 
@@ -735,6 +852,7 @@ export default async (req) => {
       if (box.blobs.length >= MAX_BOX) return err("Der Briefkasten ist gerade voll.");
       const k = Date.now().toString(36) + "-" + randomInt(1e9).toString(36);
       await st.setJSON("box/" + other + "/" + k, { fr: id, t, d, at: Date.now() });
+      if (t === "duel" || t === "sto") await puNotify(st, [other], t === "duel" ? "duel" : "trade", k);
       return ok({ k });
     }
 
@@ -754,6 +872,33 @@ export default async (req) => {
         const l = await st.get("sc/" + fid, { type: "json" }); if (l && Array.isArray(l.c)) out.push({ id: fid, c: l.c, at: l.at });
       }
       return ok({ l: out });
+    }
+
+    // ---------- Push-Nachrichten ----------
+    case "pinfo": {
+      const v = await puKeys(st), p = await st.get("push/" + id, { type: "json" });
+      return ok({ key: v.pub, on: !!p, w: p ? p.w : 0 });
+    }
+    case "pset": {     // einschalten oder Auswahl ändern
+      const s = b.s && typeof b.s === "object" ? b.s : {}, w = b.w, e = String(s.e || "");
+      if (!puHostOk(e) || !Number.isInteger(w) || w < 0 || w >= 1 << PU_K.length) return err("Das geht auf diesem Gerät nicht.");
+      try { puEncrypt(s, "{}"); } catch { return err("Das geht auf diesem Gerät nicht."); }
+      const v = await puKeys(st), org = new URL(req.url).origin;
+      if (/^https:/.test(org) && v.sub !== org) { v.sub = org; v.jwt = {}; await st.setJSON("vapid", v); }
+      // Dieselbe Empfangsadresse unter einer alten Geräte-Nummer abmelden, sonst käme alles doppelt
+      const ek = "pe/" + sha(e), old = await st.get(ek, { type: "json" });
+      if (old && old.id !== id) await st.delete("push/" + old.id);
+      await st.setJSON(ek, { id }); await st.setJSON("push/" + id, { e, p: String(s.p), a: String(s.a), w, at: Date.now() });
+      return ok({});
+    }
+    case "pdel": {
+      await puDrop(st, id);
+      return ok({});
+    }
+    case "ptest": {    // Probe-Nachricht, zählt nicht mit und kommt auch abends
+      const p = await st.get("push/" + id, { type: "json" }); if (!p) return err("Benachrichtigungen sind aus.");
+      const r = await puDeliver(st, id, p, "test", 300).catch(() => 0);
+      return r >= 200 && r < 300 ? ok({}) : err("Die Probe-Nachricht kam nicht durch (" + r + ").", 502);
     }
 
     // ---------- Turniere ----------
@@ -776,6 +921,7 @@ export default async (req) => {
       const t = { id: tid, sz, cls, nm, at: now, sl, tr: sz === 8 ? [tr.slice(0, 3), [tr[3]], [tr[4]]] : [tr.slice(0, 3), [tr[3]]], ph: [] };
       await st.setJSON("t/" + tid, t);
       for (const d of sl) if (d) await st.setJSON("ti/" + d + "/" + tid, { at: now });
+      await puNotify(st, fl, "tinv", tid);
       return ok({ t: tid });
     }
     case "tl": {
@@ -784,7 +930,7 @@ export default async (req) => {
         const tid = bl.key.split("/")[2]; let t = await st.get("t/" + tid, { type: "json" });
         const me = t ? t.sl.indexOf(id) : -1;
         if (!t || me < 0 || t.del || (t.end && now - t.end > T_KEEP)) { await st.delete(bl.key); continue; }
-        const A = await tAdvance(st, t); t = A.t;
+        const A = await tAdvance(st, t, id); t = A.t;
         let act = "wait";
         if (!t.start) act = me === 0 ? "wait0" : (t.acc || {})[me] === 1 ? "wait" : "inv";
         else if (!t.hu.includes(me)) { await st.delete(bl.key); continue; }
@@ -804,14 +950,14 @@ export default async (req) => {
         if (me < 1 || t.start) return err("Diese Einladung gibt es nicht mehr.");
         const v = b.v ? 1 : 0; await st.setJSON("ta/" + tid + "/" + me, { v, at: tNow() });
         if (!v) await st.delete("ti/" + id + "/" + tid);
-        await tAdvance(st, t); return ok({});
+        await tAdvance(st, t, id); return ok({});
       }
       if (b.a === "tgo" || b.a === "tdel") {
         if (me !== 0 || t.start) return err("Das Turnier läuft schon.");
         if (b.a === "tdel") { t.del = 1; await st.setJSON("t/" + tid, t); await st.delete("ti/" + id + "/" + tid); return ok({}); }
         t.at = tNow() - DAY - 1; await st.setJSON("t/" + tid, t);   // gilt wie „Zeit abgelaufen“: fehlende Plätze fahren Computer
       }
-      const A = await tAdvance(st, t); t = A.t;
+      const A = await tAdvance(st, t, id); t = A.t;
       if (b.a === "tgh") {
         const i = +b.i, s = +b.s, k = +b.k;
         if (!Number.isInteger(i) || !Number.isInteger(s) || !Number.isInteger(k) || !t.hu || !t.hu.includes(s) || i < 0 || i >= t.ph.length) return ok({});
@@ -835,7 +981,7 @@ export default async (req) => {
         else return ok({ n: a.length });
         if (y && z && (!v.g[k] || d > v.g[k].d)) v.g[k] = { d: r1(d), y, z };
         await st.setJSON(key, v);
-        const B = await tAdvance(st, t);
+        const B = await tAdvance(st, t, id);
         return ok({ n: a.length, v: await tView(st, B.t, B.R, id) });
       }
       return ok(await tView(st, t, A.R, id));

@@ -56,6 +56,16 @@ AUSPROBIEREN
    „Kopplungszahl anzeigen“, auf dem anderen die Zahl eintippen.
 
 
+BENACHRICHTIGUNGEN AUFS HANDY ODER TABLET
+----------------------------------------
+Im Spiel: Optionen → „🔔 Benachrichtigungen“ → Rechenaufgabe lösen →
+„Jetzt einschalten“ → Nachfrage erlauben. Auf jedem Gerät einmal nötig.
+iPhone und iPad: ab iOS 16.4 und nur, wenn das Spiel vom Home-Bildschirm
+geöffnet wird. In Netlify muss nichts eingestellt werden. Unter „Functions“
+steht dort zusätzlich „push-tick“: Das läuft stündlich und verschickt morgens,
+was nachts gewartet hat.
+
+
 WAS AUF DEM SERVER GESPEICHERT WIRD
 -----------------------------------
 Netlify Blobs (Speicher der eigenen Netlify-Seite), Bereich „gummiflitzer“:
@@ -63,6 +73,9 @@ Netlify Blobs (Speicher der eigenen Netlify-Seite), Bereich „gummiflitzer“:
 - Freundescode, wer mit wem befreundet / gekoppelt ist
 - verschickte Spieldaten: Strecke, Weite, Auto, Geisterauto-Fahrt,
   Spruch-Nummer, Spielstand (nur zwischen eigenen Geräten)
+- nur wenn Benachrichtigungen eingeschaltet sind: die Empfangsadresse des
+  Geräts beim Push-Dienst (z. B. Apple oder Google), die gewählten Arten
+  und ein Zähler. Beim Ausschalten wird die Adresse gelöscht.
 Keine Namen, keine E-Mail-Adressen, kein Standort, keine freien Texte.
 Spitznamen bleiben auf dem jeweiligen Gerät. Nachrichten werden beim
 Abholen gelöscht, spätestens nach 30 Tagen.
