@@ -920,7 +920,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           <div class="mrow m32">
             <div class="mgrp"><p>Sammeln</p><div class="tiles t3">
               <button class="tile" data-ic="🚗" id="menuGarage" type="button">Garage</button>
-              <button class="tile" data-ic="🏷️" id="menuAlbum" type="button">Album</button>
+              <button class="tile" data-ic="🏷️" id="menuAlbum" type="button">Erfolge</button>
               <button class="tile" data-ic="🎴" id="menuColl" type="button">Sticker</button>
             </div></div>
             <div class="mgrp"><p>Rekorde</p><div class="tiles">
@@ -930,7 +930,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v106</p>
+          <p class="game-ver" id="gameVer">v107</p>
         </div>
       </div>
 
@@ -1222,14 +1222,14 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
 
       <div class="overlay" id="ovAlbum" hidden>
         <div class="card wide">
-          <h2>Sticker-Album</h2>
+          <h2>Erfolge</h2>
           <p class="alb-prog"><span><b id="albCount">0</b> von 100 Stickern geklebt</span><span class="alb-bar"><i id="albBar"></i></span></p>
           <div class="alb-nav"><button class="ghost" id="albPrev" type="button" aria-label="Vorige Seite">◀</button><div><b id="albTitle"></b><small id="albPageInfo"></small></div><button class="ghost" id="albNext" type="button" aria-label="Nächste Seite">▶</button></div>
           <div class="alb-page" id="albPage"></div>
           <div class="alb-info" id="albInfo" aria-live="polite"></div>
           <div class="alb-dots" id="albDots"></div>
           <div class="alb-extra"><h3>✨ Besondere Sticker</h3><div class="row" id="albExtra"></div></div>
-          <p class="note">Jeder Sticker bringt Münzen, eine volle Seite 50 Münzen extra. Glitzer-Sticker fallen ganz selten nach einem Schuss vom Himmel, auf der Tagesstrecke öfter. Wer das ganze Album füllt, bekommt ein besonderes Auto.</p>
+          <p class="note">Jeder Sticker bringt Münzen, eine volle Seite 50 Münzen extra. Glitzer-Sticker fallen ganz selten nach einem Schuss vom Himmel, auf der Tagesstrecke öfter. Wer alle Erfolge schafft, bekommt ein besonderes Auto.</p>
           <button class="btn" id="albBack" type="button">Zurück zum Menü</button>
         </div>
       </div>
@@ -1931,7 +1931,7 @@ const SECRET_STARS = 18;
 const EXTRA_CARS = [
   { id: "mycar", name: "Mein Auto", price: 0, body: "#ffffff", perk: "Selbst gemalt und immer dabei. Lenkt 10 % stärker.", steer: 1.1 },
   { id: "echt", name: "Echtes Auto", price: 0, body: "#ffffff", perk: "" },
-  { id: "album", name: "Stickerflitzer", price: 0, body: "#ffffff", perk: "Für das volle Sticker-Album: schnell, wendig, robust und rundum beklebt.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
+  { id: "album", name: "Stickerflitzer", price: 0, body: "#ffffff", perk: "Für alle 100 Erfolge: schnell, wendig, robust und rundum beklebt.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
   { id: "glitzer", name: "Glitzerflitzer", price: 0, body: "#b06cff", perk: "Für das volle Sammelalbum: glitzert in allen Farben, schnell, wendig und robust.", power: 1.15, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
   { id: "schnee", name: "Schneeflitzer", price: 0, body: "#9fd3f2", perk: "Das Saison-Auto der Eiszeit: rutscht elegant über Eis und Schnee. Flink, wendig und robust.", power: 1.1, steer: 1.2, roll: 0.9, tough: 0.85, boost: 1.1, hop: 1.1 },
   { id: "stern", name: "Sternflitzer", price: 0, body: "#ffd23f", sticker: "star", perk: "Geheimauto: schnell, wendig und robust.", power: 1.12, steer: 1.25, tough: 0.6, boost: 1.25, hop: 1.2, roll: 0.85 },
@@ -2215,7 +2215,7 @@ function renderGarage() {
       if (c.id === "echt") { const wrap = document.createElement("div"); wrap.className = "acts"; const pb = document.createElement("button"); pb.type = "button"; pb.className = "btn"; pb.textContent = echtImg ? "📷 Ändern" : "📷 Foto"; pb.addEventListener("click", openEcht); wrap.append(pb, act); act = wrap; }
     } else if (c.id === "album") {
       act = document.createElement("span"); act.className = "own"; act.textContent = "📒 " + garage.alb.s.length + "/100";
-      const need = document.createElement("small"); need.className = "need"; need.textContent = "Kommt mit dem vollen Sticker-Album"; info.append(need);
+      const need = document.createElement("small"); need.className = "need"; need.textContent = "Kommt mit allen 100 Erfolgen"; info.append(need);
     } else if (c.id === "glitzer") {
       act = document.createElement("span"); act.className = "own"; let tot = 0; try { tot = scTotal(); } catch {} act.textContent = "🎴 " + tot + "/100";
       const need = document.createElement("small"); need.className = "need"; need.textContent = "Kommt mit dem vollen Sammelalbum"; info.append(need);
@@ -6993,7 +6993,7 @@ function albGrant(n, out) {
   const rw = stkReward(st); garage.coins += rw; out.push({ text: "Neuer Sticker: " + alTx(st.e) + st.n, reward: rw, n });
   const pg = Math.floor((n - 1) / 10);
   if ([...Array(10)].every((_, k) => al.s.includes(pg * 10 + k + 1))) { garage.coins += 50; out.push({ text: "📒 Seite „" + ALB_PAGES[pg][0] + "“ ist voll!", reward: 50 }); }
-  if (al.s.length >= ALB.length && !garage.owned.includes("album")) { garage.owned.push("album"); out.push({ text: "🏆 Album komplett! Der Stickerflitzer gehört dir!", reward: 0, secret: true }); fillCarSelects(); }
+  if (al.s.length >= ALB.length && !garage.owned.includes("album")) { garage.owned.push("album"); out.push({ text: "🏆 Alle Erfolge geschafft! Der Stickerflitzer gehört dir!", reward: 0, secret: true }); fillCarSelects(); }
 }
 function albumCheck(x) {
   const al = garage.alb, out = [];
@@ -7036,12 +7036,12 @@ function albumToast() {
   albumBadge();
   if (!out.length) return;
   const st = out.filter(g => g.n);
-  toast(st.length > 2 ? "📒 " + st.length + " neue Sticker fürs Album!" : out.map(g => g.text).join(" · "));
+  toast(st.length > 2 ? "📒 " + st.length + " neue Erfolgs-Sticker!" : out.map(g => g.text).join(" · "));
   updateCoinUI(); saveGarage(); starSound();
 }
 function albumBadge() {
   const al = garage.alb, b = document.getElementById("menuAlbum");
-  b.textContent = "Album"; const sm = document.createElement("small"); sm.className = "sub"; sm.textContent = al.s.length + "/100"; b.append(sm);
+  b.textContent = "Erfolge"; const sm = document.createElement("small"); sm.className = "sub"; sm.textContent = al.s.length + "/100"; b.append(sm);
   b.classList.toggle("has-new", !!(al.nw.length || (al.c.xm && !al.c.xms)));
 }
 let albPg = 0, albSel = null;
@@ -12847,6 +12847,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 107, i: "🏷️", t: "Album heißt jetzt Erfolge", d: "Das Album mit den Stickern für deine Erfolge heißt im Menü jetzt „Erfolge“. So verwechselst du es nicht mehr mit den Sammelstickern. Alles Geklebte ist noch da." },
   { v: 106, i: "🔄", t: "Immer die neueste Version", d: "Gibt es etwas Neues, holt sich das Spiel die neue Version jetzt von selbst. Es startet dafür im Menü kurz neu, nie mitten in der Fahrt." },
   { v: 105, i: "🎳", t: "Kegelbahn", d: "Neue Spielart! Tipp auf „Spielen“ und dann auf „Kegelbahn“. Zieh das Gummiband auf, lenke um die Hindernisse und rutsche in Zeitlupe in die Kegel. Du hast zwei Versuche pro Runde. Wirfst du alle auf einmal um, ist das ein Strike! Schwere Autos räumen mehr ab." },
   { v: 104, i: "📒", t: "Neue Bilder im Album", d: "Auch die Erfolgs-Sticker sind jetzt neu gezeichnet: Känguru, Froschkönig, Igel und viele mehr! Alles, was du schon geklebt hast, bleibt." },
@@ -12920,7 +12921,7 @@ resize(); renderBoard(); renderGarage(); fillCarSelects(); renderWorlds(); fillL
 // und die Seite neu geladen: nur im Hauptmenü und nur, wenn gerade niemand tippt. Nie während einer Fahrt.
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-  const SW = navigator.serviceWorker, ME = "v106-36b96b0f8c", KEY = "gf-upd";
+  const SW = navigator.serviceWorker, ME = "v107-08806f2af0", KEY = "gf-upd";
   let reg = null, neu = "", idle = 0, busy = false, last = 0, tapped = false, going = false, btn = null;
   const tried = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
   const inMenu = () => game.state === "menu" && visibleOv() === "ovMenu";
