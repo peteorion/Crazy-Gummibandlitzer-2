@@ -930,7 +930,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v105</p>
+          <p class="game-ver" id="gameVer">v106</p>
         </div>
       </div>
 
@@ -12847,6 +12847,7 @@ document.getElementById("helpTut").addEventListener("click", () => { try { local
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 106, i: "🔄", t: "Immer die neueste Version", d: "Gibt es etwas Neues, holt sich das Spiel die neue Version jetzt von selbst. Es startet dafür im Menü kurz neu, nie mitten in der Fahrt." },
   { v: 105, i: "🎳", t: "Kegelbahn", d: "Neue Spielart! Tipp auf „Spielen“ und dann auf „Kegelbahn“. Zieh das Gummiband auf, lenke um die Hindernisse und rutsche in Zeitlupe in die Kegel. Du hast zwei Versuche pro Runde. Wirfst du alle auf einmal um, ist das ein Strike! Schwere Autos räumen mehr ab." },
   { v: 104, i: "📒", t: "Neue Bilder im Album", d: "Auch die Erfolgs-Sticker sind jetzt neu gezeichnet: Känguru, Froschkönig, Igel und viele mehr! Alles, was du schon geklebt hast, bleibt." },
   { v: 103, i: "🦈", t: "100 neue Sticker-Bilder", d: "Alle Sammelsticker sind neu gezeichnet, vom Hai bis zum Einhorn! Glitzer-Sticker funkeln in Gold und Regenbogen, die schwarz-weißen haben einen Silberrand. Deine Sammlung bleibt, wie sie ist." },
@@ -12914,9 +12915,65 @@ document.getElementById("optNews").addEventListener("click", () => newsShow(NEWS
 setTimeout(newsMaybe, 700);
 course = makeCourse(1, levelOpen(curLevel) ? curLevel : "1-1");
 resize(); renderBoard(); renderGarage(); fillCarSelects(); renderWorlds(); fillLevelSelect(); updateCoinUI(); showOv("ovMenu"); initGarage(); requestAnimationFrame(frame);
+// Selbst-Aktualisierung (nur in der App-Fassung, build_pwa.py hängt das Skript an).
+// Der Service-Worker holt neue Versionen im Hintergrund. Hier wird nachgesehen, ob eine da ist,
+// und die Seite neu geladen: nur im Hauptmenü und nur, wenn gerade niemand tippt. Nie während einer Fahrt.
+(() => {
+  if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+  const SW = navigator.serviceWorker, ME = "v106-36b96b0f8c", KEY = "gf-upd";
+  let reg = null, neu = "", idle = 0, busy = false, last = 0, tapped = false, going = false, btn = null;
+  const tried = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
+  const inMenu = () => game.state === "menu" && visibleOv() === "ovMenu";
+  const mayAuto = () => !ADMIN.on && tried() !== neu;
+  // Welche Version liefert der Service-Worker? Ältere (vor v106) antworten nicht.
+  function ask() {
+    if (!SW.controller) return;
+    const ch = new MessageChannel();
+    ch.port1.onmessage = e => { const v = String(e.data || ""); neu = v && v !== ME ? v : ""; };
+    SW.controller.postMessage("version", [ch.port2]);
+  }
+  function check() {
+    ask();
+    if (!reg || document.hidden || Date.now() - last < 20000) return;
+    last = Date.now(); reg.update().catch(() => { last = 0; });
+  }
+  function load() {
+    try { sessionStorage.setItem(KEY, neu); } catch { }
+    going = true; saveGarage(); location.reload();
+  }
+  function touch() { idle = Date.now(); tapped = true; busy = false; }
+  for (const t of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"]) addEventListener(t, touch, { capture: true, passive: true });
+  setInterval(() => {
+    if (going) return;
+    if (!inMenu()) touch();
+    if (!neu || !inMenu()) { busy = false; if (btn) btn.hidden = true; return; }
+    if (mayAuto()) {
+      if (document.hidden) return;
+      // Frisch geöffnet: sofort. Wurde schon gespielt: erst nach 4 ruhigen Sekunden im Menü.
+      if (Date.now() - idle < (tapped ? 4000 : 500)) return;
+      if (!busy) { busy = true; idle = Date.now() - (tapped ? 3000 : 0); toast("🔄 Neue Version! Das Spiel startet kurz neu."); return; }
+      load();
+    } else {
+      // Automatisch ging es nicht (oder Admin-Modus): Knopf anbieten
+      if (!btn) {
+        btn = document.createElement("button"); btn.type = "button"; btn.id = "updBtn"; btn.className = "btn";
+        btn.textContent = "🔄 Neue Version laden"; btn.addEventListener("click", load);
+        document.getElementById("menuNew").before(btn);
+      }
+      btn.hidden = false;
+    }
+  }, 300);
+  SW.addEventListener("controllerchange", ask);
+  // Auf dem iPhone und iPad lebt die App nach dem Schließen oft im Hintergrund weiter: beim Zurückkommen nachsehen
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (inMenu()) tapped = false; check(); } });
+  addEventListener("pageshow", check);
+  addEventListener("online", check);
+  setInterval(check, 15 * 60000);
+  SW.register("sw.js", { updateViaCache: "none" }).then(r => {
+    reg = r;
+    r.addEventListener("updatefound", () => { if (SW.controller && inMenu()) toast("🔄 Neue Version wird geladen …"); });
+    check();
+  }).catch(() => { });
 })();
-</script>
-
-<script>
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
 </script>
