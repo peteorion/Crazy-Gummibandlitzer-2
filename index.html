@@ -930,7 +930,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v109</p>
+          <p class="game-ver" id="gameVer">v110</p>
         </div>
       </div>
 
@@ -12672,9 +12672,10 @@ setTimeout(() => szSync(true), 1500);
 // ---------- Team-Fahrt: gemeinsam Meter sammeln für ein Wochenziel ----------
 // Ziele: [Emoji, Ziel, km]. Nur hinten erweitern, gleiche Länge und km wie TM_KM im Server.
 const TM_Z = [["🍦", "zum Eisladen", 5], ["🏊", "zum Badesee", 10], ["🐧", "zum Nordpol", 20], ["🦖", "zur Dino-Insel", 30], ["🏰", "zur Ritterburg", 45], ["🌋", "zum Vulkan", 60], ["🐙", "zur Tiefsee", 80], ["🍭", "zum Bonbonland", 100], ["🐉", "zum Drachenberg", 130], ["🌙", "zum Mond", 160], ["👽", "zum Mars", 200], ["🪐", "zum Saturn", 250], ["🌈", "zum Ende des Regenbogens", 320], ["🌌", "zur Milchstraße", 400], ["✨", "zur Sternenstadt", 500]];
-const TM_NL = [TN_E, TN_B, TN_C], TM_MAXP = 8, TM_TOPN = 10, TM_HALF = 200, TM_PACKS = 2;
+const TM_NL = [TN_E, TN_B, TN_C], TM_MAXP = 8, TM_TOPN = 10, TM_HALF = 200;
 const tm = { v: null, at: 0, busy: null, err: "", skew: 0, timer: null, sel: { nm: null, fr: [] }, add: false, toasted: {} };
 function tmCoins(l) { return 500 + 100 * l; }
+function tmPacks(l) { const km = tmZ(l)[2]; return km >= 160 ? 4 : km >= 60 ? 3 : 2; }   // weitere Ziele lohnen sich mehr als jede Woche ein neues Team
 function tmName(nm) { return Array.isArray(nm) && nm.length === 3 && nm.every((k, j) => TM_NL[j][k] != null) ? TN_E[nm[0]] + " Die " + TN_B[nm[1]] + " " + TN_C[nm[2]] : "🚗 Unser Team"; }
 function tmZ(l) { return TM_Z[l] || TM_Z[TM_Z.length - 1]; }
 function tmKm(m) { const k = Math.floor(m / 100) / 10; return k.toLocaleString("de-DE", { minimumFractionDigits: k < 100 && k % 1 ? 1 : 0, maximumFractionDigits: k < 100 ? 1 : 0 }); }
@@ -12686,7 +12687,7 @@ function tmClaimed(w) { const c = (garage.tmc || {})[w]; return Array.isArray(c)
 function tmReward(x) {
   if (!x || !(x.my > 0)) return null;
   const c = tmClaimed(x.w), h = x.sum >= x.goal / 2 && !c[0], f = x.sum >= x.goal && !c[1];
-  return h || f ? { h, f, coins: (h ? TM_HALF : 0) + (f ? tmCoins(x.l) : 0), packs: f ? TM_PACKS : 0 } : null;
+  return h || f ? { h, f, coins: (h ? TM_HALF : 0) + (f ? tmCoins(x.l) : 0), packs: f ? tmPacks(x.l) : 0 } : null;
 }
 function tmClaim(x) {
   const R = tmReward(x); if (!R) return;
@@ -12804,7 +12805,7 @@ function tmRender() {
   if (R) box.append(frBtn("🎁 Belohnung abholen", "btn", () => tmClaim(t)));
   else if (!done) box.append(frBtn("▶ Meter sammeln", "btn", () => { clearInterval(tm.timer); document.getElementById("menuNew").click(); }));
   const c = tmClaimed(t.w), ms = frEl("div", "sz-ms");
-  ms.append(frEl("span", c[0] ? "got" : t.sum >= t.goal / 2 ? "ready" : "", (c[0] ? "✓ " : "") + "Halber Weg: " + TM_HALF + " 🪙"), frEl("span", c[1] ? "got" : done ? "ready" : "", (c[1] ? "✓ " : "") + "Ziel: " + tmCoins(t.l) + " 🪙 + " + TM_PACKS + " 🎁")); box.append(ms);
+  ms.append(frEl("span", c[0] ? "got" : t.sum >= t.goal / 2 ? "ready" : "", (c[0] ? "✓ " : "") + "Halber Weg: " + TM_HALF + " 🪙"), frEl("span", c[1] ? "got" : done ? "ready" : "", (c[1] ? "✓ " : "") + "Ziel: " + tmCoins(t.l) + " 🪙 + " + tmPacks(t.l) + " 🎁")); box.append(ms);
   if (!(t.my > 0)) box.append(frEl("p", "note", "Belohnungen bekommt jeder, der in dieser Woche mindestens einen Schuss beisteuert."));
   body.append(box);
   // Mitglieder: bewusst ohne Plätze, alle helfen zusammen
@@ -12829,7 +12830,7 @@ function tmRender() {
 }
 function tmHelp(body) {
   const d = frEl("details", "more"), ul = frEl("ul", "help"); d.append(frEl("summary", null, "❓ So geht die Team-Fahrt"));
-  for (const x of ["Alle Meter aus „Weit fahren“ zählen zusammen: im Spiel, auf der Tagesstrecke, im Grand Prix, im Turnier, in der Saison und im Online-Rennen.", "Jeder hilft mit! Schüsse mit 🛟 Fahrhilfe zählen ganz normal.", "Pro Tag zählen von jedem die " + TM_TOPN + " weitesten Schüsse.", "Jeden Montag gibt es ein neues Ziel. Habt ihr es geschafft, wird das nächste weiter. Sonst wird es etwas kürzer.", "Eigene Strecken, Zielparken und Zeitfahren zählen nicht."]) ul.append(frEl("li", null, x));
+  for (const x of ["Alle Meter aus „Weit fahren“ zählen zusammen: im Spiel, auf der Tagesstrecke, im Grand Prix, im Turnier, in der Saison und im Online-Rennen.", "Jeder hilft mit! Schüsse mit 🛟 Fahrhilfe zählen ganz normal.", "Pro Tag zählen von jedem die " + TM_TOPN + " weitesten Schüsse.", "Jeden Montag gibt es ein neues Ziel. Habt ihr es geschafft, wird das nächste weiter. Sonst wird es etwas kürzer.", "Je weiter das Ziel, desto mehr Sticker-Packs: 2 bis 45 km, 3 ab 60 km und 4 ab 160 km.", "Eigene Strecken, Zielparken und Zeitfahren zählen nicht."]) ul.append(frEl("li", null, x));
   d.append(ul); body.append(d);
 }
 function tmRenderNew(body) {
@@ -12967,6 +12968,7 @@ if (FR_API) {
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 110, i: "🎁", t: "Mehr Packs für weite Team-Ziele", d: "Bleibt als Team zusammen! Je weiter euer Wochenziel bei der Team-Fahrt ist, desto mehr Sticker-Packs bekommt ihr: 2 bis 45 km, 3 ab 60 km und 4 ab 160 km." },
   { v: 109, i: "👋", t: "Soll dein Gerät Bescheid sagen?", d: "Das Spiel fragt dich einmal im Hauptmenü, ob du Benachrichtigungen möchtest. Später findest du sie unter Optionen." },
   { v: 108, i: "🔔", t: "Nachricht bei Einladungen", d: "Dein Handy oder Tablet kann dir jetzt Bescheid sagen: bei einer Einladung zum Turnier, wenn du dran bist, bei einer neuen Herausforderung und wenn jemand Sticker tauschen möchte. Ein Erwachsener schaltet es ein: Optionen → Benachrichtigungen." },
   { v: 107, i: "🏷️", t: "Album heißt jetzt Erfolge", d: "Das Album mit den Stickern für deine Erfolge heißt im Menü jetzt „Erfolge“. So verwechselst du es nicht mehr mit den Sammelstickern. Alles Geklebte ist noch da." },
@@ -13043,7 +13045,7 @@ resize(); renderBoard(); renderGarage(); fillCarSelects(); renderWorlds(); fillL
 // und die Seite neu geladen: nur im Hauptmenü und nur, wenn gerade niemand tippt. Nie während einer Fahrt.
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-  const SW = navigator.serviceWorker, ME = "v109-9f6d04721d", KEY = "gf-upd";
+  const SW = navigator.serviceWorker, ME = "v110-fdc55c1516", KEY = "gf-upd";
   let reg = null, neu = "", idle = 0, busy = false, last = 0, tapped = false, going = false, btn = null;
   const tried = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
   const inMenu = () => game.state === "menu" && visibleOv() === "ovMenu";
