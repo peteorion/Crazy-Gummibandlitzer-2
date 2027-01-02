@@ -930,7 +930,7 @@ kbd { font: 600 12px var(--body); border: 1px solid var(--line); border-bottom-w
           </div>
           <div class="mopts"><button class="mopt" id="menuHelp" type="button">❓ So geht’s</button><button class="mopt" id="menuOpts" type="button">⚙️ Optionen</button><button class="mopt" id="menuFb" type="button">💬 Feedback</button></div>
           <p class="coins-line"><span class="coin"></span><span id="menuCoins">0</span> Münzen gesammelt<span id="menuStars"></span></p>
-          <p class="game-ver" id="gameVer">v108</p>
+          <p class="game-ver" id="gameVer">v109</p>
         </div>
       </div>
 
@@ -12909,9 +12909,11 @@ function puRender() {
   const body = document.getElementById("puBody"), g = puGet(), why = puWhy(); body.textContent = "";
   const note = t => body.append(frEl("p", "note", t));
   if (why) { note(why); return; }
+  document.getElementById("puBack").textContent = pu.from !== "ovMenu" ? "Zurück" : g.on ? "Zurück zum Menü" : "Nein danke";
   if (!g.on) {
+    if (pu.from === "ovMenu") body.append(frEl("b", null, "Soll dieses Gerät dir Bescheid sagen?"));
     note("Das Gerät meldet sich, wenn im Spiel etwas auf dich wartet, auch wenn das Spiel zu ist: Einladung zum Turnier, „Du bist dran“, neue Herausforderung oder ein Sticker-Tausch.");
-    note("Von 20 bis 8 Uhr bleibt es still, und es kommen höchstens 5 Nachrichten am Tag.");
+    note("Von 20 bis 8 Uhr bleibt es still, und es kommen höchstens 5 Nachrichten am Tag." + (pu.from === "ovMenu" ? " Du kannst es auch später unter Optionen einschalten." : ""));
     if (pu.adult) body.append(fbBtn("🔔", "Jetzt einschalten", puOn, "btn"));
     else if (pu.gate) {
       body.append(frEl("p", "note", "Eltern-Prüfung: Wie viel ist " + pu.gate.a + " × " + pu.gate.b + "?"));
@@ -12947,8 +12949,15 @@ async function puCheck() {
 }
 document.getElementById("optPush").addEventListener("click", () => puOpen("ovOpts"));
 document.getElementById("frPush").addEventListener("click", () => puOpen("ovFriends"));
-document.getElementById("puBack").addEventListener("click", () => { if (pu.from === "ovFriends") openFriends(); else { showOv("ovOpts"); document.getElementById("optPush").focus({ preventScroll: true }); } });
+document.getElementById("puBack").addEventListener("click", () => { if (pu.from === "ovFriends") openFriends(); else if (pu.from === "ovMenu") goMenu(); else { showOv("ovOpts"); document.getElementById("optPush").focus({ preventScroll: true }); } });
+// Einmal je Gerät im Hauptmenü fragen: nach dem Neuigkeiten-Fenster, nur wenn es hier geht und der Server antwortet. Ganz neue Spieler erst beim zweiten Start.
+function puAsk() {
+  if (frJ("gf-pushask", {}).at || puGet().on) return true;
+  if (!NEWS_OLD || !fr.loaded || document.hidden || game.state !== "menu" || visibleOv() !== "ovMenu" || newsSeenGet() < newsCur() || puWhy()) return false;
+  frSet("gf-pushask", { at: Date.now() }); puOpen("ovMenu"); return true;
+}
 if (FR_API) {
+  const ask = setInterval(() => { if (puAsk()) clearInterval(ask); }, 1000);
   setTimeout(puCheck, 4000);
   if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data; if (!d || typeof d.push !== "string") return; if (d.open) puGo(d.push); else { frSync(); tourSync(true); } });
   const m = /[?&]p=([a-z]{1,8})\b/.exec(location.search);
@@ -12958,6 +12967,7 @@ if (FR_API) {
 // ---------- Neuigkeiten (einmalig beim Start) ----------
 // Einträge: v = Version, in der es neu ist. Reihenfolge = Anzeige-Reihenfolge.
 const NEWS = [
+  { v: 109, i: "👋", t: "Soll dein Gerät Bescheid sagen?", d: "Das Spiel fragt dich einmal im Hauptmenü, ob du Benachrichtigungen möchtest. Später findest du sie unter Optionen." },
   { v: 108, i: "🔔", t: "Nachricht bei Einladungen", d: "Dein Handy oder Tablet kann dir jetzt Bescheid sagen: bei einer Einladung zum Turnier, wenn du dran bist, bei einer neuen Herausforderung und wenn jemand Sticker tauschen möchte. Ein Erwachsener schaltet es ein: Optionen → Benachrichtigungen." },
   { v: 107, i: "🏷️", t: "Album heißt jetzt Erfolge", d: "Das Album mit den Stickern für deine Erfolge heißt im Menü jetzt „Erfolge“. So verwechselst du es nicht mehr mit den Sammelstickern. Alles Geklebte ist noch da." },
   { v: 106, i: "🔄", t: "Immer die neueste Version", d: "Gibt es etwas Neues, holt sich das Spiel die neue Version jetzt von selbst. Es startet dafür im Menü kurz neu, nie mitten in der Fahrt." },
@@ -13033,7 +13043,7 @@ resize(); renderBoard(); renderGarage(); fillCarSelects(); renderWorlds(); fillL
 // und die Seite neu geladen: nur im Hauptmenü und nur, wenn gerade niemand tippt. Nie während einer Fahrt.
 (() => {
   if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-  const SW = navigator.serviceWorker, ME = "v108-331fcee9d1", KEY = "gf-upd";
+  const SW = navigator.serviceWorker, ME = "v109-9f6d04721d", KEY = "gf-upd";
   let reg = null, neu = "", idle = 0, busy = false, last = 0, tapped = false, going = false, btn = null;
   const tried = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
   const inMenu = () => game.state === "menu" && visibleOv() === "ovMenu";
